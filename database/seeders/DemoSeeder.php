@@ -255,13 +255,12 @@ class DemoSeeder extends Seeder
             'fecha_nacimiento' => $nacimiento,
         ]);
 
-        $contactoId = DB::table('contactos')->insertGetId([
+        DB::table('contactos')->insert([
             'persona_id' => $personaId, 'tipo_contacto' => 'email', 'valor_contacto' => $email, 'es_principal' => true,
         ]);
         DB::table('contactos')->insert([
             'persona_id' => $personaId, 'tipo_contacto' => 'whatsapp', 'valor_contacto' => $movil, 'es_principal' => false,
         ]);
-        DB::table('personas')->where('id', $personaId)->update(['contacto_principal_id' => $contactoId]);
 
         return $personaId;
     }
@@ -463,7 +462,6 @@ class DemoSeeder extends Seeder
 
         $plantillas = DB::table('etapas_plantilla')->where('tipo_mesa', $tipo)->where('activo', true)->orderBy('orden_etapa')->get();
         $diasPorEtapa = max(1, intdiv($diasAtras, max(1, $plantillas->count())));
-        $etapaActual = null;
         $cursor = $inicio->copy();
 
         foreach ($plantillas as $i => $p) {
@@ -473,7 +471,7 @@ class DemoSeeder extends Seeder
                 default => 'pendiente',
             };
 
-            $etapaId = DB::table('mesa_negociacion_etapas')->insertGetId([
+            DB::table('mesa_negociacion_etapas')->insert([
                 'mesa_negociacion_id' => $mesaId,
                 'etapa_plantilla_id' => $p->id,
                 'orden_etapa' => $p->orden_etapa,
@@ -484,15 +482,10 @@ class DemoSeeder extends Seeder
                 'fecha_completado' => $estadoEtapa === 'completada' ? $cursor->copy()->addDays($diasPorEtapa) : null,
             ]);
 
-            if ($estadoEtapa === 'en_curso' || ($estadoEtapa === 'completada' && $p->es_final)) {
-                $etapaActual = $etapaId;
-            }
             if ($estadoEtapa === 'completada') {
                 $cursor = $cursor->addDays($diasPorEtapa);
             }
         }
-
-        DB::table('mesas_negociacion')->where('id', $mesaId)->update(['etapa_actual_id' => $etapaActual]);
 
         return $mesaId;
     }

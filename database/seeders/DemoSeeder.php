@@ -146,7 +146,7 @@ class DemoSeeder extends Seeder
             [$rolDiego, 'oferta_canon', 'Oferta formal del cliente: UF 13.800.', 13800, 'aceptada', 40],
             [$rolCarla, 'acuerdo_cierre', 'Escritura firmada. ¡Gracias por el canje!', null, 'aceptada', 8],
         ]);
-        DB::table('mesas_negociacion')->where('id', $mesaCanje)->update(['fecha_fin' => $this->hoy->copy()->subDays(8)]);
+        DB::table('mesas_negociacion')->where('Id_mesas_negociacion', $mesaCanje)->update(['fecha_fin' => $this->hoy->copy()->subDays(8)]);
 
         DB::table('transacciones_ventas')->insert([
             'mesa_negociacion_id' => $mesaCanje,
@@ -161,7 +161,7 @@ class DemoSeeder extends Seeder
             'monto_comision_total' => 276,
             'split_comision_corredor_1_pct' => 50,
             'split_comision_corredor_2_pct' => 50,
-            'cuenta_bancaria_liquidacion_id' => DB::table('corredores')->where('id', $corredorCarla)->value('cuenta_bancaria_principal_id'),
+            'cuenta_bancaria_liquidacion_id' => DB::table('corredores')->where('Id_corredores', $corredorCarla)->value('cuenta_bancaria_principal_id'),
             'estado_transaccion' => 'comision_cobrada',
             'fecha_cierre' => $this->hoy->copy()->subDays(8),
         ]);
@@ -187,7 +187,7 @@ class DemoSeeder extends Seeder
         // Mesa 5 + contrato: arriendo cerrado en Viña (Diego con Matías)
         // ---------------------------------------------------------------
         $mesaVina = $this->mesa('arriendo_demandante', $corredorDiego, $rolMatias, $deptoVina, $pubVina, 'ganada', 100, diasAtras: 140, completadas: 5);
-        DB::table('mesas_negociacion')->where('id', $mesaVina)->update(['fecha_fin' => $this->hoy->copy()->subDays(120)]);
+        DB::table('mesas_negociacion')->where('Id_mesas_negociacion', $mesaVina)->update(['fecha_fin' => $this->hoy->copy()->subDays(120)]);
 
         DB::table('contratos_arriendo')->insert([
             'propiedad_id' => $deptoVina,
@@ -248,7 +248,7 @@ class DemoSeeder extends Seeder
 
         $personaId = DB::table('personas')->insertGetId([
             'user_id' => $userId,
-            'tipo_documento_id' => DB::table('tipos_documento')->where('codigo', 'RUT')->value('id'),
+            'tipo_documento_id' => DB::table('tipos_documento')->where('codigo', 'RUT')->value('Id_tipos_documento'),
             'numero_documento' => $this->rut($rut),
             'nombres' => $nombres,
             'apellidos' => $apellidos,
@@ -269,7 +269,7 @@ class DemoSeeder extends Seeder
     {
         return DB::table('persona_roles')->insertGetId([
             'persona_id' => $personaId,
-            'entidad_rol_id' => DB::table('entidades_roles')->where('nombre_rol', $nombreRol)->value('id'),
+            'entidad_rol_id' => DB::table('entidades_roles')->where('nombre_rol', $nombreRol)->value('Id_entidades_roles'),
         ]);
     }
 
@@ -330,7 +330,7 @@ class DemoSeeder extends Seeder
 
         $propiedadId = DB::table('propiedades')->insertGetId([
             'propietario_id' => $propietarioRolId,
-            'tipo_propiedad_id' => DB::table('tipos_propiedad')->where('nombre', $tipo)->value('id'),
+            'tipo_propiedad_id' => DB::table('tipos_propiedad')->where('nombre', $tipo)->value('Id_tipos_propiedad'),
             'direccion_id' => $direccionId,
             'rol_avaluo' => $rolAvaluo,
             'superficie_util_m2' => $util,
@@ -341,7 +341,7 @@ class DemoSeeder extends Seeder
         foreach ($caracteristicas as $nombre => $valor) {
             DB::table('propiedad_caracteristicas')->insert([
                 'propiedad_id' => $propiedadId,
-                'caracteristica_id' => DB::table('catalogo_caracteristicas')->where('nombre', $nombre)->value('id'),
+                'caracteristica_id' => DB::table('catalogo_caracteristicas')->where('nombre', $nombre)->value('Id_catalogo_caracteristicas'),
                 'valor' => (string) $valor,
             ]);
         }
@@ -432,7 +432,7 @@ class DemoSeeder extends Seeder
         }
 
         $contar = fn (string $tipo) => collect($eventos)->where(0, $tipo)->count();
-        DB::table('publicaciones_propiedad')->where('id', $publicacionId)->update([
+        DB::table('publicaciones_propiedad')->where('Id_publicaciones_propiedad', $publicacionId)->update([
             'vistas_count' => $contar('vista_detalle'),
             'likes_count' => $contar('like'),
             'guardados_count' => $contar('guardado'),
@@ -473,7 +473,7 @@ class DemoSeeder extends Seeder
 
             DB::table('mesa_negociacion_etapas')->insert([
                 'mesa_negociacion_id' => $mesaId,
-                'etapa_plantilla_id' => $p->id,
+                'etapa_plantilla_id' => $p->Id_etapas_plantilla,
                 'orden_etapa' => $p->orden_etapa,
                 'nombre_etapa' => $p->nombre_etapa,
                 'estado_etapa' => $estadoEtapa,
@@ -500,7 +500,7 @@ class DemoSeeder extends Seeder
             DB::table('mesa_mensajes')->insert([
                 'mesa_negociacion_id' => $mesaId,
                 'emisor_persona_rol_id' => $emisor,
-                'tipo_mensaje_id' => DB::table('tipos_mensaje')->where('codigo', $codigo)->value('id'),
+                'tipo_mensaje_id' => DB::table('tipos_mensaje')->where('codigo', $codigo)->value('Id_tipos_mensaje'),
                 'contenido_texto' => $texto,
                 'monto_asociado' => $monto,
                 'estado_propuesta' => $estado,

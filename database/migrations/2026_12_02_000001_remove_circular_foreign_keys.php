@@ -55,6 +55,8 @@ return new class extends Migration
 
     /**
      * MySQL borra la llave por su nombre; SQLite (tests) solo por sus columnas.
+     *
+     * @return string|array<int, string>
      */
     private function foreignKey(string $name, string $column): string|array
     {

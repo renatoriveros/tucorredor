@@ -154,7 +154,7 @@ class CatalogosSeeder extends Seeder
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $rows
+     * @param  non-empty-list<non-empty-array<non-empty-string, mixed>>  $rows
      */
     private function upsert(string $table, array $rows): void
     {

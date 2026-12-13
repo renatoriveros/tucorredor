@@ -431,7 +431,7 @@ class DemoSeeder extends Seeder
             ]);
         }
 
-        $contar = fn (string $tipo) => collect($eventos)->where(0, $tipo)->count();
+        $contar = fn (string $tipo) => collect($eventos)->filter(fn (array $evento) => $evento[0] === $tipo)->count();
         DB::table('publicaciones_propiedad')->where('id_publicacion', $publicacionId)->update([
             'vistas_count' => $contar('vista_detalle'),
             'likes_count' => $contar('like'),

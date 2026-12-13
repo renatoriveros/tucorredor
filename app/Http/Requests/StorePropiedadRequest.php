@@ -38,13 +38,13 @@ class StorePropiedadRequest extends FormRequest
     /** Código postal chileno: 7 dígitos */
     private const CODIGO_POSTAL = '/^\d{7}$/';
 
-    /** @var Collection<int, object{id: int, nombre: string, tipo_dato: string}>|null */
+    /** @var Collection<int, \stdClass>|null */
     private ?Collection $catalogo = null;
 
     /**
      * Características activas del catálogo (dormitorios, baños, piscina…).
      *
-     * @return Collection<int, object{id: int, nombre: string, categoria: string, tipo_dato: string, unidad_medida: ?string}>
+     * @return Collection<int, \stdClass> filas con id, nombre, categoria, tipo_dato y unidad_medida
      */
     public static function catalogoCaracteristicas(): Collection
     {
@@ -232,7 +232,7 @@ class StorePropiedadRequest extends FormRequest
     }
 
     /**
-     * @return Collection<int, object{id: int, nombre: string, tipo_dato: string}>
+     * @return Collection<int, \stdClass>
      */
     private function catalogo(): Collection
     {

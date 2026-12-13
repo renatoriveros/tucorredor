@@ -47,15 +47,15 @@ class OpcionesFormularioPropiedad
             ->orderBy('p.apellidos')
             ->get(['pr.id_persona_rol', 'p.nombres', 'p.apellidos', 'p.numero_documento'])
             ->map(fn ($p) => [
-                'id' => $p->id_persona_rol,
+                'id' => (int) $p->id_persona_rol,
                 'nombre' => trim("{$p->nombres} {$p->apellidos}"),
-                'documento' => $p->numero_documento,
+                'documento' => $p->numero_documento === null ? null : (string) $p->numero_documento,
             ]);
     }
 
     /**
      * @param  array<int, string>  $columnas
-     * @return Collection<int, object>
+     * @return Collection<int, \stdClass>
      */
     private function activos(string $tabla, array $columnas, string $orden): Collection
     {

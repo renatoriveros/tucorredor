@@ -1,0 +1,79 @@
+<?php
+
+namespace Tests\Concerns;
+
+use App\Http\Requests\StorePropiedadRequest;
+use App\Models\Team;
+use App\Models\User;
+use Database\Seeders\CatalogosSeeder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Preparación común de los tests de tests/Feature/Propiedades: catálogos, un usuario con su equipo
+ * y un propietario (persona con rol Ofertante). Laravel ejecuta setUpPreparaPropiedades() antes de cada test.
+ */
+trait PreparaPropiedades
+{
+    protected User $user;
+
+    protected Team $team;
+
+    protected int $propietarioId;
+
+    protected function setUpPreparaPropiedades(): void
+    {
+        $this->withoutVite();
+        $this->seed(CatalogosSeeder::class);
+
+        $this->user = User::factory()->create();
+        $this->team = $this->user->currentTeam;
+
+        $personaId = DB::table('personas')->insertGetId([
+            'id_tipo_documento' => DB::table('tipos_documento')->value('id_tipo_documento'),
+            'numero_documento' => '11.111.111-1',
+            'nombres' => 'Ana',
+            'apellidos' => 'Propietaria',
+        ]);
+
+        $this->propietarioId = DB::table('persona_roles')->insertGetId([
+            'id_persona' => $personaId,
+            'id_entidad_rol' => StorePropiedadRequest::ROL_OFERTANTE,
+            'activo' => true,
+        ]);
+    }
+
+    /**
+     * Datos válidos del formulario; $overrides reemplaza o agrega campos.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    protected function datosPropiedad(array $overrides = []): array
+    {
+        $comuna = DB::table('comunas')->orderBy('id_comuna')->first();
+
+        return array_merge([
+            'id_propietario' => $this->propietarioId,
+            'id_tipo_propiedad' => DB::table('tipos_propiedad')->value('id_tipo_propiedad'),
+            'rol_avaluo' => '123-456',
+            'superficie_util_m2' => 68,
+            'superficie_total_m2' => 75.5,
+            'anio_construccion' => 2020,
+            'id_region' => $comuna->id_region,
+            'id_comuna' => $comuna->id_comuna,
+            'calle' => 'Av. Apoquindo',
+            'numero' => '4700',
+            'depto_casa_oficina' => 'Of. 1204',
+        ], $overrides);
+    }
+
+    protected function rutaCrear(): string
+    {
+        return route('propiedades.create', ['current_team' => $this->team->slug]);
+    }
+
+    protected function rutaGuardar(): string
+    {
+        return route('propiedades.store', ['current_team' => $this->team->slug]);
+    }
+}

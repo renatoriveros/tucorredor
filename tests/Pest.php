@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\PreparaPropiedades;
 use Tests\TestCase;
 
 /*
@@ -17,6 +18,9 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+// Tests del módulo de propiedades: catálogos, usuario, propietario y datos válidos listos.
+pest()->use(PreparaPropiedades::class)->in('Feature/Propiedades');
 
 /*
 |--------------------------------------------------------------------------

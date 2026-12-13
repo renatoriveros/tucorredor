@@ -1,0 +1,67 @@
+/**
+ * Validación de las características (catalogo_caracteristicas) según su tipo de dato.
+ * Replica StorePropiedadRequest::reglasCaracteristicas().
+ */
+import { LIMITES, MENSAJE_TEXTO_LIBRE, TEXTO_LIBRE, vacio } from './reglas';
+import type { Caracteristica } from './tipos';
+
+const MAXIMO_ENTERO = 99;
+
+function validarEntero(nombre: string, v: string): string | undefined {
+    if (!/^-?\d+$/.test(v)) {
+        return `${nombre} debe ser un número entero.`;
+    }
+
+    if (Number(v) < 0) {
+        return `${nombre} no puede ser negativo.`;
+    }
+
+    return Number(v) > MAXIMO_ENTERO
+        ? `${nombre} supera el máximo permitido (${MAXIMO_ENTERO}).`
+        : undefined;
+}
+
+function validarDecimal(nombre: string, v: string): string | undefined {
+    if (!/^-?\d+(\.\d+)?$/.test(v)) {
+        return `${nombre} debe ser un número.`;
+    }
+
+    if (!/^-?\d+(\.\d{1,2})?$/.test(v)) {
+        return `${nombre} admite como máximo 2 decimales.`;
+    }
+
+    return Number(v) < 0 ? `${nombre} no puede ser negativo.` : undefined;
+}
+
+function validarTexto(nombre: string, v: string): string | undefined {
+    if (v.length > LIMITES.caracteristica_texto) {
+        return `${nombre} supera el máximo permitido (${LIMITES.caracteristica_texto}).`;
+    }
+
+    return TEXTO_LIBRE.test(v) ? undefined : `${nombre} ${MENSAJE_TEXTO_LIBRE}`;
+}
+
+/** Valida el valor de una característica según su tipo de dato. Vacío = válido (no se guarda). */
+export function validarCaracteristica(
+    c: Caracteristica,
+    valor: string,
+): string | undefined {
+    if (vacio(valor)) {
+        return undefined;
+    }
+
+    const v = valor.trim();
+
+    switch (c.tipo_dato) {
+        case 'entero':
+            return validarEntero(c.nombre, v);
+        case 'decimal':
+            return validarDecimal(c.nombre, v);
+        case 'booleano':
+            return v === 'si' || v === 'no'
+                ? undefined
+                : `Elige Sí o No en ${c.nombre}.`;
+        default:
+            return validarTexto(c.nombre, v);
+    }
+}

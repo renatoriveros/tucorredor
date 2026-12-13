@@ -1,0 +1,56 @@
+<?php
+
+use App\Actions\Propiedades\CrearPropiedad;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+test('a database failure rolls back the address and the property', function () {
+    Storage::fake('public');
+
+    // La característica 9999 no existe: el insert de propiedad_caracteristicas falla por la llave foránea,
+    // después de que la dirección y la propiedad ya se insertaron dentro de la transacción.
+    $datos = $this->datosPropiedad(['caracteristicas' => [9999 => '1']]);
+
+    expect(fn () => app(CrearPropiedad::class)->handle($datos, [UploadedFile::fake()->image('foto.jpg')]))
+        ->toThrow(QueryException::class);
+
+    expect(DB::table('direcciones')->count())->toBe(0)
+        ->and(DB::table('propiedades')->count())->toBe(0)
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+});
+
+test('an image that cannot be stored rolls everything back', function () {
+    Storage::fake('public');
+
+    $buena = UploadedFile::fake()->image('buena.jpg');
+    $mala = Mockery::mock(UploadedFile::class);
+    $mala->shouldReceive('store')->andReturn(false);
+    $mala->shouldReceive('getClientOriginalName')->andReturn('mala.jpg');
+
+    expect(fn () => app(CrearPropiedad::class)->handle($this->datosPropiedad(), [$buena, $mala]))
+        ->toThrow(RuntimeException::class, 'No se pudo guardar la imagen mala.jpg.');
+
+    expect(DB::table('propiedades')->count())->toBe(0)
+        ->and(DB::table('propiedad_multimedia')->count())->toBe(0)
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+});
+
+test('an unexpected error shows a friendly message and saves nothing', function () {
+    $this->mock(CrearPropiedad::class)
+        ->shouldReceive('handle')
+        ->andThrow(new RuntimeException('La base de datos no responde'));
+
+    $this->actingAs($this->user)
+        ->from($this->rutaCrear())
+        ->post($this->rutaGuardar(), $this->datosPropiedad())
+        ->assertRedirect($this->rutaCrear())
+        ->assertSessionHasNoErrors();
+
+    expect(session('inertia.flash_data.toast'))->toBe([
+        'type' => 'error',
+        'message' => 'No se pudo guardar la propiedad. No se guardó nada; inténtalo de nuevo.',
+    ]);
+    expect(DB::table('propiedades')->count())->toBe(0);
+});

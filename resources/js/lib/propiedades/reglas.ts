@@ -1,0 +1,202 @@
+/**
+ * Reglas de los campos de texto del formulario "Crear propiedad" (datos de la propiedad y dirección).
+ *
+ * Replica las reglas y mensajes de app/Http/Requests/StorePropiedadRequest.php:
+ * si cambias algo aquí, cámbialo allá (el backend es la validación definitiva).
+ */
+import type { CampoPropiedad, CamposTexto } from './tipos';
+
+/** Largo máximo de cada campo de texto (también se usa en maxLength). */
+export const LIMITES = {
+    rol_avaluo: 50,
+    calle: 150,
+    numero: 30,
+    depto_casa_oficina: 50,
+    villa_condominio: 150,
+    codigo_postal: 7,
+    referencia: 255,
+    caracteristica_texto: 255,
+} as const;
+
+/** Letras (con tildes y ñ), números, espacios y . , ' ° - / */
+const TEXTO_DIRECCION = /^[\p{L}\p{N}\s.,'°/-]+$/u;
+/** Letras, números, espacios y - / */
+const NUMERO_CALLE = /^[\p{L}\p{N}\s/-]+$/u;
+/** Letras, números, espacios y . , ; : ' ( ) ° - / */
+export const TEXTO_LIBRE = /^[\p{L}\p{N}\s.,;:'()°/-]+$/u;
+export const MENSAJE_TEXTO_LIBRE =
+    "solo puede tener letras, números, espacios y . , ; : ' ( ) ° - /";
+const ROL_AVALUO = /^\d{1,6}-\d{1,4}$/;
+const CODIGO_POSTAL = /^\d{7}$/;
+const NUMERO = /^\d+(\.\d+)?$/;
+const MAX_DECIMALES = /^\d+(\.\d{1,2})?$/;
+const COORDENADA = /^-?\d+(\.\d+)?$/;
+const MAX_8_DECIMALES = /^-?\d+(\.\d{1,8})?$/;
+const SUPERFICIE_MAXIMA = 999999.99;
+
+export const ANIO_MINIMO = 1800;
+export const anioMaximo = (): number => new Date().getFullYear() + 5;
+
+export const vacio = (v: string) => v.trim() === '';
+
+type Regla = (valor: string, datos: CamposTexto) => string | undefined;
+
+const requerido =
+    (mensaje: string): Regla =>
+    (v) =>
+        vacio(v) ? mensaje : undefined;
+
+const maximo =
+    (max: number, mensaje: string): Regla =>
+    (v) =>
+        v.trim().length > max ? mensaje : undefined;
+
+const patron =
+    (regex: RegExp, mensaje: string): Regla =>
+    (v) =>
+        !vacio(v) && !regex.test(v.trim()) ? mensaje : undefined;
+
+const superficie = (nombre: string): Regla[] => [
+    patron(NUMERO, `La ${nombre} debe ser un número.`),
+    patron(MAX_DECIMALES, `La ${nombre} admite como máximo 2 decimales.`),
+    (v) =>
+        !vacio(v) && Number(v) <= 0
+            ? `La ${nombre} debe ser mayor que 0.`
+            : undefined,
+    (v) =>
+        Number(v) > SUPERFICIE_MAXIMA
+            ? `La ${nombre} no puede superar los 999.999,99 m².`
+            : undefined,
+];
+
+const coordenada = (
+    nombre: 'latitud' | 'longitud',
+    otra: 'latitud' | 'longitud',
+    limite: number,
+    ejemplo: string,
+): Regla[] => [
+    (v, d) =>
+        vacio(v) && !vacio(d[otra])
+            ? `Si ingresas la ${otra}, ingresa también la ${nombre}.`
+            : undefined,
+    patron(COORDENADA, `La ${nombre} debe ser un número (ej. ${ejemplo}).`),
+    (v) =>
+        !vacio(v) && Math.abs(Number(v)) > limite
+            ? `La ${nombre} debe estar entre -${limite} y ${limite}.`
+            : undefined,
+    patron(MAX_8_DECIMALES, `La ${nombre} admite como máximo 8 decimales.`),
+];
+
+const caracteresDireccion = (campo: string) =>
+    `${campo} solo puede tener letras, números, espacios y . , ' ° - /`;
+
+const REGLAS: Record<CampoPropiedad, Regla[]> = {
+    // Datos de la propiedad
+    id_propietario: [requerido('Selecciona un propietario.')],
+    id_tipo_propiedad: [requerido('Selecciona el tipo de propiedad.')],
+    rol_avaluo: [
+        maximo(
+            LIMITES.rol_avaluo,
+            'El rol de avalúo no puede superar los 50 caracteres.',
+        ),
+        patron(
+            ROL_AVALUO,
+            'El rol de avalúo debe tener el formato 12345-678 (solo números y un guion).',
+        ),
+    ],
+    superficie_total_m2: [
+        requerido('Ingresa la superficie total.'),
+        ...superficie('superficie total'),
+    ],
+    superficie_util_m2: [
+        ...superficie('superficie útil'),
+        (v, d) =>
+            !vacio(v) &&
+            !vacio(d.superficie_total_m2) &&
+            Number(v) > Number(d.superficie_total_m2)
+                ? 'La superficie útil no puede ser mayor que la superficie total.'
+                : undefined,
+    ],
+    anio_construccion: [
+        patron(/^\d+$/, 'El año de construcción debe ser un número entero.'),
+        (v) =>
+            !vacio(v) && Number(v) < ANIO_MINIMO
+                ? 'El año de construcción no puede ser anterior a 1800.'
+                : undefined,
+        (v) =>
+            !vacio(v) && Number(v) > anioMaximo()
+                ? `El año de construcción no puede ser posterior a ${anioMaximo()}.`
+                : undefined,
+    ],
+
+    // Dirección
+    id_region: [requerido('Selecciona una región.')],
+    id_comuna: [requerido('Selecciona una comuna.')],
+    calle: [
+        requerido('Ingresa la calle.'),
+        (v) =>
+            !vacio(v) && v.trim().length < 2
+                ? 'La calle debe tener al menos 2 caracteres.'
+                : undefined,
+        maximo(LIMITES.calle, 'La calle no puede superar los 150 caracteres.'),
+        patron(TEXTO_DIRECCION, caracteresDireccion('La calle')),
+    ],
+    numero: [
+        requerido('Ingresa el número.'),
+        maximo(LIMITES.numero, 'El número no puede superar los 30 caracteres.'),
+        patron(
+            NUMERO_CALLE,
+            'El número solo puede tener letras, números, espacios y - / (ej. 4700 o S/N).',
+        ),
+    ],
+    depto_casa_oficina: [
+        maximo(
+            LIMITES.depto_casa_oficina,
+            'El depto / casa / oficina no puede superar los 50 caracteres.',
+        ),
+        patron(
+            TEXTO_DIRECCION,
+            caracteresDireccion('El depto / casa / oficina'),
+        ),
+    ],
+    villa_condominio: [
+        maximo(
+            LIMITES.villa_condominio,
+            'La villa / condominio no puede superar los 150 caracteres.',
+        ),
+        patron(TEXTO_DIRECCION, caracteresDireccion('La villa / condominio')),
+    ],
+    codigo_postal: [
+        patron(
+            CODIGO_POSTAL,
+            'El código postal debe tener exactamente 7 dígitos.',
+        ),
+    ],
+    referencia: [
+        maximo(
+            LIMITES.referencia,
+            'La referencia no puede superar los 255 caracteres.',
+        ),
+        patron(TEXTO_LIBRE, `La referencia ${MENSAJE_TEXTO_LIBRE}`),
+    ],
+    latitud: coordenada('latitud', 'longitud', 90, '-33.4489'),
+    longitud: coordenada('longitud', 'latitud', 180, '-70.6693'),
+};
+
+export const CAMPOS_TEXTO = Object.keys(REGLAS) as CampoPropiedad[];
+
+/** Devuelve el primer error del campo, o undefined si es válido. */
+export function validarCampo(
+    campo: CampoPropiedad,
+    datos: CamposTexto,
+): string | undefined {
+    for (const regla of REGLAS[campo]) {
+        const error = regla(datos[campo] ?? '', datos);
+
+        if (error) {
+            return error;
+        }
+    }
+
+    return undefined;
+}

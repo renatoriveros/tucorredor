@@ -91,15 +91,15 @@ class DemoSeeder extends Seeder
         $this->multimedia($estacionamiento, 1);
 
         DB::table('seguros_propiedad')->insert([
-            ['propiedad_id' => $casaProvidencia, 'tipo_seguro' => 'incendio_sismo', 'compania_aseguradora' => 'Aseguradora Demo', 'numero_poliza' => 'DEMO-INC-0001', 'monto_cobertura' => 9500, 'moneda' => 'UF', 'fecha_inicio' => $this->hoy->copy()->subMonths(8), 'fecha_vencimiento' => $this->hoy->copy()->addMonths(4), 'estado' => 'vigente'],
-            ['propiedad_id' => $deptoVina, 'tipo_seguro' => 'arriendo_garantizado', 'compania_aseguradora' => 'Aseguradora Demo', 'numero_poliza' => 'DEMO-ARR-0002', 'monto_cobertura' => 120, 'moneda' => 'UF', 'fecha_inicio' => $this->hoy->copy()->subMonths(3), 'fecha_vencimiento' => $this->hoy->copy()->addMonths(9), 'estado' => 'vigente'],
+            ['id_propiedad' => $casaProvidencia, 'tipo_seguro' => 'incendio_sismo', 'compania_aseguradora' => 'Aseguradora Demo', 'numero_poliza' => 'DEMO-INC-0001', 'monto_cobertura' => 9500, 'moneda' => 'UF', 'fecha_inicio' => $this->hoy->copy()->subMonths(8), 'fecha_vencimiento' => $this->hoy->copy()->addMonths(4), 'estado' => 'vigente'],
+            ['id_propiedad' => $deptoVina, 'tipo_seguro' => 'arriendo_garantizado', 'compania_aseguradora' => 'Aseguradora Demo', 'numero_poliza' => 'DEMO-ARR-0002', 'monto_cobertura' => 120, 'moneda' => 'UF', 'fecha_inicio' => $this->hoy->copy()->subMonths(3), 'fecha_vencimiento' => $this->hoy->copy()->addMonths(9), 'estado' => 'vigente'],
         ]);
 
         foreach ([$deptoNunoa, $deptoVina] as $propiedad) {
             DB::table('servicios_basicos_propiedad')->insert([
-                ['propiedad_id' => $propiedad, 'tipo_servicio' => 'agua', 'proveedor_nombre' => 'Aguas Demo', 'identificador_cliente' => "AG-$propiedad-01", 'estado_deuda' => 'al_dia', 'monto_deuda' => 0, 'fecha_vencimiento' => $this->hoy->copy()->addDays(12)],
-                ['propiedad_id' => $propiedad, 'tipo_servicio' => 'luz', 'proveedor_nombre' => 'Eléctrica Demo', 'identificador_cliente' => "EL-$propiedad-01", 'estado_deuda' => 'pendiente', 'monto_deuda' => 28450, 'fecha_vencimiento' => $this->hoy->copy()->addDays(5)],
-                ['propiedad_id' => $propiedad, 'tipo_servicio' => 'gasto_comun', 'proveedor_nombre' => 'Administración Edificio', 'identificador_cliente' => "GC-$propiedad", 'estado_deuda' => 'al_dia', 'monto_deuda' => 0, 'fecha_vencimiento' => $this->hoy->copy()->addDays(10)],
+                ['id_propiedad' => $propiedad, 'tipo_servicio' => 'agua', 'proveedor_nombre' => 'Aguas Demo', 'identificador_cliente' => "AG-$propiedad-01", 'estado_deuda' => 'al_dia', 'monto_deuda' => 0, 'fecha_vencimiento' => $this->hoy->copy()->addDays(12)],
+                ['id_propiedad' => $propiedad, 'tipo_servicio' => 'luz', 'proveedor_nombre' => 'Eléctrica Demo', 'identificador_cliente' => "EL-$propiedad-01", 'estado_deuda' => 'pendiente', 'monto_deuda' => 28450, 'fecha_vencimiento' => $this->hoy->copy()->addDays(5)],
+                ['id_propiedad' => $propiedad, 'tipo_servicio' => 'gasto_comun', 'proveedor_nombre' => 'Administración Edificio', 'identificador_cliente' => "GC-$propiedad", 'estado_deuda' => 'al_dia', 'monto_deuda' => 0, 'fecha_vencimiento' => $this->hoy->copy()->addDays(10)],
             ]);
         }
 
@@ -146,14 +146,14 @@ class DemoSeeder extends Seeder
             [$rolDiego, 'oferta_canon', 'Oferta formal del cliente: UF 13.800.', 13800, 'aceptada', 40],
             [$rolCarla, 'acuerdo_cierre', 'Escritura firmada. ¡Gracias por el canje!', null, 'aceptada', 8],
         ]);
-        DB::table('mesas_negociacion')->where('id', $mesaCanje)->update(['fecha_fin' => $this->hoy->copy()->subDays(8)]);
+        DB::table('mesas_negociacion')->where('id_mesa_negociacion', $mesaCanje)->update(['fecha_fin' => $this->hoy->copy()->subDays(8)]);
 
         DB::table('transacciones_ventas')->insert([
-            'mesa_negociacion_id' => $mesaCanje,
-            'propiedad_id' => $casaProvidencia,
-            'publicacion_id' => $pubCasa,
-            'corredor_principal_id' => $corredorCarla,
-            'corredor_colaborador_id' => $corredorDiego,
+            'id_mesa_negociacion' => $mesaCanje,
+            'id_propiedad' => $casaProvidencia,
+            'id_publicacion' => $pubCasa,
+            'id_corredor_principal' => $corredorCarla,
+            'id_corredor_colaborador' => $corredorDiego,
             'tipo_operacion' => 'venta',
             'monto_operacion_total' => 13800,
             'moneda' => 'UF',
@@ -161,7 +161,7 @@ class DemoSeeder extends Seeder
             'monto_comision_total' => 276,
             'split_comision_corredor_1_pct' => 50,
             'split_comision_corredor_2_pct' => 50,
-            'cuenta_bancaria_liquidacion_id' => DB::table('corredores')->where('id', $corredorCarla)->value('cuenta_bancaria_principal_id'),
+            'id_cuenta_bancaria_liquidacion' => DB::table('corredores')->where('id_corredor', $corredorCarla)->value('id_cuenta_bancaria_principal'),
             'estado_transaccion' => 'comision_cobrada',
             'fecha_cierre' => $this->hoy->copy()->subDays(8),
         ]);
@@ -187,12 +187,12 @@ class DemoSeeder extends Seeder
         // Mesa 5 + contrato: arriendo cerrado en Viña (Diego con Matías)
         // ---------------------------------------------------------------
         $mesaVina = $this->mesa('arriendo_demandante', $corredorDiego, $rolMatias, $deptoVina, $pubVina, 'ganada', 100, diasAtras: 140, completadas: 5);
-        DB::table('mesas_negociacion')->where('id', $mesaVina)->update(['fecha_fin' => $this->hoy->copy()->subDays(120)]);
+        DB::table('mesas_negociacion')->where('id_mesa_negociacion', $mesaVina)->update(['fecha_fin' => $this->hoy->copy()->subDays(120)]);
 
         DB::table('contratos_arriendo')->insert([
-            'propiedad_id' => $deptoVina,
-            'arrendatario_id' => $rolMatias,
-            'corredor_administrador_id' => $corredorDiego,
+            'id_propiedad' => $deptoVina,
+            'id_arrendatario' => $rolMatias,
+            'id_corredor_administrador' => $corredorDiego,
             'canon_arriendo_monto' => 480000,
             'moneda' => 'CLP',
             'monto_garantia' => 480000,
@@ -248,7 +248,7 @@ class DemoSeeder extends Seeder
 
         $personaId = DB::table('personas')->insertGetId([
             'user_id' => $userId,
-            'tipo_documento_id' => DB::table('tipos_documento')->where('codigo', 'RUT')->value('id'),
+            'id_tipo_documento' => DB::table('tipos_documento')->where('codigo', 'RUT')->value('id_tipo_documento'),
             'numero_documento' => $this->rut($rut),
             'nombres' => $nombres,
             'apellidos' => $apellidos,
@@ -256,10 +256,10 @@ class DemoSeeder extends Seeder
         ]);
 
         DB::table('contactos')->insert([
-            'persona_id' => $personaId, 'tipo_contacto' => 'email', 'valor_contacto' => $email, 'es_principal' => true,
+            'id_persona' => $personaId, 'tipo_contacto' => 'email', 'valor_contacto' => $email, 'es_principal' => true,
         ]);
         DB::table('contactos')->insert([
-            'persona_id' => $personaId, 'tipo_contacto' => 'whatsapp', 'valor_contacto' => $movil, 'es_principal' => false,
+            'id_persona' => $personaId, 'tipo_contacto' => 'whatsapp', 'valor_contacto' => $movil, 'es_principal' => false,
         ]);
 
         return $personaId;
@@ -268,8 +268,8 @@ class DemoSeeder extends Seeder
     private function rol(int $personaId, string $nombreRol): int
     {
         return DB::table('persona_roles')->insertGetId([
-            'persona_id' => $personaId,
-            'entidad_rol_id' => DB::table('entidades_roles')->where('nombre_rol', $nombreRol)->value('id'),
+            'id_persona' => $personaId,
+            'id_entidad_rol' => DB::table('entidades_roles')->where('nombre_rol', $nombreRol)->value('id_entidad_rol'),
         ]);
     }
 
@@ -279,8 +279,8 @@ class DemoSeeder extends Seeder
     private function corredor(int $personaId, int $rolId, string $agencia, int $rutAgencia, int $plan, float $comision, array $cuenta): int
     {
         $cuentaId = DB::table('cuentas_bancarias')->insertGetId([
-            'persona_rol_id' => $rolId,
-            'banco_id' => $cuenta['banco'],
+            'id_persona_rol' => $rolId,
+            'id_banco' => $cuenta['banco'],
             'tipo_cuenta_bancaria' => 'corriente',
             'numero_cuenta_bancaria' => $cuenta['numero'],
             'rut_titular' => $this->rut($cuenta['rut']),
@@ -289,14 +289,14 @@ class DemoSeeder extends Seeder
         ]);
 
         return DB::table('corredores')->insertGetId([
-            'persona_id' => $personaId,
+            'id_persona' => $personaId,
             'rut_agencia' => $this->rut($rutAgencia),
             'nombre_agencia' => $agencia,
             'licencia_certificacion' => 'DEMO-LIC-'.$rutAgencia,
-            'telefono_comercial' => DB::table('contactos')->where('persona_id', $personaId)->where('tipo_contacto', 'whatsapp')->value('valor_contacto'),
-            'plan_id' => $plan,
+            'telefono_comercial' => DB::table('contactos')->where('id_persona', $personaId)->where('tipo_contacto', 'whatsapp')->value('valor_contacto'),
+            'id_plan' => $plan,
             'comision_default_pct' => $comision,
-            'cuenta_bancaria_principal_id' => $cuentaId,
+            'id_cuenta_bancaria_principal' => $cuentaId,
             'calificacion_promedio' => 4.80,
         ]);
     }
@@ -308,7 +308,7 @@ class DemoSeeder extends Seeder
     {
         foreach ($zonas as [$region, $comuna, $principal]) {
             DB::table('zonas_corredor')->insert([
-                'corredor_id' => $corredorId, 'region_id' => $region, 'comuna_id' => $comuna, 'es_principal' => $principal,
+                'id_corredor' => $corredorId, 'id_region' => $region, 'id_comuna' => $comuna, 'es_principal' => $principal,
             ]);
         }
     }
@@ -320,7 +320,7 @@ class DemoSeeder extends Seeder
     private function propiedad(int $propietarioRolId, string $tipo, array $dir, string $rolAvaluo, float $util, float $total, int $anio, array $caracteristicas): int
     {
         $direccionId = DB::table('direcciones')->insertGetId([
-            'comuna_id' => $dir['comuna'],
+            'id_comuna' => $dir['comuna'],
             'calle' => $dir['calle'],
             'numero' => $dir['numero'],
             'depto_casa_oficina' => $dir['depto'],
@@ -329,9 +329,9 @@ class DemoSeeder extends Seeder
         ]);
 
         $propiedadId = DB::table('propiedades')->insertGetId([
-            'propietario_id' => $propietarioRolId,
-            'tipo_propiedad_id' => DB::table('tipos_propiedad')->where('nombre', $tipo)->value('id'),
-            'direccion_id' => $direccionId,
+            'id_propietario' => $propietarioRolId,
+            'id_tipo_propiedad' => DB::table('tipos_propiedad')->where('nombre', $tipo)->value('id_tipo_propiedad'),
+            'id_direccion' => $direccionId,
             'rol_avaluo' => $rolAvaluo,
             'superficie_util_m2' => $util,
             'superficie_total_m2' => $total,
@@ -340,8 +340,8 @@ class DemoSeeder extends Seeder
 
         foreach ($caracteristicas as $nombre => $valor) {
             DB::table('propiedad_caracteristicas')->insert([
-                'propiedad_id' => $propiedadId,
-                'caracteristica_id' => DB::table('catalogo_caracteristicas')->where('nombre', $nombre)->value('id'),
+                'id_propiedad' => $propiedadId,
+                'id_caracteristica' => DB::table('catalogo_caracteristicas')->where('nombre', $nombre)->value('id_caracteristica'),
                 'valor' => (string) $valor,
             ]);
         }
@@ -353,7 +353,7 @@ class DemoSeeder extends Seeder
     {
         for ($i = 1; $i <= $cantidad; $i++) {
             DB::table('propiedad_multimedia')->insert([
-                'propiedad_id' => $propiedadId,
+                'id_propiedad' => $propiedadId,
                 'tipo_media' => 'imagen',
                 'url' => "https://picsum.photos/seed/tucorredor-$propiedadId-$i/1200/800",
                 'orden' => $i,
@@ -365,8 +365,8 @@ class DemoSeeder extends Seeder
     private function mandato(int $propiedadId, int $corredorId, string $codigo, string $tipo, float $comision, bool $permiteCanje, int $mesesAtras): void
     {
         DB::table('mandatos_propiedad')->insert([
-            'propiedad_id' => $propiedadId,
-            'corredor_id' => $corredorId,
+            'id_propiedad' => $propiedadId,
+            'id_corredor' => $corredorId,
             'codigo_interno_corredor' => $codigo,
             'tipo_mandato' => $tipo,
             'comision_pactada_pct' => $comision,
@@ -384,9 +384,9 @@ class DemoSeeder extends Seeder
         $cerrada = $estado === 'cerrada_exito';
 
         return DB::table('publicaciones_propiedad')->insertGetId([
-            'propiedad_id' => $propiedadId,
-            'corredor_id' => $corredorId,
-            'publicador_persona_rol_id' => $publicadorRolId,
+            'id_propiedad' => $propiedadId,
+            'id_corredor' => $corredorId,
+            'id_publicador_persona_rol' => $publicadorRolId,
             'operacion' => $operacion,
             'titulo' => $titulo,
             'descripcion' => "$titulo. Propiedad de demostración generada por DemoSeeder.",
@@ -423,8 +423,8 @@ class DemoSeeder extends Seeder
 
         foreach ($eventos as [$tipo, $demandante, $dias]) {
             DB::table('interacciones_buscador_telemetria')->insert([
-                'publicacion_id' => $publicacionId,
-                'demandante_persona_rol_id' => $demandante,
+                'id_publicacion' => $publicacionId,
+                'id_demandante_persona_rol' => $demandante,
                 'tipo_evento' => $tipo,
                 'canal_envio' => $demandante ? 'web' : 'web_anonimo',
                 'created_at' => $this->hoy->copy()->subDays($dias)->addHours(10 + $dias),
@@ -432,7 +432,7 @@ class DemoSeeder extends Seeder
         }
 
         $contar = fn (string $tipo) => collect($eventos)->where(0, $tipo)->count();
-        DB::table('publicaciones_propiedad')->where('id', $publicacionId)->update([
+        DB::table('publicaciones_propiedad')->where('id_publicacion', $publicacionId)->update([
             'vistas_count' => $contar('vista_detalle'),
             'likes_count' => $contar('like'),
             'guardados_count' => $contar('guardado'),
@@ -451,10 +451,10 @@ class DemoSeeder extends Seeder
 
         $mesaId = DB::table('mesas_negociacion')->insertGetId([
             'tipo_mesa' => $tipo,
-            'corredor_id' => $corredorId,
-            'contraparte_persona_rol_id' => $contraparteRolId,
-            'propiedad_id' => $propiedadId,
-            'publicacion_id' => $publicacionId,
+            'id_corredor' => $corredorId,
+            'id_contraparte_persona_rol' => $contraparteRolId,
+            'id_propiedad' => $propiedadId,
+            'id_publicacion' => $publicacionId,
             'estado_general' => $estado,
             'comision_split_pct' => $split,
             'fecha_inicio' => $inicio,
@@ -472,8 +472,8 @@ class DemoSeeder extends Seeder
             };
 
             DB::table('mesa_negociacion_etapas')->insert([
-                'mesa_negociacion_id' => $mesaId,
-                'etapa_plantilla_id' => $p->id,
+                'id_mesa_negociacion' => $mesaId,
+                'id_etapa_plantilla' => $p->id_etapa_plantilla,
                 'orden_etapa' => $p->orden_etapa,
                 'nombre_etapa' => $p->nombre_etapa,
                 'estado_etapa' => $estadoEtapa,
@@ -498,9 +498,9 @@ class DemoSeeder extends Seeder
     {
         foreach ($mensajes as $n => [$emisor, $codigo, $texto, $monto, $estado, $dias]) {
             DB::table('mesa_mensajes')->insert([
-                'mesa_negociacion_id' => $mesaId,
-                'emisor_persona_rol_id' => $emisor,
-                'tipo_mensaje_id' => DB::table('tipos_mensaje')->where('codigo', $codigo)->value('id'),
+                'id_mesa_negociacion' => $mesaId,
+                'id_emisor_persona_rol' => $emisor,
+                'id_tipo_mensaje' => DB::table('tipos_mensaje')->where('codigo', $codigo)->value('id_tipo_mensaje'),
                 'contenido_texto' => $texto,
                 'monto_asociado' => $monto,
                 'estado_propuesta' => $estado,

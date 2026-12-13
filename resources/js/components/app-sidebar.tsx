@@ -1,7 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import {
+    Building2,
+    CalendarDays,
+    Handshake,
+    List,
+    Pencil,
+    PlusCircle,
+    SquareKanban,
+    Trash2,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { TeamSwitcher } from '@/components/team-switcher';
@@ -15,6 +24,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { create as crearPropiedad } from '@/routes/propiedades';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
@@ -23,24 +33,77 @@ export function AppSidebar() {
         ? dashboard(page.props.currentTeam.slug)
         : '/';
 
+    const crearPropiedadUrl = page.props.currentTeam
+        ? crearPropiedad(page.props.currentTeam.slug)
+        : '/';
+
+    // Módulos del diseño de tucorredor-frontend.vercel.app.
+    // Los ítems con disabled: true se ven en el menú pero todavía no hacen nada.
     const mainNavItems: NavItem[] = [
         {
-            title: 'Dashboard',
-            href: dashboardUrl,
-            icon: LayoutGrid,
+            title: 'Propiedades',
+            href: crearPropiedadUrl,
+            icon: Building2,
+            items: [
+                {
+                    title: 'Crear inmueble',
+                    href: crearPropiedadUrl,
+                    icon: PlusCircle,
+                    badge: {
+                        texto: 'Captar',
+                        className: 'bg-brand-amber/25 text-amber-300',
+                    },
+                },
+                {
+                    title: 'Ver inmuebles',
+                    href: '#',
+                    icon: List,
+                    disabled: true,
+                },
+                {
+                    title: 'Editar inmueble',
+                    href: '#',
+                    icon: Pencil,
+                    disabled: true,
+                },
+                {
+                    title: 'Eliminar inmueble',
+                    href: '#',
+                    icon: Trash2,
+                    disabled: true,
+                },
+            ],
         },
-    ];
-
-    const footerNavItems: NavItem[] = [
         {
-            title: 'Repository',
-            href: 'https://github.com/laravel/react-starter-kit',
-            icon: FolderGit2,
+            title: 'Mesa de Negociación (Deal Room)',
+            href: '#',
+            disabled: true,
+            icon: Handshake,
+            badge: { texto: 'En Vivo', className: 'bg-emerald-500 text-white' },
         },
         {
-            title: 'Documentation',
-            href: 'https://laravel.com/docs/starter-kits#react',
-            icon: BookOpen,
+            title: 'Pipeline CRM (Kanban)',
+            href: '#',
+            disabled: true,
+            icon: SquareKanban,
+            badge: { texto: 'Pipeline', className: 'bg-violet-500 text-white' },
+        },
+        {
+            title: 'Calendario de Visitas',
+            href: '#',
+            disabled: true,
+            icon: CalendarDays,
+            badge: { texto: 'Agenda', className: 'bg-blue-500 text-white' },
+        },
+        {
+            title: 'Demandantes & Clientes',
+            href: '#',
+            disabled: true,
+            icon: Users,
+            badge: {
+                texto: 'Compradores',
+                className: 'bg-brand-amber text-white',
+            },
         },
     ];
 
@@ -68,7 +131,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

@@ -1,0 +1,49 @@
+/**
+ * Punto de entrada de la lógica del formulario "Crear propiedad".
+ * Importa desde '@/lib/propiedades' en vez de desde cada archivo.
+ */
+import { CAMPOS_TEXTO, validarCampo } from './reglas';
+import type {
+    Caracteristica,
+    ErroresPropiedad,
+    LimitesImagenes,
+    PropiedadForm,
+} from './tipos';
+import { validarCaracteristica } from './validar-caracteristica';
+import { validarImagenes } from './validar-imagenes';
+
+export * from './tipos';
+export { ANIO_MINIMO, anioMaximo, LIMITES, validarCampo } from './reglas';
+export { validarCaracteristica } from './validar-caracteristica';
+export { formatearMb, TIPOS_IMAGEN, validarImagenes } from './validar-imagenes';
+export { mensajeErrorHttp, MENSAJE_SIN_CONEXION } from './errores-servidor';
+
+/** Valida todo el formulario y devuelve solo las claves con error. */
+export function validarPropiedad(
+    datos: PropiedadForm,
+    caracteristicas: Caracteristica[],
+    limites: LimitesImagenes,
+): ErroresPropiedad {
+    const errores: ErroresPropiedad = {};
+
+    for (const campo of CAMPOS_TEXTO) {
+        const error = validarCampo(campo, datos);
+
+        if (error) {
+            errores[campo] = error;
+        }
+    }
+
+    for (const c of caracteristicas) {
+        const error = validarCaracteristica(
+            c,
+            datos.caracteristicas[c.id] ?? '',
+        );
+
+        if (error) {
+            errores[`caracteristicas.${c.id}`] = error;
+        }
+    }
+
+    return { ...errores, ...validarImagenes(datos.imagenes, limites) };
+}

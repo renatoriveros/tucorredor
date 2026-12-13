@@ -12,14 +12,6 @@ export type UseAppearanceReturn = {
 const listeners = new Set<() => void>();
 let currentAppearance: Appearance = 'system';
 
-const prefersDark = (): boolean => {
-    if (typeof window === 'undefined') {
-        return false;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-};
-
 const setCookie = (name: string, value: string, days = 365): void => {
     if (typeof document === 'undefined') {
         return;
@@ -37,9 +29,11 @@ const getStoredAppearance = (): Appearance => {
     return (localStorage.getItem('appearance') as Appearance) || 'system';
 };
 
-const isDarkMode = (appearance: Appearance): boolean => {
-    return appearance === 'dark' || (appearance === 'system' && prefersDark());
-};
+// TuCorredor usa siempre el modo claro, como tucorredor-frontend.vercel.app.
+// Para volver a respetar la preferencia del usuario, restaurar:
+//   return appearance === 'dark' ||
+//       (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+const isDarkMode = (_appearance: Appearance): boolean => false;
 
 const applyTheme = (appearance: Appearance): void => {
     if (typeof document === 'undefined') {

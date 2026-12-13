@@ -44,7 +44,9 @@ export default function Login({
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Correo electrónico</Label>
+                                <Label htmlFor="email">
+                                    Correo electrónico
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -93,7 +95,7 @@ export default function Login({
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full bg-[#0f294a] font-bold text-white hover:bg-[#0f294a]/90"
+                                className="mt-4 w-full font-bold"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"

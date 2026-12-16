@@ -1,7 +1,7 @@
 /**
  * Sección "Imágenes": tabla propiedad_multimedia. La primera foto es la portada.
  */
-import type { FormularioPropiedad } from '@/hooks/use-formulario-propiedad';
+import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
 import type { LimitesImagenes } from '@/lib/propiedades';
 import { Seccion } from './campos';
 import SelectorImagenes from './selector-imagenes';

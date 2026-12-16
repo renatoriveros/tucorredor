@@ -1,11 +1,15 @@
 <?php
 
-use App\Actions\Propiedades\CrearPropiedad;
+use App\Services\PropiedadService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Manejo de errores al guardar una propiedad: si algo falla, no queda nada guardado a medias,
+ * se borran las fotos subidas y el usuario recibe un aviso en español.
+ */
 test('a database failure rolls back the address and the property', function () {
     Storage::fake('public');
 
@@ -13,7 +17,7 @@ test('a database failure rolls back the address and the property', function () {
     // después de que la dirección y la propiedad ya se insertaron dentro de la transacción.
     $datos = $this->datosPropiedad(['caracteristicas' => [9999 => '1']]);
 
-    expect(fn () => app(CrearPropiedad::class)->handle($datos, [UploadedFile::fake()->image('foto.jpg')]))
+    expect(fn () => app(PropiedadService::class)->crear($datos, [UploadedFile::fake()->image('foto.jpg')]))
         ->toThrow(QueryException::class);
 
     expect(DB::table('direcciones')->count())->toBe(0)
@@ -29,7 +33,7 @@ test('an image that cannot be stored rolls everything back', function () {
     $mala->shouldReceive('store')->andReturn(false);
     $mala->shouldReceive('getClientOriginalName')->andReturn('mala.jpg');
 
-    expect(fn () => app(CrearPropiedad::class)->handle($this->datosPropiedad(), [$buena, $mala]))
+    expect(fn () => app(PropiedadService::class)->crear($this->datosPropiedad(), [$buena, $mala]))
         ->toThrow(RuntimeException::class, 'No se pudo guardar la imagen mala.jpg.');
 
     expect(DB::table('propiedades')->count())->toBe(0)
@@ -38,8 +42,8 @@ test('an image that cannot be stored rolls everything back', function () {
 });
 
 test('an unexpected error shows a friendly message and saves nothing', function () {
-    $this->mock(CrearPropiedad::class)
-        ->shouldReceive('handle')
+    $this->mock(PropiedadService::class)
+        ->shouldReceive('crear')
         ->andThrow(new RuntimeException('La base de datos no responde'));
 
     $this->actingAs($this->user)

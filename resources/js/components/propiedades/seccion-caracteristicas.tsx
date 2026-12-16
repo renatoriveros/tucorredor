@@ -4,7 +4,7 @@
  */
 import { useMemo } from 'react';
 import { Input } from '@/components/ui/input';
-import type { FormularioPropiedad } from '@/hooks/use-formulario-propiedad';
+import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
 import { LIMITES } from '@/lib/propiedades';
 import type { Caracteristica } from '@/lib/propiedades';
 import { Campo, Seccion, selectClass } from './campos';

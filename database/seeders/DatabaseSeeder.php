@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
      *
      * - CatalogosSeeder: datos base necesarios (idempotente, se puede repetir).
      * - DemoSeeder: datos ficticios de demostración (solo en entorno local).
+     * - UsuariosSeeder: usuarios del equipo para iniciar sesión con RUT (solo en entorno local).
      */
     public function run(): void
     {
@@ -18,6 +19,7 @@ class DatabaseSeeder extends Seeder
 
         if (app()->environment('local', 'testing')) {
             $this->call(DemoSeeder::class);
+            $this->call(UsuariosSeeder::class);
         }
     }
 }

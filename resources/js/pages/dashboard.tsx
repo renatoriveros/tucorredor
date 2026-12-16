@@ -1,3 +1,7 @@
+/**
+ * Dashboard: primera página después del login (ruta /{equipo}/dashboard).
+ * Por ahora muestra recuadros de ejemplo; aquí irá el panel según el perfil (ver ROLES_Y_PERFILES.md).
+ */
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import PendingInvitationsModal from '@/components/pending-invitations-modal';

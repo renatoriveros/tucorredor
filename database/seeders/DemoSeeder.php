@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Actions\Teams\CreateTeam;
 use App\Models\User;
+use App\Support\Rut;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        if (DB::table('personas')->where('numero_documento', $this->rut(16234567))->exists()) {
+        if (DB::table('personas')->where('numero_documento', '16234567')->exists()) {
             $this->command?->info('DemoSeeder: los datos demo ya existen, se omite.');
 
             return;
@@ -208,23 +209,10 @@ class DemoSeeder extends Seeder
     // Helpers
     // -------------------------------------------------------------------
 
-    /** RUT chileno con formato 12.345.678-9 y dígito verificador válido. */
+    /** RUT chileno con formato 12.345.678-9 (para columnas de texto como rut_agencia o rut_titular). */
     private function rut(int $numero): string
     {
-        $suma = 0;
-        $factor = 2;
-        foreach (array_reverse(str_split((string) $numero)) as $digito) {
-            $suma += (int) $digito * $factor;
-            $factor = $factor === 7 ? 2 : $factor + 1;
-        }
-        $dv = 11 - ($suma % 11);
-        $dv = match ($dv) {
-            11 => '0',
-            10 => 'K',
-            default => (string) $dv,
-        };
-
-        return number_format($numero, 0, ',', '.').'-'.$dv;
+        return Rut::formatear((string) $numero, Rut::calcularDv((string) $numero));
     }
 
     private function persona(int $rut, string $nombres, string $apellidos, string $email, string $movil, string $nacimiento, bool $conUsuario = false): int
@@ -249,7 +237,8 @@ class DemoSeeder extends Seeder
         $personaId = DB::table('personas')->insertGetId([
             'user_id' => $userId,
             'id_tipo_documento' => DB::table('tipos_documento')->where('codigo', 'RUT')->value('id_tipo_documento'),
-            'numero_documento' => $this->rut($rut),
+            'numero_documento' => (string) $rut,
+            'digito_verificador' => Rut::calcularDv((string) $rut),
             'nombres' => $nombres,
             'apellidos' => $apellidos,
             'fecha_nacimiento' => $nacimiento,

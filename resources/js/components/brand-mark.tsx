@@ -1,3 +1,6 @@
+/**
+ * Marca TuCorredor (cuadro ámbar "TC" + nombre + subtítulo). Se usa en el login y en el sidebar.
+ */
 import { cn } from '@/lib/utils';
 
 type Props = {

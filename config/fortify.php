@@ -45,7 +45,8 @@ return [
     |
     */
 
-    'username' => 'email',
+    // TuCorredor: se inicia sesión con RUT (ver App\Services\LoginService).
+    'username' => 'rut',
 
     'email' => 'email',
 

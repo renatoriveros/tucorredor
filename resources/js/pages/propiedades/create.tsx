@@ -1,6 +1,6 @@
 /**
  * Página "Crear propiedad". Solo arma las secciones: cada una vive en su propio archivo
- * en components/propiedades/, y la lógica del formulario en hooks/use-formulario-propiedad.ts.
+ * en components/propiedades/, y la lógica del formulario en hooks/propiedades/use-formulario-propiedad.ts.
  */
 import { Head, usePage } from '@inertiajs/react';
 import Heading from '@/components/heading';
@@ -10,7 +10,7 @@ import SeccionDireccion from '@/components/propiedades/seccion-direccion';
 import SeccionImagenes from '@/components/propiedades/seccion-imagenes';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { useFormularioPropiedad } from '@/hooks/use-formulario-propiedad';
+import { useFormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
 import type { OpcionesPropiedad } from '@/lib/propiedades';
 import { create } from '@/routes/propiedades';
 

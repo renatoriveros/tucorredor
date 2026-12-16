@@ -1,3 +1,7 @@
+/**
+ * Lista de módulos del menú lateral. Un módulo con "items" se muestra como submenú desplegable;
+ * los marcados con disabled aparecen pero no navegan ("Próximamente").
+ */
 import { Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import {

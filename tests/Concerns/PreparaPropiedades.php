@@ -2,7 +2,7 @@
 
 namespace Tests\Concerns;
 
-use App\Http\Requests\StorePropiedadRequest;
+use App\Models\EntidadRol;
 use App\Models\Team;
 use App\Models\User;
 use Database\Seeders\CatalogosSeeder;
@@ -30,14 +30,15 @@ trait PreparaPropiedades
 
         $personaId = DB::table('personas')->insertGetId([
             'id_tipo_documento' => DB::table('tipos_documento')->value('id_tipo_documento'),
-            'numero_documento' => '11.111.111-1',
+            'numero_documento' => '11111111',
+            'digito_verificador' => '1',
             'nombres' => 'Ana',
             'apellidos' => 'Propietaria',
         ]);
 
         $this->propietarioId = DB::table('persona_roles')->insertGetId([
             'id_persona' => $personaId,
-            'id_entidad_rol' => StorePropiedadRequest::ROL_OFERTANTE,
+            'id_entidad_rol' => EntidadRol::OFERTANTE,
             'activo' => true,
         ]);
     }

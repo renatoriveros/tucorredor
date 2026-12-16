@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Models\CatalogoCaracteristica;
+use App\Models\EntidadRol;
+use App\Services\PropiedadService;
 use App\Support\LimitesSubida;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -18,11 +20,6 @@ use Illuminate\Validation\Rule;
  */
 class StorePropiedadRequest extends FormRequest
 {
-    /**
-     * Id de entidades_roles para "Ofertante" (propietario / arrendador).
-     */
-    public const ROL_OFERTANTE = 2;
-
     /** Letras (con tildes y ñ), números, espacios y . , ' ° - / */
     private const TEXTO_DIRECCION = '/^[\pL\pN\s.,\'°\/-]+$/u';
 
@@ -38,21 +35,8 @@ class StorePropiedadRequest extends FormRequest
     /** Código postal chileno: 7 dígitos */
     private const CODIGO_POSTAL = '/^\d{7}$/';
 
-    /** @var Collection<int, \stdClass>|null */
+    /** @var Collection<int, CatalogoCaracteristica>|null */
     private ?Collection $catalogo = null;
-
-    /**
-     * Características activas del catálogo (dormitorios, baños, piscina…).
-     *
-     * @return Collection<int, \stdClass> filas con id, nombre, categoria, tipo_dato y unidad_medida
-     */
-    public static function catalogoCaracteristicas(): Collection
-    {
-        return DB::table('catalogo_caracteristicas')
-            ->where('activo', true)
-            ->orderBy('id_caracteristica')
-            ->get(['id_caracteristica as id', 'nombre', 'categoria', 'tipo_dato', 'unidad_medida']);
-    }
 
     /**
      * Get the validation rules that apply to the request.
@@ -66,7 +50,7 @@ class StorePropiedadRequest extends FormRequest
             'id_propietario' => [
                 'required', 'integer',
                 Rule::exists('persona_roles', 'id_persona_rol')
-                    ->where('id_entidad_rol', self::ROL_OFERTANTE)
+                    ->where('id_entidad_rol', EntidadRol::OFERTANTE)
                     ->where('activo', true),
             ],
             'id_tipo_propiedad' => [
@@ -232,11 +216,13 @@ class StorePropiedadRequest extends FormRequest
     }
 
     /**
-     * @return Collection<int, \stdClass>
+     * Características activas del catálogo (se consulta una sola vez por petición).
+     *
+     * @return Collection<int, CatalogoCaracteristica>
      */
     private function catalogo(): Collection
     {
-        return $this->catalogo ??= self::catalogoCaracteristicas();
+        return $this->catalogo ??= PropiedadService::catalogoCaracteristicas();
     }
 
     private function anioMaximo(): int

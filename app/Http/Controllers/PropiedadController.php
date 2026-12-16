@@ -2,36 +2,41 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Propiedades\CrearPropiedad;
 use App\Http\Requests\StorePropiedadRequest;
-use App\Queries\Propiedades\OpcionesFormularioPropiedad;
+use App\Services\PropiedadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
 
+/**
+ * Módulo Propiedades. Recibe la petición, llama a PropiedadService y decide qué responder.
+ * Vista: resources/js/pages/propiedades/create.tsx
+ */
 class PropiedadController extends Controller
 {
+    public function __construct(private readonly PropiedadService $propiedades) {}
+
     /**
-     * Formulario de creación de una propiedad, con todas sus opciones cargadas desde la base.
+     * Formulario de creación, con todas sus opciones cargadas desde la base.
      */
-    public function create(OpcionesFormularioPropiedad $opciones): Response
+    public function create(): Response
     {
-        return Inertia::render('propiedades/create', $opciones->toArray());
+        return Inertia::render('propiedades/create', $this->propiedades->opcionesFormulario());
     }
 
     /**
      * Guarda la propiedad. Los errores de validación los maneja StorePropiedadRequest (se muestran
      * bajo cada campo); cualquier otro error se registra en el log y se avisa sin perder lo escrito.
      */
-    public function store(StorePropiedadRequest $request, CrearPropiedad $crearPropiedad): RedirectResponse
+    public function store(StorePropiedadRequest $request): RedirectResponse
     {
-        /** @var array<int, UploadedFile> $imagenes */
-        $imagenes = $request->file('imagenes', []);
+        /** @var array<int, UploadedFile> $fotos */
+        $fotos = $request->file('imagenes', []);
 
         try {
-            $crearPropiedad->handle($request->validated(), $imagenes);
+            $this->propiedades->crear($request->validated(), $fotos);
         } catch (Throwable $e) {
             report($e);
 

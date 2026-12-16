@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Tabla propiedades: el inmueble. Precio y operación van en publicaciones_propiedad.
+ *
+ * @property int $id_propiedad
+ * @property int $id_propietario persona_roles con rol Ofertante
+ * @property int $id_tipo_propiedad
+ * @property int $id_direccion
+ * @property string|null $rol_avaluo
+ * @property string|null $superficie_util_m2
+ * @property string $superficie_total_m2
+ * @property int|null $anio_construccion
+ */
+#[Table(name: 'propiedades', key: 'id_propiedad', timestamps: false)]
+#[Fillable([
+    'id_propietario', 'id_tipo_propiedad', 'id_direccion', 'rol_avaluo',
+    'superficie_util_m2', 'superficie_total_m2', 'anio_construccion',
+])]
+class Propiedad extends Model
+{
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'superficie_util_m2' => 'decimal:2',
+            'superficie_total_m2' => 'decimal:2',
+            'anio_construccion' => 'integer',
+        ];
+    }
+
+    /** @return BelongsTo<PersonaRol, $this> */
+    public function propietario(): BelongsTo
+    {
+        return $this->belongsTo(PersonaRol::class, 'id_propietario', 'id_persona_rol');
+    }
+
+    /** @return BelongsTo<TipoPropiedad, $this> */
+    public function tipo(): BelongsTo
+    {
+        return $this->belongsTo(TipoPropiedad::class, 'id_tipo_propiedad', 'id_tipo_propiedad');
+    }
+
+    /** @return BelongsTo<Direccion, $this> */
+    public function direccion(): BelongsTo
+    {
+        return $this->belongsTo(Direccion::class, 'id_direccion', 'id_direccion');
+    }
+
+    /** @return HasMany<PropiedadCaracteristica, $this> */
+    public function caracteristicas(): HasMany
+    {
+        return $this->hasMany(PropiedadCaracteristica::class, 'id_propiedad', 'id_propiedad');
+    }
+
+    /**
+     * Fotos ordenadas; la primera es la portada.
+     *
+     * @return HasMany<PropiedadMultimedia, $this>
+     */
+    public function multimedia(): HasMany
+    {
+        return $this->hasMany(PropiedadMultimedia::class, 'id_propiedad', 'id_propiedad')->orderBy('orden');
+    }
+}

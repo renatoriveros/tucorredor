@@ -1,11 +1,17 @@
+/**
+ * Pantalla de inicio de sesión: RUT + contraseña.
+ *
+ * Envía POST /login (ruta de Fortify). El backend valida en app/Http/Requests/Auth/LoginRequest.php
+ * y busca al usuario en app/Services/LoginService.php. Flujo completo: ESTRUCTURA.md.
+ */
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import RutInput from '@/components/rut-input';
 import TeamInvitationAlert from '@/components/team-invitation-alert';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
@@ -44,20 +50,17 @@ export default function Login({
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">
-                                    Correo electrónico
-                                </Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
+                                <Label htmlFor="rut">RUT</Label>
+                                <RutInput
+                                    id="rut"
+                                    name="rut"
                                     required
                                     autoFocus
                                     tabIndex={1}
-                                    autoComplete="email"
-                                    placeholder="correo@ejemplo.cl"
+                                    autoComplete="username"
+                                    placeholder="12.345.678-9"
+                                    error={errors.rut}
                                 />
-                                <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
@@ -134,5 +137,5 @@ export default function Login({
 
 Login.layout = {
     title: 'Bienvenido a TuCorredor',
-    description: 'Ingresa tu correo y contraseña para acceder a tu cuenta',
+    description: 'Ingresa tu RUT y contraseña para acceder a tu cuenta',
 };

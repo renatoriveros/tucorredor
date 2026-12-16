@@ -1,3 +1,7 @@
+/**
+ * Menú lateral de la aplicación: marca TuCorredor, módulos (mainNavItems), selector de equipo y usuario.
+ * Para agregar un módulo nuevo, súmalo a mainNavItems; con disabled: true se muestra sin navegar.
+ */
 import { Link, usePage } from '@inertiajs/react';
 import {
     Building2,

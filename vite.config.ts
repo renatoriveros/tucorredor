@@ -62,6 +62,8 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
+            // Boost reescribe su sección de CLAUDE.md en cada composer update.
+            'CLAUDE.md',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],

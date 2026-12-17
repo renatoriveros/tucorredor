@@ -58,7 +58,22 @@ test('mandate data is validated like the frontend', function (array $cambios, st
     'canje sobre 100' => [['split_canje_pct' => 120], 'split_canje_pct', 'El porcentaje de canje debe estar entre 0 y 100.'],
     'sin inicio' => [['fecha_inicio' => ''], 'fecha_inicio', 'Ingresa la fecha de inicio del mandato.'],
     'inicio mal escrito' => [['fecha_inicio' => '01-12-2026'], 'fecha_inicio', 'La fecha de inicio no es válida.'],
+    'exclusivo sin término' => [['fecha_termino' => ''], 'fecha_termino', 'Un mandato exclusivo necesita fecha de término: indica hasta cuándo dura la exclusividad.'],
     'término antes del inicio' => [['fecha_termino' => '2026-11-30'], 'fecha_termino', 'La fecha de término debe ser posterior a la de inicio.'],
     'código con símbolos' => [['codigo_interno_corredor' => 'CAP#1'], 'codigo_interno_corredor', 'El código interno solo puede tener letras, números, espacios y - _ . /'],
     'notas muy largas' => [['notas_confidenciales_llaves' => str_repeat('a', 1001)], 'notas_confidenciales_llaves', 'Las notas no pueden superar los 1.000 caracteres.'],
 ]);
+
+test('an open mandate can have no end date', function () {
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad(['tipo_mandato' => 'abierto', 'fecha_termino' => '']))
+        ->assertSessionHasNoErrors();
+
+    expect(DB::table('mandatos_propiedad')->value('fecha_termino'))->toBeNull();
+});
+
+test('an exclusive mandate has no maximum term', function () {
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad(['fecha_termino' => '2031-12-01']))
+        ->assertSessionHasNoErrors();
+});

@@ -15,6 +15,7 @@ import { validarImagenes } from './validar-imagenes';
 export * from './tipos';
 export { ANIO_MINIMO, anioMaximo, LIMITES, validarCampo } from './reglas';
 export { validarCaracteristica } from './validar-caracteristica';
+export { FILTROS } from './filtros';
 export { formatearMb, TIPOS_IMAGEN, validarImagenes } from './validar-imagenes';
 export { mensajeErrorHttp, MENSAJE_SIN_CONEXION } from './errores-servidor';
 

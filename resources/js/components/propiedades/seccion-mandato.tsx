@@ -1,22 +1,32 @@
 /**
  * Sección "Mandato" de "Crear propiedad": lo que el dueño acordó con el corredor que capta
- * (exclusivo o abierto, comisión, canje con otros corredores y vigencia).
+ * (exclusivo o abierto, comisión, canje con otros corredores y vigencia). El exclusivo exige
+ * fecha de término; hay atajos de plazo (lib/propiedades/plazo.ts).
  * Se guarda en mandatos_propiedad (PropiedadService::guardarMandato); reglas en
  * lib/propiedades/reglas.ts ↔ StorePropiedadRequest.
  */
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
 import { LIMITES } from '@/lib/propiedades';
+import { describirPlazo, sumarMeses } from '@/lib/propiedades/plazo';
 import { cn } from '@/lib/utils';
 import { Campo, Seccion, selectClass } from './campos';
 
 const TIPOS = {
     abierto: 'El dueño puede trabajar también con otros corredores.',
-    exclusivo: 'Solo tú puedes vender o arrendar la propiedad mientras dure.',
+    exclusivo:
+        'Solo tú puedes vender o arrendar la propiedad hasta la fecha de término (obligatoria).',
 } as const;
+
+const ATAJOS = [
+    { meses: 3, texto: '3 meses' },
+    { meses: 6, texto: '6 meses' },
+    { meses: 12, texto: '1 año' },
+];
 
 export default function SeccionMandato({
     formulario,
@@ -25,6 +35,8 @@ export default function SeccionMandato({
 }) {
     const { campo, cambiar, data, errors } = formulario;
     const conCanje = data.permite_canje === '1';
+    const exclusivo = data.tipo_mandato === 'exclusivo';
+    const plazo = describirPlazo(data.fecha_inicio, data.fecha_termino);
 
     return (
         <Seccion
@@ -94,14 +106,40 @@ export default function SeccionMandato({
                 <Campo
                     id="fecha_termino"
                     label="Término del mandato"
-                    opcional
+                    opcional={!exclusivo}
                     error={errors.fecha_termino}
                 >
                     <Input
                         {...campo('fecha_termino')}
                         type="date"
                         min={data.fecha_inicio || undefined}
+                        aria-required={exclusivo}
                     />
+                    {/* Atajos: el plazo se cuenta desde la fecha de inicio. */}
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                        {ATAJOS.map(({ meses, texto }) => (
+                            <Button
+                                key={meses}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={data.fecha_inicio === ''}
+                                onClick={() =>
+                                    cambiar(
+                                        'fecha_termino',
+                                        sumarMeses(data.fecha_inicio, meses),
+                                    )
+                                }
+                            >
+                                {texto}
+                            </Button>
+                        ))}
+                        {plazo && (
+                            <span className="text-muted-foreground">
+                                Plazo: <strong>{plazo}</strong>
+                            </span>
+                        )}
+                    </div>
                 </Campo>
 
                 <div className="grid content-start gap-2">

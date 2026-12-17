@@ -121,6 +121,29 @@ class PropiedadService
     }
 
     /**
+     * ¿Ya hay una propiedad con ese rol de avalúo en la comuna? En el SII el rol es único dentro de
+     * cada comuna, así que la misma propiedad no se registra dos veces. Se ignoran los ceros a la
+     * izquierda: "04182-003" y "4182-3" son el mismo rol.
+     */
+    public function rolRegistrado(string $rol, int $idComuna): bool
+    {
+        $buscado = self::normalizarRol($rol);
+
+        return Propiedad::query()
+            ->whereNotNull('rol_avaluo')
+            ->whereHas('direccion', fn ($q) => $q->where('id_comuna', $idComuna))
+            ->pluck('rol_avaluo')
+            ->contains(fn (string $existente) => self::normalizarRol($existente) === $buscado);
+    }
+
+    private static function normalizarRol(string $rol): string
+    {
+        return collect(explode('-', $rol))
+            ->map(fn (string $parte) => ltrim($parte, '0') ?: '0')
+            ->implode('-');
+    }
+
+    /**
      * Sección "Mandato": lo acordado con el dueño. El corredor del mandato es quien capta
      * (el representante). Sin canje, split_canje_pct no llega y queda el valor por defecto de la tabla.
      *

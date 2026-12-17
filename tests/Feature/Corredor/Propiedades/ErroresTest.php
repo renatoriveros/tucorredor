@@ -42,9 +42,10 @@ test('an image that cannot be stored rolls everything back', function () {
 });
 
 test('an unexpected error shows a friendly message and saves nothing', function () {
-    $this->mock(PropiedadService::class)
-        ->shouldReceive('crear')
-        ->andThrow(new RuntimeException('La base de datos no responde'));
+    $servicio = $this->mock(PropiedadService::class);
+    // La validación pregunta si el rol está repetido antes de llegar a crear().
+    $servicio->shouldReceive('rolRegistrado')->andReturn(false);
+    $servicio->shouldReceive('crear')->andThrow(new RuntimeException('La base de datos no responde'));
 
     $this->actingAs($this->user)
         ->from($this->rutaCrear())

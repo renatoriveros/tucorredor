@@ -11,8 +11,9 @@ import { Label } from '@/components/ui/label';
 import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
 import { ANIO_MINIMO, anioMaximo, LIMITES } from '@/lib/propiedades';
 import type { OpcionesPropiedad } from '@/lib/propiedades';
+import SelectorAnio from '@/components/selector-anio';
 import BuscadorPropietario from './buscador-propietario';
-import { Campo, Seccion, Selector } from './campos';
+import { Campo, ConUnidad, Seccion, Selector } from './campos';
 
 type Props = {
     formulario: FormularioPropiedad;
@@ -68,6 +69,7 @@ export default function SeccionDatosPropiedad({
                 >
                     <Input
                         {...campo('rol_avaluo')}
+                        inputMode="numeric"
                         maxLength={LIMITES.rol_avaluo}
                         placeholder="107-074"
                     />
@@ -79,40 +81,54 @@ export default function SeccionDatosPropiedad({
                     error={errors.anio_construccion}
                     opcional
                 >
-                    <Input
-                        {...campo('anio_construccion')}
-                        inputMode="numeric"
-                        maxLength={4}
-                        placeholder={`Entre ${ANIO_MINIMO} y ${anioMaximo()}`}
+                    <SelectorAnio
+                        id="anio_construccion"
+                        valor={data.anio_construccion}
+                        onCambiar={(anio) => cambiar('anio_construccion', anio)}
+                        minimo={ANIO_MINIMO}
+                        maximo={anioMaximo()}
+                        opcional
+                        aria-invalid={!!errors.anio_construccion}
+                        aria-describedby={
+                            errors.anio_construccion
+                                ? 'anio_construccion-error'
+                                : undefined
+                        }
                     />
                 </Campo>
 
                 <Campo
                     id="superficie_total_m2"
-                    label="Superficie total (m²)"
+                    label="Superficie total"
                     error={errors.superficie_total_m2}
                 >
-                    <Input
-                        {...campo('superficie_total_m2')}
-                        inputMode="decimal"
-                        maxLength={9}
-                        aria-required
-                        placeholder="75.50"
-                    />
+                    <ConUnidad unidad="m²">
+                        <Input
+                            {...campo('superficie_total_m2')}
+                            inputMode="decimal"
+                            maxLength={9}
+                            aria-required
+                            placeholder="75.50"
+                            className="pr-10"
+                        />
+                    </ConUnidad>
                 </Campo>
 
                 <Campo
                     id="superficie_util_m2"
-                    label="Superficie útil (m²)"
+                    label="Superficie útil"
                     error={errors.superficie_util_m2}
                     opcional
                 >
-                    <Input
-                        {...campo('superficie_util_m2')}
-                        inputMode="decimal"
-                        maxLength={9}
-                        placeholder="68"
-                    />
+                    <ConUnidad unidad="m²">
+                        <Input
+                            {...campo('superficie_util_m2')}
+                            inputMode="decimal"
+                            maxLength={9}
+                            placeholder="68"
+                            className="pr-10"
+                        />
+                    </ConUnidad>
                 </Campo>
             </div>
         </Seccion>

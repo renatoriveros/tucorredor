@@ -121,6 +121,37 @@ mismo diseño del login y **una tarjeta por perfil activo**:
 - Pendiente (vistas del propietario): el dueño publica sin corredor (representante vacío) y, cuando
   acepta a un corredor en una mesa de **captación**, ese corredor queda como representante y se crea el mandato.
 
+## Mandatos: exclusivo y abierto
+
+Un mandato (`mandatos_propiedad`) es lo que el dueño acordó con un corredor. Una propiedad puede
+tener varios en el tiempo (`id_propiedad` se repite).
+
+|                  | Exclusivo                                                      | Abierto                                                            |
+| ---------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Qué significa    | Solo ese corredor vende o arrienda hasta la fecha de término   | El dueño puede trabajar con varios corredores; cobra el que cierra |
+| Fecha de término | **Obligatoria, sin máximo** (hecho)                            | Opcional                                                           |
+| Otros corredores | Solo participan por canje (`permite_canje`, `split_canje_pct`) | Pueden tener su propio mandato, uno por corredor                   |
+
+**Hecho:**
+
+- El formulario exige el término si el mandato es exclusivo (`reglas.ts` ↔ `StorePropiedadRequest`,
+  `required_if:tipo_mandato,exclusivo`). No hay plazo máximo para no apurar a los corredores.
+- Atajos "3 meses / 6 meses / 1 año" desde la fecha de inicio y el plazo escrito ("6 meses y 3 días"):
+  `resources/js/lib/propiedades/plazo.ts`.
+
+**Decidido, pendiente (al hacer "agregar mandato a una propiedad existente"):**
+
+- **Vigencia se calcula al leer**, no con una tarea diaria: un mandato está vigente si
+  `estado_mandato = 'activo'` y (sin término o término ≥ hoy). No se cambia el estado en la base
+  ni se envían recordatorios: el corretaje es lento y no se apura a los corredores.
+- Donde se listen los mandatos se mostrará su estado según el plazo que queda (vigente, por vencer,
+  vencido), solo como información.
+- **Un exclusivo vigente bloquea** a otros corredores: no pueden agregar su mandato, solo ofrecer canje.
+- **Crear un exclusivo revoca los abiertos** de otros corredores (`estado_mandato = 'revocado'`), pero
+  **antes se avisa con un popup** que dice cuántos mandatos se revocarán y pide confirmar.
+- La lógica de vigencia y conflictos irá en un `MandatoService` (se usa al crear propiedad y al
+  agregar mandato).
+
 ## Corredor dependiente (rol 5, hecho)
 
 Se agregó el rol **5 `CorredorDependiente`** a `entidades_roles` (`EntidadRol::CORREDOR_DEPENDIENTE`):

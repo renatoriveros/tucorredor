@@ -1,0 +1,55 @@
+/**
+ * Filtros mientras se escribe en "Crear propiedad": lo que nunca sirve ni se alcanza a escribir.
+ * Son comodidad; la validación (reglas.ts ↔ StorePropiedadRequest) sigue revisando todo al enviar.
+ * El hook use-formulario-propiedad.ts los aplica en campo().
+ */
+import type { CampoPropiedad } from './tipos';
+
+/** Rol SII: manzana (hasta 6 dígitos), guion y predio (hasta 4 dígitos). */
+const DIGITOS_MANZANA = 6;
+const DIGITOS_PREDIO = 4;
+
+/** Superficie: hasta 999.999,99 m² (6 enteros y 2 decimales, como la columna decimal(8,2)). */
+const ENTEROS_SUPERFICIE = 6;
+
+/**
+ * Rol de avalúo: solo números y un guion. Si se escriben más de 6 números seguidos, el guion se
+ * pone solo ("1234567" → "123456-7").
+ */
+export function filtrarRolAvaluo(valor: string): string {
+    const [manzana = '', ...resto] = valor.replace(/[^\d-]/g, '').split('-');
+    const tieneGuion = resto.length > 0;
+    const predio = resto.join('');
+
+    if (!tieneGuion && manzana.length > DIGITOS_MANZANA) {
+        return `${manzana.slice(0, DIGITOS_MANZANA)}-${manzana.slice(DIGITOS_MANZANA, DIGITOS_MANZANA + DIGITOS_PREDIO)}`;
+    }
+
+    return tieneGuion
+        ? `${manzana.slice(0, DIGITOS_MANZANA)}-${predio.slice(0, DIGITOS_PREDIO)}`
+        : manzana;
+}
+
+/**
+ * Superficie en m²: solo números y un separador decimal. La coma se cambia por punto
+ * ("75,5" → "75.5"), como la escribe cualquiera en Chile, y se limitan enteros y decimales.
+ */
+export function filtrarSuperficie(valor: string): string {
+    const [enteros = '', ...resto] = valor
+        .replace(',', '.')
+        .replace(/[^\d.]/g, '')
+        .split('.');
+    const parteEntera = enteros.slice(0, ENTEROS_SUPERFICIE);
+
+    return resto.length > 0
+        ? `${parteEntera}.${resto.join('').slice(0, 2)}`
+        : parteEntera;
+}
+
+export const FILTROS: Partial<
+    Record<CampoPropiedad, (valor: string) => string>
+> = {
+    rol_avaluo: filtrarRolAvaluo,
+    superficie_total_m2: filtrarSuperficie,
+    superficie_util_m2: filtrarSuperficie,
+};

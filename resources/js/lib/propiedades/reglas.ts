@@ -8,7 +8,8 @@ import type { CampoPropiedad, CamposTexto } from './tipos';
 
 /** Largo máximo de cada campo de texto (también se usa en maxLength). */
 export const LIMITES = {
-    rol_avaluo: 50,
+    /** 6 dígitos, guion y 4 dígitos (la columna admite 50, el formato del SII no más). */
+    rol_avaluo: 11,
     calle: 150,
     numero: 30,
     depto_casa_oficina: 50,
@@ -118,7 +119,7 @@ const REGLAS: Record<CampoPropiedad, Regla[]> = {
     rol_avaluo: [
         maximo(
             LIMITES.rol_avaluo,
-            'El rol de avalúo no puede superar los 50 caracteres.',
+            'El rol de avalúo no puede superar los 11 caracteres.',
         ),
         patron(
             ROL_AVALUO,
@@ -235,6 +236,11 @@ const REGLAS: Record<CampoPropiedad, Regla[]> = {
         patron(FECHA, 'La fecha de inicio no es válida.'),
     ],
     fecha_termino: [
+        // La exclusividad siempre tiene plazo; un mandato abierto puede no tenerlo.
+        (v, d) =>
+            d.tipo_mandato === 'exclusivo' && vacio(v)
+                ? 'Un mandato exclusivo necesita fecha de término: indica hasta cuándo dura la exclusividad.'
+                : undefined,
         patron(FECHA, 'La fecha de término no es válida.'),
         (v, d) =>
             !vacio(v) && !vacio(d.fecha_inicio) && v <= d.fecha_inicio

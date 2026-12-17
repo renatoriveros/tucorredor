@@ -55,7 +55,7 @@ class StorePropiedadRequest extends FormRequest
                 'required', 'integer',
                 Rule::exists('tipos_propiedad', 'id_tipo_propiedad')->where('activo', true),
             ],
-            'rol_avaluo' => ['nullable', 'string', 'max:50', 'regex:'.self::ROL_AVALUO],
+            'rol_avaluo' => ['nullable', 'string', 'max:11', 'regex:'.self::ROL_AVALUO, $this->rolNoRepetido(...)],
             'superficie_total_m2' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999.99'],
             'superficie_util_m2' => ['nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999.99', 'lte:superficie_total_m2'],
             'anio_construccion' => ['nullable', 'integer', 'min:1800', 'max:'.$this->anioMaximo()],
@@ -87,7 +87,8 @@ class StorePropiedadRequest extends FormRequest
             // Sin canje no se reparte la comisión: el porcentaje no se pide ni se guarda.
             'split_canje_pct' => ['exclude_unless:permite_canje,true', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:100'],
             'fecha_inicio' => ['required', 'date_format:Y-m-d'],
-            'fecha_termino' => ['nullable', 'date_format:Y-m-d', 'after:fecha_inicio'],
+            // La exclusividad siempre tiene plazo (sin máximo); un mandato abierto puede no tenerlo.
+            'fecha_termino' => ['required_if:tipo_mandato,exclusivo', 'nullable', 'date_format:Y-m-d', 'after:fecha_inicio'],
             'codigo_interno_corredor' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\pN\s\/_.-]+$/u'],
             'notas_confidenciales_llaves' => ['nullable', 'string', 'max:1000'],
 
@@ -121,7 +122,7 @@ class StorePropiedadRequest extends FormRequest
             'id_tipo_propiedad.integer' => 'Selecciona un tipo de propiedad válido.',
             'id_tipo_propiedad.exists' => 'El tipo de propiedad seleccionado no es válido.',
 
-            'rol_avaluo.max' => 'El rol de avalúo no puede superar los 50 caracteres.',
+            'rol_avaluo.max' => 'El rol de avalúo no puede superar los 11 caracteres.',
             'rol_avaluo.regex' => 'El rol de avalúo debe tener el formato 12345-678 (solo números y un guion).',
 
             'superficie_total_m2.required' => 'Ingresa la superficie total.',
@@ -192,6 +193,7 @@ class StorePropiedadRequest extends FormRequest
             'split_canje_pct.max' => 'El porcentaje de canje debe estar entre 0 y 100.',
             'fecha_inicio.required' => 'Ingresa la fecha de inicio del mandato.',
             'fecha_inicio.date_format' => 'La fecha de inicio no es válida.',
+            'fecha_termino.required_if' => 'Un mandato exclusivo necesita fecha de término: indica hasta cuándo dura la exclusividad.',
             'fecha_termino.date_format' => 'La fecha de término no es válida.',
             'fecha_termino.after' => 'La fecha de término debe ser posterior a la de inicio.',
             'codigo_interno_corredor.max' => 'El código interno no puede superar los 50 caracteres.',
@@ -253,6 +255,22 @@ class StorePropiedadRequest extends FormRequest
     private function catalogo(): Collection
     {
         return $this->catalogo ??= PropiedadService::catalogoCaracteristicas();
+    }
+
+    /**
+     * Duplicado: depende de la base, así que solo se puede revisar aquí (no en el front).
+     * Se revisa solo si la comuna viene; si falta, ya lo avisa la regla de id_comuna.
+     */
+    private function rolNoRepetido(string $campo, mixed $valor, \Closure $fail): void
+    {
+        if (! is_string($valor) || ! $this->filled('id_comuna')) {
+            return;
+        }
+
+        if (app(PropiedadService::class)->rolRegistrado($valor, $this->integer('id_comuna'))) {
+            $fail('Esta propiedad ya está registrada en TuCorredor: hay otra con el rol de avalúo '.$valor
+                .' en la misma comuna. Revisa el rol y la comuna.');
+        }
     }
 
     /** El id debe ser un perfil activo que pueda ser dueño (ver EntidadRol::ROLES_PROPIEDAD). */

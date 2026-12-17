@@ -74,6 +74,7 @@ trait PreparaPropiedades
             'permite_canje' => '1',
             'split_canje_pct' => 50,
             'fecha_inicio' => '2026-12-01',
+            'fecha_termino' => '2027-06-01', // obligatoria en un mandato exclusivo
         ], $overrides);
     }
 

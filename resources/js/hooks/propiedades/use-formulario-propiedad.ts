@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
+    FILTROS,
     FORMULARIO_VACIO,
     MENSAJE_SIN_CONEXION,
     mensajeErrorHttp,
@@ -35,6 +36,7 @@ const DEPENDIENTES: Partial<Record<CampoPropiedad, CampoPropiedad>> = {
     longitud: 'latitud',
     permite_canje: 'split_canje_pct',
     fecha_inicio: 'fecha_termino',
+    tipo_mandato: 'fecha_termino',
 };
 
 /** id del elemento del DOM para una clave de error ("caracteristicas.1" → "caracteristica-1"). */
@@ -116,7 +118,12 @@ export function useFormularioPropiedad({
         id: nombre,
         name: nombre,
         value: data[nombre],
-        onChange: (e: CambioControl) => cambiar(nombre, e.target.value),
+        // Si el campo tiene filtro (lib/propiedades/filtros.ts), lo no permitido no se escribe.
+        onChange: (e: CambioControl) =>
+            cambiar(
+                nombre,
+                FILTROS[nombre]?.(e.target.value) ?? e.target.value,
+            ),
         onBlur: () => ponerError(nombre, validarCampo(nombre, data)),
         'aria-invalid': !!errors[nombre],
         'aria-describedby': errors[nombre] ? `${nombre}-error` : undefined,

@@ -1,47 +1,50 @@
 /**
  * Sección "Datos de la propiedad": tabla propiedades
  * (propietario, tipo, rol de avalúo, año de construcción y superficies).
+ *
+ * El propietario se busca por RUT (buscador-propietario.tsx). El representante no se elige:
+ * es el corredor conectado, con su perfil activo (lo asigna PropiedadController al guardar).
  */
+import { usePage } from '@inertiajs/react';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
 import { ANIO_MINIMO, anioMaximo, LIMITES } from '@/lib/propiedades';
 import type { OpcionesPropiedad } from '@/lib/propiedades';
+import BuscadorPropietario from './buscador-propietario';
 import { Campo, Seccion, Selector } from './campos';
 
 type Props = {
     formulario: FormularioPropiedad;
-    propietarios: OpcionesPropiedad['propietarios'];
+    team: string;
     tiposPropiedad: OpcionesPropiedad['tiposPropiedad'];
 };
 
 export default function SeccionDatosPropiedad({
     formulario,
-    propietarios,
+    team,
     tiposPropiedad,
 }: Props) {
-    const { campo, errors } = formulario;
+    const { campo, cambiar, data, errors } = formulario;
+    const { auth, perfil } = usePage().props;
 
     return (
         <Seccion titulo="Datos de la propiedad">
             <div className="grid gap-4 md:grid-cols-2">
-                <Campo
-                    id="id_propietario"
-                    label="Propietario"
-                    error={errors.id_propietario}
-                >
-                    <Selector
-                        {...campo('id_propietario')}
-                        aria-required
-                        opciones={propietarios}
-                        placeholder="Selecciona un propietario"
-                        sinOpciones="No hay propietarios registrados"
-                        etiqueta={(p) =>
-                            p.documento
-                                ? `${p.nombre} · ${p.documento}`
-                                : p.nombre
-                        }
+                <div className="grid gap-2 md:col-span-2">
+                    <Label htmlFor="rut_propietario">Propietario</Label>
+                    <BuscadorPropietario
+                        team={team}
+                        valor={data.id_propietario}
+                        onElegir={(id) => cambiar('id_propietario', id)}
+                        error={errors.id_propietario}
                     />
-                </Campo>
+                    <p className="text-sm text-muted-foreground">
+                        Representante: <strong>{auth.user.name}</strong>
+                        {perfil && ` (${perfil.nombre.toLowerCase()})`}. Las
+                        propiedades que captas quedan a tu nombre.
+                    </p>
+                </div>
 
                 <Campo
                     id="id_tipo_propiedad"

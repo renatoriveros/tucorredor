@@ -48,6 +48,12 @@ Ejemplo con el módulo **Propiedades**:
 
 Las empresas (`RUT_EMPRESA`) no inician sesión. Usuarios locales de desarrollo: `database/seeders/UsuariosSeeder.php`.
 
+## Perfil activo
+
+Después del login se elige el perfil (Corredor, Propietario…): `PerfilService`, `PerfilController`,
+middleware `RequierePerfil` (`'perfil'` y `'perfil:corredor'` en `routes/web.php`),
+`pages/perfiles/elegir.tsx` y `components/perfiles/`. Detalle en `ROLES_Y_PERFILES.md`.
+
 ## Qué va en cada carpeta
 
 ### Backend (`app/`)

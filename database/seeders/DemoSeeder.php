@@ -66,11 +66,11 @@ class DemoSeeder extends Seeder
         // ---------------------------------------------------------------
         // Corredores, cuentas bancarias y zonas
         // ---------------------------------------------------------------
-        $corredorCarla = $this->corredor($carla, $rolCarla, 'Muñoz & Asociados Propiedades', 77123456, plan: 2, comision: 2.00, cuenta: ['banco' => 4, 'numero' => '0-000-71234-5', 'titular' => 'Carla Muñoz Rojas', 'rut' => 16234567]);
-        $corredorDiego = $this->corredor($diego, $rolDiego, 'Fuentes Corretajes', 76543210, plan: 1, comision: 2.50, cuenta: ['banco' => 1, 'numero' => '00-123-45678-09', 'titular' => 'Diego Fuentes Araya', 'rut' => 13876543]);
+        $this->corredor($carla, $rolCarla, 'Muñoz & Asociados Propiedades', 77123456, plan: 2, comision: 2.00, cuenta: ['banco' => 4, 'numero' => '0-000-71234-5', 'titular' => 'Carla Muñoz Rojas', 'rut' => 16234567]);
+        $this->corredor($diego, $rolDiego, 'Fuentes Corretajes', 76543210, plan: 1, comision: 2.50, cuenta: ['banco' => 1, 'numero' => '00-123-45678-09', 'titular' => 'Diego Fuentes Araya', 'rut' => 13876543]);
 
-        $this->zonas($corredorCarla, [[13, 3, true], [13, 2, false], [13, 1, false]]);
-        $this->zonas($corredorDiego, [[5, 6, true], [5, 13, false]]);
+        $this->zonas($rolCarla, [[13, 3, true], [13, 2, false], [13, 1, false]]);
+        $this->zonas($rolDiego, [[5, 6, true], [5, 13, false]]);
 
         // ---------------------------------------------------------------
         // Propiedades
@@ -107,15 +107,15 @@ class DemoSeeder extends Seeder
         // ---------------------------------------------------------------
         // Mandatos y publicaciones
         // ---------------------------------------------------------------
-        $this->mandato($deptoNunoa, $corredorCarla, 'MA-0101', 'exclusivo', 2.00, permiteCanje: true, mesesAtras: 2);
-        $this->mandato($casaProvidencia, $corredorCarla, 'MA-0102', 'exclusivo', 2.00, permiteCanje: true, mesesAtras: 4);
-        $this->mandato($oficinaProvidencia, $corredorCarla, 'MA-0103', 'abierto', 2.00, permiteCanje: false, mesesAtras: 1);
-        $this->mandato($deptoVina, $corredorDiego, 'FC-0045', 'abierto', 2.50, permiteCanje: true, mesesAtras: 5);
+        $this->mandato($deptoNunoa, $rolCarla, 'MA-0101', 'exclusivo', 2.00, permiteCanje: true, mesesAtras: 2);
+        $this->mandato($casaProvidencia, $rolCarla, 'MA-0102', 'exclusivo', 2.00, permiteCanje: true, mesesAtras: 4);
+        $this->mandato($oficinaProvidencia, $rolCarla, 'MA-0103', 'abierto', 2.00, permiteCanje: false, mesesAtras: 1);
+        $this->mandato($deptoVina, $rolDiego, 'FC-0045', 'abierto', 2.50, permiteCanje: true, mesesAtras: 5);
 
-        $pubNunoa = $this->publicacion($deptoNunoa, $corredorCarla, $rolCarla, 'arriendo', 'Depto 2D2B con terraza a pasos de Metro Irarrázaval', 650000, 'CLP', 95000, destacada: true, estado: 'activa', diasAtras: 20);
-        $pubCasa = $this->publicacion($casaProvidencia, $corredorCarla, $rolCarla, 'venta', 'Casa familiar 4D3B con jardín en barrio Los Jesuitas', 14200, 'UF', 0, destacada: true, estado: 'cerrada_exito', diasAtras: 90);
-        $pubOficina = $this->publicacion($oficinaProvidencia, $corredorCarla, $rolCarla, 'arriendo', 'Oficina habilitada en Av. Providencia, piso alto', 18, 'UF', 85000, destacada: false, estado: 'activa', diasAtras: 10);
-        $pubVina = $this->publicacion($deptoVina, $corredorDiego, $rolDiego, 'arriendo', 'Depto amoblado con vista al mar, Av. San Martín', 480000, 'CLP', 70000, destacada: false, estado: 'cerrada_exito', diasAtras: 150);
+        $pubNunoa = $this->publicacion($deptoNunoa, $rolCarla, $rolCarla, 'arriendo', 'Depto 2D2B con terraza a pasos de Metro Irarrázaval', 650000, 'CLP', 95000, destacada: true, estado: 'activa', diasAtras: 20);
+        $pubCasa = $this->publicacion($casaProvidencia, $rolCarla, $rolCarla, 'venta', 'Casa familiar 4D3B con jardín en barrio Los Jesuitas', 14200, 'UF', 0, destacada: true, estado: 'cerrada_exito', diasAtras: 90);
+        $pubOficina = $this->publicacion($oficinaProvidencia, $rolCarla, $rolCarla, 'arriendo', 'Oficina habilitada en Av. Providencia, piso alto', 18, 'UF', 85000, destacada: false, estado: 'activa', diasAtras: 10);
+        $pubVina = $this->publicacion($deptoVina, $rolDiego, $rolDiego, 'arriendo', 'Depto amoblado con vista al mar, Av. San Martín', 480000, 'CLP', 70000, destacada: false, estado: 'cerrada_exito', diasAtras: 150);
         // Publicación directa del dueño, sin corredor
         $pubEstacionamiento = $this->publicacion($estacionamiento, null, $rolJorge, 'arriendo', 'Estacionamiento subterráneo en Apoquindo 4500', 75000, 'CLP', 0, destacada: false, estado: 'activa', diasAtras: 6);
 
@@ -126,7 +126,7 @@ class DemoSeeder extends Seeder
         // ---------------------------------------------------------------
         // Mesa 1: arriendo en curso (Carla con Valentina, depto Ñuñoa)
         // ---------------------------------------------------------------
-        $mesaArriendo = $this->mesa('arriendo_demandante', $corredorCarla, $rolValentina, $deptoNunoa, $pubNunoa, 'abierta', 100, diasAtras: 12, completadas: 3);
+        $mesaArriendo = $this->mesa('arriendo_demandante', $rolCarla, $rolValentina, $deptoNunoa, $pubNunoa, 'abierta', 100, diasAtras: 12, completadas: 3);
         $this->mensajes($mesaArriendo, [
             [$rolValentina, 'texto_simple', 'Hola, me interesa el depto. ¿Sigue disponible y acepta mascotas?', null, 'sin_estado', 12],
             [$rolCarla, 'texto_simple', 'Hola Valentina, sí está disponible y acepta mascotas pequeñas.', null, 'sin_estado', 12],
@@ -139,7 +139,7 @@ class DemoSeeder extends Seeder
         // ---------------------------------------------------------------
         // Mesa 2: canje entre corredores, ganada (Diego trae comprador a la casa de Carla)
         // ---------------------------------------------------------------
-        $mesaCanje = $this->mesa('canje_inter_corredor', $corredorDiego, $rolCarla, $casaProvidencia, $pubCasa, 'ganada', 50, diasAtras: 60, completadas: 5);
+        $mesaCanje = $this->mesa('canje_inter_corredor', $rolDiego, $rolCarla, $casaProvidencia, $pubCasa, 'ganada', 50, diasAtras: 60, completadas: 5);
         $this->mensajes($mesaCanje, [
             [$rolDiego, 'texto_simple', 'Carla, tengo un cliente con crédito preaprobado buscando casa en Providencia.', null, 'sin_estado', 60],
             [$rolDiego, 'contraoferta_canje', 'Propongo split 50/50 de la comisión.', 50, 'aceptada', 59],
@@ -153,8 +153,8 @@ class DemoSeeder extends Seeder
             'id_mesa_negociacion' => $mesaCanje,
             'id_propiedad' => $casaProvidencia,
             'id_publicacion' => $pubCasa,
-            'id_corredor_principal' => $corredorCarla,
-            'id_corredor_colaborador' => $corredorDiego,
+            'id_corredor_principal' => $rolCarla,
+            'id_corredor_colaborador' => $rolDiego,
             'tipo_operacion' => 'venta',
             'monto_operacion_total' => 13800,
             'moneda' => 'UF',
@@ -162,7 +162,7 @@ class DemoSeeder extends Seeder
             'monto_comision_total' => 276,
             'split_comision_corredor_1_pct' => 50,
             'split_comision_corredor_2_pct' => 50,
-            'id_cuenta_bancaria_liquidacion' => DB::table('corredores')->where('id_corredor', $corredorCarla)->value('id_cuenta_bancaria_principal'),
+            'id_cuenta_bancaria_liquidacion' => DB::table('corredores')->where('id_persona_rol', $rolCarla)->value('id_cuenta_bancaria_principal'),
             'estado_transaccion' => 'comision_cobrada',
             'fecha_cierre' => $this->hoy->copy()->subDays(8),
         ]);
@@ -170,7 +170,7 @@ class DemoSeeder extends Seeder
         // ---------------------------------------------------------------
         // Mesa 3: servicio complementario (gasfíter para depto Ñuñoa)
         // ---------------------------------------------------------------
-        $mesaServicio = $this->mesa('servicio_complementario', $corredorCarla, $rolPedro, $deptoNunoa, null, 'abierta', 0, diasAtras: 3, completadas: 1);
+        $mesaServicio = $this->mesa('servicio_complementario', $rolCarla, $rolPedro, $deptoNunoa, null, 'abierta', 0, diasAtras: 3, completadas: 1);
         $this->mensajes($mesaServicio, [
             [$rolCarla, 'texto_simple', 'Pedro, necesito revisar una filtración en el baño antes de la entrega del depto.', null, 'sin_estado', 3],
             [$rolPedro, 'oferta_canon', 'Cotización: reparación de llave y sello $85.000 + IVA.', 85000, 'pendiente', 2],
@@ -179,7 +179,7 @@ class DemoSeeder extends Seeder
         // ---------------------------------------------------------------
         // Mesa 4: captación (Carla busca administrar el estacionamiento de Jorge)
         // ---------------------------------------------------------------
-        $mesaCaptacion = $this->mesa('captacion', $corredorCarla, $rolJorge, $estacionamiento, $pubEstacionamiento, 'abierta', 100, diasAtras: 2, completadas: 0);
+        $mesaCaptacion = $this->mesa('captacion', $rolCarla, $rolJorge, $estacionamiento, $pubEstacionamiento, 'abierta', 100, diasAtras: 2, completadas: 0);
         $this->mensajes($mesaCaptacion, [
             [$rolCarla, 'texto_simple', 'Hola Jorge, vi tu publicación. Administro varias propiedades en Las Condes y podría arrendarlo más rápido.', null, 'sin_estado', 2],
         ]);
@@ -187,13 +187,13 @@ class DemoSeeder extends Seeder
         // ---------------------------------------------------------------
         // Mesa 5 + contrato: arriendo cerrado en Viña (Diego con Matías)
         // ---------------------------------------------------------------
-        $mesaVina = $this->mesa('arriendo_demandante', $corredorDiego, $rolMatias, $deptoVina, $pubVina, 'ganada', 100, diasAtras: 140, completadas: 5);
+        $mesaVina = $this->mesa('arriendo_demandante', $rolDiego, $rolMatias, $deptoVina, $pubVina, 'ganada', 100, diasAtras: 140, completadas: 5);
         DB::table('mesas_negociacion')->where('id_mesa_negociacion', $mesaVina)->update(['fecha_fin' => $this->hoy->copy()->subDays(120)]);
 
         DB::table('contratos_arriendo')->insert([
             'id_propiedad' => $deptoVina,
             'id_arrendatario' => $rolMatias,
-            'id_corredor_administrador' => $corredorDiego,
+            'id_corredor_administrador' => $rolDiego,
             'canon_arriendo_monto' => 480000,
             'moneda' => 'CLP',
             'monto_garantia' => 480000,
@@ -265,7 +265,7 @@ class DemoSeeder extends Seeder
     /**
      * @param  array{banco: int, numero: string, titular: string, rut: int}  $cuenta
      */
-    private function corredor(int $personaId, int $rolId, string $agencia, int $rutAgencia, int $plan, float $comision, array $cuenta): int
+    private function corredor(int $personaId, int $rolId, string $agencia, int $rutAgencia, int $plan, float $comision, array $cuenta): void
     {
         $cuentaId = DB::table('cuentas_bancarias')->insertGetId([
             'id_persona_rol' => $rolId,
@@ -277,8 +277,8 @@ class DemoSeeder extends Seeder
             'es_principal' => true,
         ]);
 
-        return DB::table('corredores')->insertGetId([
-            'id_persona' => $personaId,
+        DB::table('corredores')->insert([
+            'id_persona_rol' => $rolId,
             'rut_agencia' => $this->rut($rutAgencia),
             'nombre_agencia' => $agencia,
             'licencia_certificacion' => 'DEMO-LIC-'.$rutAgencia,
@@ -293,11 +293,11 @@ class DemoSeeder extends Seeder
     /**
      * @param  array<int, array{0: int, 1: int, 2: bool}>  $zonas  [region_id, comuna_id, es_principal]
      */
-    private function zonas(int $corredorId, array $zonas): void
+    private function zonas(int $corredorRolId, array $zonas): void
     {
         foreach ($zonas as [$region, $comuna, $principal]) {
             DB::table('zonas_corredor')->insert([
-                'id_corredor' => $corredorId, 'id_region' => $region, 'id_comuna' => $comuna, 'es_principal' => $principal,
+                'id_corredor_persona_rol' => $corredorRolId, 'id_region' => $region, 'id_comuna' => $comuna, 'es_principal' => $principal,
             ]);
         }
     }
@@ -351,11 +351,11 @@ class DemoSeeder extends Seeder
         }
     }
 
-    private function mandato(int $propiedadId, int $corredorId, string $codigo, string $tipo, float $comision, bool $permiteCanje, int $mesesAtras): void
+    private function mandato(int $propiedadId, int $corredorRolId, string $codigo, string $tipo, float $comision, bool $permiteCanje, int $mesesAtras): void
     {
         DB::table('mandatos_propiedad')->insert([
             'id_propiedad' => $propiedadId,
-            'id_corredor' => $corredorId,
+            'id_corredor_persona_rol' => $corredorRolId,
             'codigo_interno_corredor' => $codigo,
             'tipo_mandato' => $tipo,
             'comision_pactada_pct' => $comision,
@@ -368,13 +368,13 @@ class DemoSeeder extends Seeder
         ]);
     }
 
-    private function publicacion(int $propiedadId, ?int $corredorId, int $publicadorRolId, string $operacion, string $titulo, float $precio, string $moneda, float $gastosComunes, bool $destacada, string $estado, int $diasAtras): int
+    private function publicacion(int $propiedadId, ?int $corredorRolId, int $publicadorRolId, string $operacion, string $titulo, float $precio, string $moneda, float $gastosComunes, bool $destacada, string $estado, int $diasAtras): int
     {
         $cerrada = $estado === 'cerrada_exito';
 
         return DB::table('publicaciones_propiedad')->insertGetId([
             'id_propiedad' => $propiedadId,
-            'id_corredor' => $corredorId,
+            'id_corredor_persona_rol' => $corredorRolId,
             'id_publicador_persona_rol' => $publicadorRolId,
             'operacion' => $operacion,
             'titulo' => $titulo,
@@ -434,13 +434,13 @@ class DemoSeeder extends Seeder
      * $completadas quedan completadas; la siguiente en curso (si la mesa
      * sigue abierta) y el resto pendientes.
      */
-    private function mesa(string $tipo, int $corredorId, int $contraparteRolId, int $propiedadId, ?int $publicacionId, string $estado, float $split, int $diasAtras, int $completadas): int
+    private function mesa(string $tipo, int $corredorRolId, int $contraparteRolId, int $propiedadId, ?int $publicacionId, string $estado, float $split, int $diasAtras, int $completadas): int
     {
         $inicio = $this->hoy->copy()->subDays($diasAtras);
 
         $mesaId = DB::table('mesas_negociacion')->insertGetId([
             'tipo_mesa' => $tipo,
-            'id_corredor' => $corredorId,
+            'id_corredor_persona_rol' => $corredorRolId,
             'id_contraparte_persona_rol' => $contraparteRolId,
             'id_propiedad' => $propiedadId,
             'id_publicacion' => $publicacionId,

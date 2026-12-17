@@ -14,7 +14,8 @@ use Illuminate\Database\Seeder;
  * Usuarios del equipo para desarrollo local (inician sesión con RUT y contraseña).
  * Idempotente: si ya existen, actualiza sus datos sin duplicarlos.
  *
- *   Renato Riveros   RUT 21.763.279-K   contraseña: Tucorredor   perfil: Corredor
+ *   Renato Riveros   RUT 21.763.279-K   contraseña: Tucorredor   perfiles: Corredor y Propietario
+ *   (con dos perfiles, al entrar aparece "¿Con qué perfil quieres entrar?").
  */
 class UsuariosSeeder extends Seeder
 {
@@ -26,11 +27,12 @@ class UsuariosSeeder extends Seeder
             apellidos: 'Riveros',
             email: 'renato@tucorredor.test',
             password: 'Tucorredor',
-            rol: EntidadRol::CORREDOR,
+            roles: [EntidadRol::CORREDOR, EntidadRol::OFERTANTE],
         );
     }
 
-    private function usuario(string $rut, string $nombres, string $apellidos, string $email, string $password, int $rol): void
+    /** @param  array<int, int>  $roles  ids de entidades_roles */
+    private function usuario(string $rut, string $nombres, string $apellidos, string $email, string $password, array $roles): void
     {
         $persona = Persona::firstOrNew([
             'id_tipo_documento' => TipoDocumento::where('codigo', TipoDocumento::RUT)->value('id_tipo_documento'),
@@ -59,6 +61,8 @@ class UsuariosSeeder extends Seeder
             'apellidos' => $apellidos,
         ])->save();
 
-        $persona->roles()->firstOrCreate(['id_entidad_rol' => $rol], ['activo' => true]);
+        foreach ($roles as $rol) {
+            $persona->roles()->firstOrCreate(['id_entidad_rol' => $rol], ['activo' => true]);
+        }
     }
 }

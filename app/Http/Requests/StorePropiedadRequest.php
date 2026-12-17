@@ -10,6 +10,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 /**
  * Validación del formulario "Crear propiedad".
@@ -47,12 +48,9 @@ class StorePropiedadRequest extends FormRequest
     {
         return [
             // propiedades
-            'id_propietario' => [
-                'required', 'integer',
-                Rule::exists('persona_roles', 'id_persona_rol')
-                    ->where('id_entidad_rol', EntidadRol::OFERTANTE)
-                    ->where('activo', true),
-            ],
+            // Dueño: perfil activo de Corredor, Corredor dependiente u Ofertante (se busca por RUT).
+            // El representante no viene del formulario: es el perfil activo del corredor (PropiedadController).
+            'id_propietario' => ['required', 'integer', $this->perfilPropiedad()],
             'id_tipo_propiedad' => [
                 'required', 'integer',
                 Rule::exists('tipos_propiedad', 'id_tipo_propiedad')->where('activo', true),
@@ -104,9 +102,9 @@ class StorePropiedadRequest extends FormRequest
         $maxImagenes = LimitesSubida::MAX_IMAGENES;
 
         return [
-            'id_propietario.required' => 'Selecciona un propietario.',
+            'id_propietario.required' => 'Busca al propietario por su RUT y selecciónalo.',
             'id_propietario.integer' => 'Selecciona un propietario válido.',
-            'id_propietario.exists' => 'El propietario seleccionado no existe o no tiene el rol de ofertante.',
+            'id_propietario.exists' => 'El propietario seleccionado no existe o no tiene un perfil activo.',
 
             'id_tipo_propiedad.required' => 'Selecciona el tipo de propiedad.',
             'id_tipo_propiedad.integer' => 'Selecciona un tipo de propiedad válido.',
@@ -223,6 +221,14 @@ class StorePropiedadRequest extends FormRequest
     private function catalogo(): Collection
     {
         return $this->catalogo ??= PropiedadService::catalogoCaracteristicas();
+    }
+
+    /** El id debe ser un perfil activo que pueda ser dueño (ver EntidadRol::ROLES_PROPIEDAD). */
+    private function perfilPropiedad(): Exists
+    {
+        return Rule::exists('persona_roles', 'id_persona_rol')
+            ->whereIn('id_entidad_rol', EntidadRol::ROLES_PROPIEDAD)
+            ->where('activo', true);
     }
 
     private function anioMaximo(): int

@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BuscarPropietarioRequest;
 use App\Http\Requests\StorePropiedadRequest;
+use App\Services\PerfilService;
 use App\Services\PropiedadService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Inertia\Inertia;
@@ -13,10 +16,14 @@ use Throwable;
 /**
  * Módulo Propiedades. Recibe la petición, llama a PropiedadService y decide qué responder.
  * Vista: resources/js/pages/propiedades/create.tsx
+ * Solo para perfiles de corredor (rutas con middleware 'perfil:corredor').
  */
 class PropiedadController extends Controller
 {
-    public function __construct(private readonly PropiedadService $propiedades) {}
+    public function __construct(
+        private readonly PropiedadService $propiedades,
+        private readonly PerfilService $perfiles,
+    ) {}
 
     /**
      * Formulario de creación, con todas sus opciones cargadas desde la base.
@@ -36,7 +43,11 @@ class PropiedadController extends Controller
         $fotos = $request->file('imagenes', []);
 
         try {
-            $this->propiedades->crear($request->validated(), $fotos);
+            // El corredor que la está captando queda como representante.
+            $representante = $this->perfiles->activo($request)->id_persona_rol
+                ?? throw new \RuntimeException('Sin perfil activo al crear una propiedad.');
+
+            $this->propiedades->crear($request->validated(), $fotos, $representante);
         } catch (Throwable $e) {
             report($e);
 
@@ -51,5 +62,15 @@ class PropiedadController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Propiedad creada correctamente.']);
 
         return to_route('propiedades.create');
+    }
+
+    /**
+     * Busca al dueño por RUT exacto. Responde JSON con sus perfiles (puede ser corredor y propietario a la vez).
+     */
+    public function buscarPropietario(BuscarPropietarioRequest $request): JsonResponse
+    {
+        return response()->json([
+            'perfiles' => $this->propiedades->buscarPropietario($request->string('rut')->toString()),
+        ]);
     }
 }

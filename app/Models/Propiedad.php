@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Tabla propiedades: el inmueble. Precio y operación van en publicaciones_propiedad.
  *
  * @property int $id_propiedad
- * @property int $id_propietario persona_roles con rol Ofertante
+ * @property int $id_propietario persona_roles: el dueño (Corredor, Corredor dependiente u Ofertante)
+ * @property int|null $id_representante persona_roles: quien la vende o arrienda; vacío = el propio dueño
  * @property int $id_tipo_propiedad
  * @property int $id_direccion
  * @property string|null $rol_avaluo
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Table(name: 'propiedades', key: 'id_propiedad', timestamps: false)]
 #[Fillable([
-    'id_propietario', 'id_tipo_propiedad', 'id_direccion', 'rol_avaluo',
+    'id_propietario', 'id_representante', 'id_tipo_propiedad', 'id_direccion', 'rol_avaluo',
     'superficie_util_m2', 'superficie_total_m2', 'anio_construccion',
 ])]
 class Propiedad extends Model
@@ -43,6 +44,12 @@ class Propiedad extends Model
     public function propietario(): BelongsTo
     {
         return $this->belongsTo(PersonaRol::class, 'id_propietario', 'id_persona_rol');
+    }
+
+    /** @return BelongsTo<PersonaRol, $this> */
+    public function representante(): BelongsTo
+    {
+        return $this->belongsTo(PersonaRol::class, 'id_representante', 'id_persona_rol');
     }
 
     /** @return BelongsTo<TipoPropiedad, $this> */

@@ -15,6 +15,7 @@ void createInertiaApp({
             case name === 'welcome':
                 return null;
             case name.startsWith('auth/'):
+            case name === 'perfiles/elegir': // se ve igual que el login
                 return AuthLayout;
             case name.startsWith('settings/'):
             case name.startsWith('teams/'):

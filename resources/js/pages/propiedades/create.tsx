@@ -15,7 +15,6 @@ import type { OpcionesPropiedad } from '@/lib/propiedades';
 import { create } from '@/routes/propiedades';
 
 export default function CrearPropiedad({
-    propietarios,
     tiposPropiedad,
     regiones,
     comunas,
@@ -48,7 +47,7 @@ export default function CrearPropiedad({
                 >
                     <SeccionDatosPropiedad
                         formulario={formulario}
-                        propietarios={propietarios}
+                        team={currentTeam?.slug ?? ''}
                         tiposPropiedad={tiposPropiedad}
                     />
                     <SeccionDireccion

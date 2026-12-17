@@ -92,7 +92,9 @@ const caracteresDireccion = (campo: string) =>
 
 const REGLAS: Record<CampoPropiedad, Regla[]> = {
     // Datos de la propiedad
-    id_propietario: [requerido('Selecciona un propietario.')],
+    id_propietario: [
+        requerido('Busca al propietario por su RUT y selecciónalo.'),
+    ],
     id_tipo_propiedad: [requerido('Selecciona el tipo de propiedad.')],
     rol_avaluo: [
         maximo(

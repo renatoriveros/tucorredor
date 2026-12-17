@@ -39,6 +39,11 @@ const idDeError = (clave: string): string => {
         return `caracteristica-${clave.split('.')[1]}`;
     }
 
+    // El propietario no es un input: se busca por RUT (buscador-propietario.tsx).
+    if (clave === 'id_propietario') {
+        return 'rut_propietario';
+    }
+
     return clave.startsWith('imagenes') ? 'seccion-imagenes' : clave;
 };
 
@@ -206,6 +211,7 @@ export function useFormularioPropiedad({
         progreso: form.progress?.percentage ?? null,
         hayErrores: Object.keys(errors).length > 0 || errorGeneral !== null,
         campo,
+        cambiar,
         caracteristica,
         cambiarImagenes,
         enviar,

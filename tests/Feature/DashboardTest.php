@@ -18,6 +18,8 @@ test('authenticated users can visit the dashboard', function () {
     $user = User::factory()->create();
     $team = $user->currentTeam;
 
+    $this->conPerfil($user);
+
     $response = $this
         ->actingAs($user)
         ->get(route('dashboard'));
@@ -37,6 +39,8 @@ test('dashboard includes pending invitations for the authenticated user', functi
         'email' => 'invited@example.com',
         'invited_by' => $owner->id,
     ]);
+
+    $this->conPerfil($invitedUser);
 
     $response = $this
         ->actingAs($invitedUser)
@@ -67,6 +71,8 @@ test('dashboard does not include accepted invitations', function () {
         'invited_by' => $owner->id,
     ]);
 
+    $this->conPerfil($invitedUser);
+
     $response = $this
         ->actingAs($invitedUser)
         ->get(route('dashboard'));
@@ -90,6 +96,8 @@ test('dashboard excludes expired invitations without deleting them', function ()
         'email' => 'invited@example.com',
         'invited_by' => $owner->id,
     ]);
+
+    $this->conPerfil($invitedUser);
 
     $response = $this
         ->actingAs($invitedUser)
@@ -118,6 +126,8 @@ test('dashboard does not include or delete other users invitations', function ()
         'email' => 'someone@example.com',
         'invited_by' => $owner->id,
     ]);
+
+    $this->conPerfil($invitedUser);
 
     $response = $this
         ->actingAs($invitedUser)

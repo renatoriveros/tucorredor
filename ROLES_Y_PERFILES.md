@@ -3,8 +3,8 @@
 Cómo se representa **quién es** cada persona y **en qué calidad actúa** (corredor, propietario,
 comprador…), y cómo se elige ese perfil al entrar al sistema.
 
-> Estado: el login con RUT está **hecho**. La elección de perfil, la empresa en el rol y el reemplazo
-> de los "equipos" están **diseñados, pendientes de programar** (ver el final de este documento).
+> Estado: **hecho** el login con RUT, la elección de perfil, el rol Corredor dependiente y que todo apunte a `persona_roles`.
+> **Pendiente**: la agencia del corredor dependiente, el registro de dueños nuevos y el reemplazo de los "equipos".
 
 ## Las tres tablas
 
@@ -13,11 +13,11 @@ personas ──< persona_roles >── entidades_roles
  (quién)       (el perfil)        (qué rol)
 ```
 
-| Tabla             | Qué guarda                                                                                                          | Ejemplo                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `personas`        | Una fila por persona natural **o empresa**: documento, nombre, dirección. Si tiene `user_id`, puede iniciar sesión. | Renato Riveros, RUT 21.763.279-K                                                                          |
-| `entidades_roles` | Catálogo de roles.                                                                                                  | 1 Corredor · 2 Ofertante (propietario) · 3 Demandante (comprador/arrendatario) · 4 Proveedor de servicios |
-| `persona_roles`   | El **perfil**: una persona cumpliendo un rol. Una persona puede tener varios.                                       | Renato como Corredor; Renato como Ofertante                                                               |
+| Tabla             | Qué guarda                                                                                                          | Ejemplo                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `personas`        | Una fila por persona natural **o empresa**: documento, nombre, dirección. Si tiene `user_id`, puede iniciar sesión. | Renato Riveros, RUT 21.763.279-K                                                                                                   |
+| `entidades_roles` | Catálogo de roles.                                                                                                  | 1 Corredor · 2 Ofertante (propietario) · 3 Demandante (comprador/arrendatario) · 4 Proveedor de servicios · 5 Corredor dependiente |
+| `persona_roles`   | El **perfil**: una persona cumpliendo un rol. Una persona puede tener varios.                                       | Renato como Corredor; Renato como Ofertante                                                                                        |
 
 En el código: `Persona`, `EntidadRol` (con constantes `EntidadRol::CORREDOR`, `EntidadRol::OFERTANTE`…)
 y `PersonaRol`. Relaciones: `$user->persona`, `$persona->roles`, `$personaRol->entidadRol`.
@@ -28,16 +28,33 @@ Una empresa es una fila de `personas` con tipo de documento **`RUT_EMPRESA`** (i
 Puede tener roles, dirección, contactos y cuentas bancarias, igual que una persona natural.
 **Las empresas no inician sesión**: entran las personas que trabajan para ellas.
 
-## Por qué existe el "perfil" y no basta con la persona
+## Regla: todo apunta a `persona_roles`
 
-Las acciones del negocio guardan **qué perfil** las hizo, no solo qué persona:
+`persona_roles` es la tabla maestra para saber **en qué rol actuaba la persona** cuando hizo algo.
+Por eso, toda columna que diga "quién hizo, tiene o representa algo" es una llave a
+`persona_roles.id_persona_rol`, nunca a `personas` ni a `corredores`:
 
-| Columna                                             | Apunta a                                  |
-| --------------------------------------------------- | ----------------------------------------- |
-| `propiedades.id_propietario`                        | el perfil Ofertante dueño de la propiedad |
-| `publicaciones_propiedad.id_publicador_persona_rol` | quién publicó                             |
-| `mesa_mensajes.id_emisor_persona_rol`               | quién escribió en la negociación          |
-| `contratos_arriendo.id_arrendatario`                | el perfil Demandante que arrienda         |
+| Columna                                                                  | Significa                                                            |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `propiedades.id_propietario`                                             | el dueño (perfil Corredor, Corredor dependiente u Ofertante)         |
+| `propiedades.id_representante`                                           | quien la vende o arrienda hoy; **vacío = la ofrece el propio dueño** |
+| `mandatos_propiedad.id_corredor_persona_rol`                             | el corredor del mandato (condiciones e historial)                    |
+| `publicaciones_propiedad.id_corredor_persona_rol`                        | el corredor de la publicación (vacío si publica el dueño)            |
+| `publicaciones_propiedad.id_publicador_persona_rol`                      | quién publicó                                                        |
+| `mesas_negociacion.id_corredor_persona_rol`                              | el corredor que lleva la negociación                                 |
+| `mesa_mensajes.id_emisor_persona_rol`                                    | quién escribió en la negociación                                     |
+| `contratos_arriendo.id_corredor_administrador`                           | el corredor que administra el arriendo                               |
+| `contratos_arriendo.id_arrendatario`                                     | el perfil Demandante que arrienda                                    |
+| `transacciones_ventas.id_corredor_principal` / `id_corredor_colaborador` | los corredores de la venta                                           |
+| `zonas_corredor.id_corredor_persona_rol`                                 | dónde trabaja ese corredor                                           |
+| `corredores.id_persona_rol`                                              | los datos del corredor (agencia, plan, comisión) son **del perfil**  |
+
+Las columnas que antes se llamaban solo `id_corredor` ahora se llaman `id_corredor_persona_rol`,
+para que nadie las cruce por error con `corredores.id_corredor` (migración
+`2026_12_17_000001_todo_apunta_a_persona_roles.php`).
+
+La base solo comprueba que el perfil exista; **qué roles se aceptan** lo valida el backend
+(ej. `EntidadRol::ROLES_PROPIEDAD` para dueño y representante).
 
 Por eso, cuando alguien trabaja en el sistema, siempre debe saberse **con qué perfil** está actuando.
 
@@ -51,51 +68,58 @@ Por eso, cuando alguien trabaja en el sistema, siempre debe saberse **con qué p
 El rol **no se pide en el formulario de login**: primero se comprueba quién es, después se le
 muestran **sus** perfiles.
 
-## Elección de perfil (diseñado, pendiente)
+## Elección de perfil (hecho)
 
-Después del login se consultan sus perfiles activos:
+Después del login aparece **"¿Con qué perfil quieres entrar?"** (`pages/perfiles/elegir.tsx`), con el
+mismo diseño del login y **una tarjeta por perfil activo**:
 
-```sql
-SELECT pr.id_persona_rol, er.nombre_rol, emp.nombres AS empresa
-FROM personas p
-JOIN persona_roles   pr  ON pr.id_persona = p.id_persona AND pr.activo = 1
-JOIN entidades_roles er  ON er.id_entidad_rol = pr.id_entidad_rol
-LEFT JOIN personas   emp ON emp.id_persona = pr.id_persona_empresa
-WHERE p.user_id = :usuario;
-```
+| Perfiles activos | Qué pasa                                                                                     |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| Ninguno          | "Tu cuenta no tiene perfiles activos, contacta al administrador" y botón para cerrar sesión. |
+| Uno              | Entra directo con ese perfil, sin mostrar la pantalla.                                       |
+| Varios           | Una tarjeta por perfil; un clic y entra al dashboard de ese perfil.                          |
 
-| Perfiles activos | Qué pasa                                                                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Ninguno          | No entra: "Tu cuenta no tiene perfiles activos, contacta al administrador".                                                   |
-| Uno              | Entra directo con ese perfil.                                                                                                 |
-| Varios           | Pantalla **"¿Con qué perfil quieres entrar?"** (ej. "Corredor independiente", "Corredor · Agencia Los Andes", "Propietario"). |
+| Pieza                                                   | Archivo                                                             |
+| ------------------------------------------------------- | ------------------------------------------------------------------- |
+| Lógica (perfiles de la persona, activar, perfil activo) | `app/Services/PerfilService.php`                                    |
+| Pantalla y cambio de perfil                             | `app/Http/Controllers/PerfilController.php` (`/elegir-perfil`)      |
+| Exigir perfil en cada página                            | `app/Http/Middleware/RequierePerfil.php` (`->middleware('perfil')`) |
+| Limitar un módulo a un perfil                           | `->middleware('perfil:corredor')` (Corredor y Corredor dependiente) |
+| Selector en el menú                                     | `resources/js/components/perfiles/selector-perfil.tsx`              |
+| Tests                                                   | `tests/Feature/Perfiles/ElegirPerfilTest.php`                       |
 
-- El `id_persona_rol` elegido se guarda en la **sesión** (perfil activo).
-- Un **selector en el menú lateral** permite cambiar de perfil sin volver a escribir la contraseña.
-- Un **middleware** revisa en cada página que ese perfil siga perteneciendo a la persona y siga activo.
-- Cada módulo usa el perfil activo para guardar quién hizo cada acción y qué puede ver.
+- El `id_persona_rol` elegido se guarda en la **sesión**. En cada página se vuelve a comprobar que siga
+  siendo de esa persona y siga activo; si no, vuelve a preguntar.
+- Cada inicio de sesión parte sin perfil (se vuelve a elegir).
+- El **menú y el dashboard dependen del perfil**: el corredor ve sus módulos; propietario, comprador y
+  proveedor, por ahora, solo su inicio.
+- Un Propietario que escriba a mano la URL de un módulo de corredor recibe **403**.
 
-## Corredor dependiente o independiente (diseñado, pendiente)
+## Crear propiedad desde la vista del corredor (hecho)
 
-Se agrega a `persona_roles` la columna **`id_persona_empresa`** (llave foránea a `personas`, una empresa):
+- **Representante = el corredor conectado** (su perfil activo). No hay selector; si el formulario
+  enviara otro, se ignora.
+- **El dueño se busca por RUT exacto** (persona o empresa), sin lista de todos los propietarios.
+  Solo se muestra nombre y rol. Máximo 30 búsquedas por minuto. Si la persona tiene varios perfiles
+  que pueden ser dueños (ej. Corredor y Propietario), se elige cuál.
+- Pendiente: registrar al dueño en el momento si su RUT no existe.
+- Pendiente (vistas del propietario): el dueño publica sin corredor (representante vacío) y, cuando
+  acepta a un corredor en una mesa de **captación**, ese corredor queda como representante y se crea el mandato.
 
-| Persona | Rol       | `id_persona_empresa` | Significa                         |
-| ------- | --------- | -------------------- | --------------------------------- |
-| Diego   | Corredor  | vacío                | Corredor independiente            |
-| Diego   | Corredor  | Agencia Los Andes    | Corredor dependiente de Los Andes |
-| Diego   | Ofertante | vacío                | Propietario de sus propias casas  |
+## Corredor dependiente (rol 5, hecho)
 
-Decisiones de este diseño:
+Se agregó el rol **5 `CorredorDependiente`** a `entidades_roles` (`EntidadRol::CORREDOR_DEPENDIENTE`):
+el corredor que trabaja para una agencia o empresa corredora. El rol 1 `Corredor` queda para el
+corredor independiente o la propia agencia.
 
-- **No se crea un rol "Corredor dependiente"**: "Corredor + empresa" ya lo dice, y un rol extra
-  permitiría datos contradictorios (dependiente sin empresa).
-- El índice único pasa de `(id_persona, id_entidad_rol)` a incluir la empresa, para que una persona
-  pueda ser corredor independiente y de una o más agencias.
-- Que `id_persona_empresa` sea de verdad una empresa (`RUT_EMPRESA`) lo valida el backend al guardar.
-- `corredores` pasa a ser **uno por perfil** (`id_persona_rol`) en vez de uno por persona: cada perfil
-  de corredor tiene su comisión, plan y cuenta bancaria.
-- Si una agencia desvincula a un corredor, se marca ese perfil como inactivo: pierde "Corredor · Agencia"
-  y conserva su perfil independiente.
+| Persona | Perfil               | Significa                        |
+| ------- | -------------------- | -------------------------------- |
+| Diego   | Corredor             | Corredor independiente           |
+| Diego   | Corredor dependiente | Trabaja para una agencia         |
+| Diego   | Ofertante            | Propietario de sus propias casas |
+
+Pendiente: guardar **para qué agencia** trabaja el corredor dependiente. Hoy `corredores` tiene
+`rut_agencia` y `nombre_agencia` como texto; lo ideal es una llave a la empresa en `personas`.
 
 ## Decisiones abiertas
 
@@ -104,4 +128,5 @@ Decisiones de este diseño:
 - [ ] **Registro ("Regístrate")**: hoy crea la cuenta solo con correo, sin RUT, así que no puede iniciar
       sesión. Decidir si el registro pide RUT o si las cuentas las crea un administrador.
 - [ ] **Login sin RUT** (extranjeros con pasaporte): entrar con pasaporte o con correo.
+- [ ] **Agencia del corredor dependiente**: reemplazar `corredores.rut_agencia` (texto) por una llave a la empresa.
 - [ ] **Dashboard por perfil**: qué ve un corredor, un propietario y un comprador.

@@ -8,14 +8,12 @@ test('guests cannot see the create form', function () {
         ->assertRedirect(route('login'));
 });
 
-test('the create form lists owners, property types and comunas', function () {
+test('the create form lists property types and comunas', function () {
     $this->actingAs($this->user)
         ->get($this->rutaCrear())
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('propiedades/create')
-            ->has('propietarios', 1)
-            ->where('propietarios.0.nombre', 'Ana Propietaria')
             ->has('tiposPropiedad')
             ->has('regiones')
             ->has('comunas.0.id_region')

@@ -1,12 +1,15 @@
 /**
- * Menú lateral de la aplicación: marca TuCorredor, módulos (mainNavItems), selector de equipo y usuario.
- * Para agregar un módulo nuevo, súmalo a mainNavItems; con disabled: true se muestra sin navegar.
+ * Menú lateral de la aplicación: marca TuCorredor, selector de perfil, módulos y usuario.
+ * Los módulos dependen del perfil activo: el corredor ve los suyos (modulosCorredor); los demás
+ * perfiles, por ahora, solo su inicio. Con disabled: true un ítem se muestra sin navegar.
+ * Los equipos del kit siguen existiendo en las URLs, pero su selector se reemplazó por el de perfil.
  */
 import { Link, usePage } from '@inertiajs/react';
 import {
     Building2,
     CalendarDays,
     Handshake,
+    LayoutGrid,
     List,
     Pencil,
     PlusCircle,
@@ -17,7 +20,7 @@ import {
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
-import { TeamSwitcher } from '@/components/team-switcher';
+import { SelectorPerfil } from '@/components/perfiles/selector-perfil';
 import {
     Sidebar,
     SidebarContent,
@@ -41,9 +44,9 @@ export function AppSidebar() {
         ? crearPropiedad(page.props.currentTeam.slug)
         : '/';
 
-    // Módulos del diseño de tucorredor-frontend.vercel.app.
+    // Módulos del corredor (diseño de tucorredor-frontend.vercel.app).
     // Los ítems con disabled: true se ven en el menú pero todavía no hacen nada.
-    const mainNavItems: NavItem[] = [
+    const modulosCorredor: NavItem[] = [
         {
             title: 'Propiedades',
             href: crearPropiedadUrl,
@@ -111,6 +114,16 @@ export function AppSidebar() {
         },
     ];
 
+    // Propietario, comprador y proveedor: sus módulos se construirán más adelante.
+    const modulosOtros: NavItem[] = [
+        { title: 'Inicio', href: dashboardUrl, icon: LayoutGrid },
+    ];
+
+    const mainNavItems =
+        page.props.perfil?.vista === 'corredor'
+            ? modulosCorredor
+            : modulosOtros;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -125,7 +138,7 @@ export function AppSidebar() {
                 </SidebarMenu>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <TeamSwitcher />
+                        <SelectorPerfil />
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>

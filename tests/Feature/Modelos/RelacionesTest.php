@@ -45,6 +45,8 @@ test('a property created by the service reaches all its related tables', functio
 
     $persona = Persona::create(['id_tipo_documento' => 1, 'numero_documento' => '11111111', 'digito_verificador' => '1', 'nombres' => 'Pedro']);
     $rol = $persona->roles()->create(['id_entidad_rol' => EntidadRol::OFERTANTE, 'activo' => true]);
+    $corredor = Persona::create(['id_tipo_documento' => 1, 'numero_documento' => '12345678', 'digito_verificador' => '5', 'nombres' => 'Carla'])
+        ->roles()->create(['id_entidad_rol' => EntidadRol::CORREDOR, 'activo' => true]);
     $comuna = Comuna::with('region')->first();
     $caracteristica = PropiedadService::catalogoCaracteristicas()->first();
 
@@ -56,9 +58,9 @@ test('a property created by the service reaches all its related tables', functio
         'calle' => 'Los Leones',
         'numero' => '100',
         'caracteristicas' => [$caracteristica->id => '2'],
-    ], [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')]);
+    ], [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')], $corredor->id_persona_rol);
 
-    $propiedad = Propiedad::with(['propietario.persona', 'tipo', 'direccion.comuna.region', 'caracteristicas.caracteristica', 'multimedia'])
+    $propiedad = Propiedad::with(['propietario.persona', 'representante.persona', 'tipo', 'direccion.comuna.region', 'caracteristicas.caracteristica', 'multimedia'])
         ->find($propiedad->id_propiedad);
 
     expect($propiedad->propietario->persona->nombres)->toBe('Pedro')
@@ -66,5 +68,7 @@ test('a property created by the service reaches all its related tables', functio
         ->and($propiedad->direccion->comuna->region->nombre)->toBe($comuna->region->nombre)
         ->and($propiedad->caracteristicas->first()->caracteristica->nombre)->toBe($caracteristica->nombre)
         ->and($propiedad->multimedia->pluck('es_portada')->all())->toBe([true, false])
-        ->and($rol->propiedades()->count())->toBe(1);
+        ->and($propiedad->representante->persona->nombres)->toBe('Carla')
+        ->and($rol->propiedades()->count())->toBe(1)
+        ->and($corredor->propiedadesRepresentadas()->count())->toBe(1);
 });

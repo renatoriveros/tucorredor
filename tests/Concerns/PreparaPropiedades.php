@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Preparación común de los tests de tests/Feature/Propiedades: catálogos, un usuario con su equipo
- * y un propietario (persona con rol Ofertante). Laravel ejecuta setUpPreparaPropiedades() antes de cada test.
+ * que trabaja con su perfil Corredor y un propietario (persona con rol Ofertante). Laravel ejecuta setUpPreparaPropiedades() antes de cada test.
  */
 trait PreparaPropiedades
 {
@@ -20,6 +20,9 @@ trait PreparaPropiedades
 
     protected int $propietarioId;
 
+    /** Perfil Corredor del usuario conectado: queda como representante de lo que crea. */
+    protected int $corredorId;
+
     protected function setUpPreparaPropiedades(): void
     {
         $this->withoutVite();
@@ -27,9 +30,10 @@ trait PreparaPropiedades
 
         $this->user = User::factory()->create();
         $this->team = $this->user->currentTeam;
+        $this->corredorId = $this->conPerfil($this->user);
 
         $personaId = DB::table('personas')->insertGetId([
-            'id_tipo_documento' => DB::table('tipos_documento')->value('id_tipo_documento'),
+            'id_tipo_documento' => DB::table('tipos_documento')->where('codigo', 'RUT')->value('id_tipo_documento'),
             'numero_documento' => '11111111',
             'digito_verificador' => '1',
             'nombres' => 'Ana',
@@ -76,5 +80,16 @@ trait PreparaPropiedades
     protected function rutaGuardar(): string
     {
         return route('propiedades.store', ['current_team' => $this->team->slug]);
+    }
+
+    /** id_persona de Ana Propietaria (RUT 11.111.111-1). */
+    protected function personaPropietaria(): int
+    {
+        return (int) DB::table('persona_roles')->where('id_persona_rol', $this->propietarioId)->value('id_persona');
+    }
+
+    protected function rutaBuscarPropietario(): string
+    {
+        return route('propiedades.buscar-propietario', ['current_team' => $this->team->slug]);
     }
 }

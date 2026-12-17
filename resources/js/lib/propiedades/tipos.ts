@@ -53,7 +53,6 @@ export type Opcion = { id: number; nombre: string };
 
 /** Todo lo que el formulario necesita de la base de datos (props de la página). */
 export type OpcionesPropiedad = {
-    propietarios: (Opcion & { documento: string | null })[];
     tiposPropiedad: Opcion[];
     regiones: (Opcion & { numero: string })[];
     comunas: (Opcion & { id_region: number })[];

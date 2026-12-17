@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Tabla entidades_roles (catálogo): Corredor, Ofertante, Demandante, ProveedorServicio.
+ * Tabla entidades_roles (catálogo): Corredor, Ofertante, Demandante, ProveedorServicio, CorredorDependiente.
  *
  * @property int $id_entidad_rol
  * @property string $nombre_rol
@@ -25,6 +25,15 @@ class EntidadRol extends Model
     public const DEMANDANTE = 3;
 
     public const PROVEEDOR_SERVICIO = 4;
+
+    /** Corredor que trabaja para una agencia o empresa corredora. */
+    public const CORREDOR_DEPENDIENTE = 5;
+
+    /**
+     * Roles que pueden ser dueño o representante de una propiedad.
+     * Un corredor también puede tener propiedades propias.
+     */
+    public const ROLES_PROPIEDAD = [self::CORREDOR, self::CORREDOR_DEPENDIENTE, self::OFERTANTE];
 
     /** @return HasMany<PersonaRol, $this> */
     public function personaRoles(): HasMany

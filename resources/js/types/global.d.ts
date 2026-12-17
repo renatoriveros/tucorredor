@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { Perfil } from '@/types/perfiles';
 import type { Team } from '@/types/teams';
 
 declare module 'react' {
@@ -15,6 +16,10 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             currentTeam: Team | null;
             teams: Team[];
+            /** Perfil activo de la sesión (null antes de elegirlo). */
+            perfil: Perfil | null;
+            /** Todos los perfiles activos de la persona (selector del menú). */
+            perfiles: Perfil[];
             [key: string]: unknown;
         };
     }

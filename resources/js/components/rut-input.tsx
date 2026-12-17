@@ -14,9 +14,17 @@ type Props = Omit<
 > & {
     /** Error que viene del servidor (ej. "El RUT o la contraseña son incorrectos."). */
     error?: string;
+    /** Avisa el RUT formateado cada vez que cambia (para quien necesite leerlo, como el buscador). */
+    onValor?: (rut: string) => void;
 };
 
-export default function RutInput({ id, error, onBlur, ...props }: Props) {
+export default function RutInput({
+    id,
+    error,
+    onBlur,
+    onValor,
+    ...props
+}: Props) {
     const [valor, setValor] = useState('');
     const [errorLocal, setErrorLocal] = useState<string>();
     const mensaje = errorLocal ?? error;
@@ -33,7 +41,9 @@ export default function RutInput({ id, error, onBlur, ...props }: Props) {
                 maxLength={RUT_LARGO_MAXIMO}
                 value={valor}
                 onChange={(e) => {
-                    setValor(formatearRut(e.target.value));
+                    const formateado = formatearRut(e.target.value);
+                    setValor(formateado);
+                    onValor?.(formateado);
                     setErrorLocal(undefined);
                 }}
                 onBlur={(e) => {

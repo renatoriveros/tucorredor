@@ -9,8 +9,10 @@ use App\Models\EntidadRol;
 use App\Models\PersonaRol;
 use App\Models\Propiedad;
 use App\Models\Region;
+use App\Models\TipoDocumento;
 use App\Models\TipoPropiedad;
 use App\Support\LimitesSubida;
+use App\Support\Rut;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +24,11 @@ use Throwable;
  * Lógica del módulo Propiedades: lo que usa PropiedadController.
  *
  *   - opcionesFormulario(): las listas desplegables del formulario "Crear propiedad".
+ *   - buscarPropietario(): el dueño por RUT exacto.
  *   - crear(): guarda la propiedad completa (dirección, propiedad, características y fotos).
+ *
+ * Dueño (id_propietario) y representante (id_representante) son perfiles de persona_roles:
+ * el dueño se busca por RUT y el representante es el corredor conectado (su perfil activo).
  */
 class PropiedadService
 {
@@ -42,7 +48,6 @@ class PropiedadService
     public function opcionesFormulario(): array
     {
         return [
-            'propietarios' => $this->propietarios(),
             'tiposPropiedad' => TipoPropiedad::activos()->orderBy('nombre')
                 ->get(['id_tipo_propiedad as id', 'nombre']),
             'regiones' => Region::activas()->orderBy('orden_geografico')
@@ -73,24 +78,34 @@ class PropiedadService
     }
 
     /**
-     * Perfiles con rol Ofertante activo, con el nombre y documento de la persona.
+     * Perfiles de la persona con ese RUT (persona o empresa) que pueden ser dueños: Corredor,
+     * Corredor dependiente u Ofertante, activos. Se busca por RUT exacto para que el corredor
+     * no vea la lista de todos los propietarios de la plataforma. Solo se entrega nombre y rol.
      *
-     * @return Collection<int, array{id: int, nombre: string, documento: string}>
+     * @return Collection<int, array{id: int, nombre: string, rol: string}>
      */
-    private function propietarios(): Collection
+    public function buscarPropietario(string $rut): Collection
     {
+        $partes = Rut::separar($rut);
+
+        if ($partes === null) {
+            return collect();
+        }
+
         return PersonaRol::activos()
-            ->deRol(EntidadRol::OFERTANTE)
-            ->whereHas('persona') // ignora perfiles cuya persona ya no existe
+            ->deRoles(EntidadRol::ROLES_PROPIEDAD)
+            ->whereHas('persona', fn ($q) => $q
+                ->where('numero_documento', $partes['cuerpo'])
+                ->where('digito_verificador', $partes['dv'])
+                ->whereHas('tipoDocumento', fn ($t) => $t->whereIn('codigo', [TipoDocumento::RUT, TipoDocumento::RUT_EMPRESA])))
             ->with('persona')
+            ->orderBy('id_entidad_rol')
             ->get()
-            ->map(fn (PersonaRol $rol) => [
-                'id' => $rol->id_persona_rol,
-                'nombre' => $rol->persona->nombre_completo,
-                'documento' => $rol->persona->documento_formateado,
+            ->map(fn (PersonaRol $perfil) => [
+                'id' => $perfil->id_persona_rol,
+                'nombre' => $perfil->persona->nombre_completo,
+                'rol' => PerfilService::ROLES[$perfil->id_entidad_rol]['nombre'],
             ])
-            ->sortBy('nombre')
-            ->values()
             ->toBase();
     }
 
@@ -104,19 +119,21 @@ class PropiedadService
      *
      * @param  array<string, mixed>  $datos  Datos ya validados por StorePropiedadRequest.
      * @param  array<int, UploadedFile>  $fotos  La primera es la portada.
+     * @param  int  $idRepresentante  Perfil activo del corredor que la está captando.
      *
      * @throws Throwable
      */
-    public function crear(array $datos, array $fotos = []): Propiedad
+    public function crear(array $datos, array $fotos, int $idRepresentante): Propiedad
     {
         $this->fotosSubidas = [];
 
         try {
-            return DB::transaction(function () use ($datos, $fotos) {
+            return DB::transaction(function () use ($datos, $fotos, $idRepresentante) {
                 $direccion = Direccion::create($this->datosDireccion($datos));
 
                 $propiedad = Propiedad::create([
                     'id_propietario' => $datos['id_propietario'],
+                    'id_representante' => $idRepresentante,
                     'id_tipo_propiedad' => $datos['id_tipo_propiedad'],
                     'id_direccion' => $direccion->id_direccion,
                     'rol_avaluo' => $datos['rol_avaluo'] ?? null,

@@ -42,13 +42,23 @@ class PersonaRol extends Model
     }
 
     /**
-     * Propiedades de las que este perfil es propietario (rol Ofertante).
+     * Propiedades de las que este perfil es dueño.
      *
      * @return HasMany<Propiedad, $this>
      */
     public function propiedades(): HasMany
     {
         return $this->hasMany(Propiedad::class, 'id_propietario', 'id_persona_rol');
+    }
+
+    /**
+     * Propiedades que este perfil vende o arrienda como representante.
+     *
+     * @return HasMany<Propiedad, $this>
+     */
+    public function propiedadesRepresentadas(): HasMany
+    {
+        return $this->hasMany(Propiedad::class, 'id_representante', 'id_persona_rol');
     }
 
     /** @param  Builder<PersonaRol>  $query */
@@ -61,5 +71,14 @@ class PersonaRol extends Model
     public function scopeDeRol(Builder $query, int $idEntidadRol): void
     {
         $query->where('id_entidad_rol', $idEntidadRol);
+    }
+
+    /**
+     * @param  Builder<PersonaRol>  $query
+     * @param  array<int, int>  $idsEntidadRol
+     */
+    public function scopeDeRoles(Builder $query, array $idsEntidadRol): void
+    {
+        $query->whereIn('id_entidad_rol', $idsEntidadRol);
     }
 }

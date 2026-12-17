@@ -17,7 +17,7 @@ test('a database failure rolls back the address and the property', function () {
     // después de que la dirección y la propiedad ya se insertaron dentro de la transacción.
     $datos = $this->datosPropiedad(['caracteristicas' => [9999 => '1']]);
 
-    expect(fn () => app(PropiedadService::class)->crear($datos, [UploadedFile::fake()->image('foto.jpg')]))
+    expect(fn () => app(PropiedadService::class)->crear($datos, [UploadedFile::fake()->image('foto.jpg')], $this->corredorId))
         ->toThrow(QueryException::class);
 
     expect(DB::table('direcciones')->count())->toBe(0)
@@ -33,7 +33,7 @@ test('an image that cannot be stored rolls everything back', function () {
     $mala->shouldReceive('store')->andReturn(false);
     $mala->shouldReceive('getClientOriginalName')->andReturn('mala.jpg');
 
-    expect(fn () => app(PropiedadService::class)->crear($this->datosPropiedad(), [$buena, $mala]))
+    expect(fn () => app(PropiedadService::class)->crear($this->datosPropiedad(), [$buena, $mala], $this->corredorId))
         ->toThrow(RuntimeException::class, 'No se pudo guardar la imagen mala.jpg.');
 
     expect(DB::table('propiedades')->count())->toBe(0)

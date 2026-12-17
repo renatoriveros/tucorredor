@@ -24,9 +24,9 @@ beforeEach(function () {
     ])->roles()->create(['id_entidad_rol' => EntidadRol::CORREDOR, 'activo' => true]);
 });
 
-test('a user logs in with rut and password and lands on the dashboard', function (string $rut) {
+test('a user logs in with rut and password and goes to choose a profile', function (string $rut) {
     $this->post(route('login.store'), ['rut' => $rut, 'password' => 'password'])
-        ->assertRedirect(route('dashboard', ['current_team' => $this->user->currentTeam->slug]));
+        ->assertRedirect(route('perfiles.elegir'));
 
     $this->assertAuthenticatedAs($this->user);
 })->with([
@@ -35,11 +35,11 @@ test('a user logs in with rut and password and lands on the dashboard', function
     'sin formato' => '21763279K',
 ]);
 
-test('login always goes to the dashboard, not to the page visited before', function () {
+test('login always goes to choose a profile, not to the page visited before', function () {
     $this->get('/'.$this->user->currentTeam->slug.'/propiedades/crear'); // guarda la página "pretendida"
 
     $this->post(route('login.store'), ['rut' => '21.763.279-K', 'password' => 'password'])
-        ->assertRedirect(route('dashboard', ['current_team' => $this->user->currentTeam->slug]));
+        ->assertRedirect(route('perfiles.elegir'));
 });
 
 test('wrong password and unknown rut show the same message', function (string $rut, string $password) {

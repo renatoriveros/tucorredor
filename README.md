@@ -74,7 +74,7 @@ El inicio de sesión es con **RUT y contraseña** (el RUT se escribe con o sin p
 
 | Usuario         | RUT          | Contraseña   | Perfil                  |
 | --------------- | ------------ | ------------ | ----------------------- |
-| Renato Riveros  | 21.763.279-K | `Tucorredor` | Corredor                |
+| Renato Riveros  | 21.763.279-K | `Tucorredor` | Corredor y Propietario  |
 | Carla Muñoz     | 16.234.567-2 | `password`   | Corredor                |
 | Diego Fuentes   | 13.876.543-1 | `password`   | Corredor                |
 | Andrea Soto     | 10.987.654-2 | `password`   | Propietaria (Ofertante) |

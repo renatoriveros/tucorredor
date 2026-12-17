@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\PerfilService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -46,6 +47,11 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'currentTeam' => fn () => $user?->currentTeam ? $user->toUserTeam($user->currentTeam) : null,
             'teams' => fn () => $user?->toUserTeams(includeCurrent: true) ?? [],
+            // Perfil activo (menú, dashboard) y los demás perfiles de la persona (selector del menú).
+            'perfil' => fn () => ($activo = app(PerfilService::class)->activo($request)) ? PerfilService::datos($activo) : null,
+            'perfiles' => fn () => $user
+                ? app(PerfilService::class)->perfilesDe($user)->map(fn ($p) => PerfilService::datos($p))->values()
+                : [],
         ];
     }
 }

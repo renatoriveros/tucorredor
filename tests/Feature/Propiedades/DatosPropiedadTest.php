@@ -21,7 +21,7 @@ test('a property is inserted together with its address', function () {
         ->and($propiedad->anio_construccion)->toBe(2020);
 });
 
-test('the owner must have the Ofertante role', function () {
+test('the owner cannot be a Demandante profile', function () {
     $demandanteId = DB::table('persona_roles')->insertGetId([
         'id_persona' => DB::table('personas')->value('id_persona'),
         'id_entidad_rol' => 3,

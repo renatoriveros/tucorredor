@@ -7,13 +7,13 @@ y contratos.
 
 ## Documentación del proyecto
 
-| Archivo               | Qué explica                                                                 |
-| --------------------- | --------------------------------------------------------------------------- |
-| `README.md`           | Este archivo: cómo levantar el proyecto y entrar.                           |
-| `ESTRUCTURA.md`       | Carpetas, MVC, dónde va cada cosa y cómo agregar un módulo.                 |
-| `VALIDACIONES.md`     | Reglas de validación (siempre en frontend y backend) y mensajes.            |
-| `ROLES_Y_PERFILES.md` | Personas, empresas, roles y cómo se elige el perfil al entrar.              |
-| `CLAUDE.md`           | Reglas del proyecto para Claude Code (y para cualquiera que programe aquí). |
+| Archivo                    | Qué explica                                                                 |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `README.md`                | Este archivo: cómo levantar el proyecto y entrar.                           |
+| `docs/ESTRUCTURA.md`       | Carpetas, MVC, dónde va cada cosa y cómo agregar un módulo.                 |
+| `docs/VALIDACIONES.md`     | Reglas de validación (siempre en frontend y backend) y mensajes.            |
+| `docs/ROLES_Y_PERFILES.md` | Personas, empresas, roles y cómo se elige el perfil al entrar.              |
+| `CLAUDE.md`                | Reglas del proyecto para Claude Code (y para cualquiera que programe aquí). |
 
 ## Requisitos
 

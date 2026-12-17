@@ -58,9 +58,13 @@ test('a property created by the service reaches all its related tables', functio
         'calle' => 'Los Leones',
         'numero' => '100',
         'caracteristicas' => [$caracteristica->id => '2'],
+        'tipo_mandato' => 'abierto',
+        'comision_pactada_pct' => 2,
+        'permite_canje' => false,
+        'fecha_inicio' => '2026-12-01',
     ], [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')], $corredor->id_persona_rol);
 
-    $propiedad = Propiedad::with(['propietario.persona', 'representante.persona', 'tipo', 'direccion.comuna.region', 'caracteristicas.caracteristica', 'multimedia'])
+    $propiedad = Propiedad::with(['propietario.persona', 'representante.persona', 'tipo', 'direccion.comuna.region', 'caracteristicas.caracteristica', 'multimedia', 'mandatos.corredor'])
         ->find($propiedad->id_propiedad);
 
     expect($propiedad->propietario->persona->nombres)->toBe('Pedro')
@@ -69,6 +73,7 @@ test('a property created by the service reaches all its related tables', functio
         ->and($propiedad->caracteristicas->first()->caracteristica->nombre)->toBe($caracteristica->nombre)
         ->and($propiedad->multimedia->pluck('es_portada')->all())->toBe([true, false])
         ->and($propiedad->representante->persona->nombres)->toBe('Carla')
+        ->and($propiedad->mandatos->first()->corredor->id_persona_rol)->toBe($corredor->id_persona_rol)
         ->and($rol->propiedades()->count())->toBe(1)
         ->and($corredor->propiedadesRepresentadas()->count())->toBe(1);
 });

@@ -69,6 +69,11 @@ trait PreparaPropiedades
             'calle' => 'Av. Apoquindo',
             'numero' => '4700',
             'depto_casa_oficina' => 'Of. 1204',
+            'tipo_mandato' => 'exclusivo',
+            'comision_pactada_pct' => 2,
+            'permite_canje' => '1',
+            'split_canje_pct' => 50,
+            'fecha_inicio' => '2026-12-01',
         ], $overrides);
     }
 
@@ -90,6 +95,19 @@ trait PreparaPropiedades
 
     protected function rutaBuscarPropietario(): string
     {
-        return route('corredor.propiedades.buscar-propietario', ['current_team' => $this->team->slug]);
+        return route('corredor.propietarios.buscar', ['current_team' => $this->team->slug]);
+    }
+
+    protected function rutaRegistrarPropietario(): string
+    {
+        return route('corredor.propietarios.store', ['current_team' => $this->team->slug]);
+    }
+
+    /** Agrega un perfil (persona_roles) a una persona y devuelve su id. */
+    protected function perfilDe(int $idPersona, int $idEntidadRol, bool $activo = true): int
+    {
+        return DB::table('persona_roles')->insertGetId([
+            'id_persona' => $idPersona, 'id_entidad_rol' => $idEntidadRol, 'activo' => $activo,
+        ]);
     }
 }

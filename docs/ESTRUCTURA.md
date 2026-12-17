@@ -1,6 +1,6 @@
 # Estructura del proyecto TuCorredor
 
-> Otros documentos: `README.md` (puesta en marcha), `VALIDACIONES.md`, `ROLES_Y_PERFILES.md`, `CLAUDE.md`.
+> Otros documentos: `docs/VALIDACIONES.md`, `docs/ROLES_Y_PERFILES.md` y, en la raíz, `README.md` (puesta en marcha) y `CLAUDE.md`.
 
 Laravel 13 + Inertia + React (TypeScript) + MySQL. Es un proyecto **MVC**: la ruta llama a un
 controlador, el controlador usa servicios y modelos, y responde con una vista hecha en React.

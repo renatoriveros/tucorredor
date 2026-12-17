@@ -64,6 +64,12 @@ class Propiedad extends Model
         return $this->belongsTo(Direccion::class, 'id_direccion', 'id_direccion');
     }
 
+    /** @return HasMany<MandatoPropiedad, $this> */
+    public function mandatos(): HasMany
+    {
+        return $this->hasMany(MandatoPropiedad::class, 'id_propiedad', 'id_propiedad');
+    }
+
     /** @return HasMany<PropiedadCaracteristica, $this> */
     public function caracteristicas(): HasMany
     {

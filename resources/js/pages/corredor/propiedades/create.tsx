@@ -8,6 +8,7 @@ import Heading from '@/components/heading';
 import SeccionCaracteristicas from '@/components/propiedades/seccion-caracteristicas';
 import SeccionDatosPropiedad from '@/components/propiedades/seccion-datos-propiedad';
 import SeccionDireccion from '@/components/propiedades/seccion-direccion';
+import SeccionMandato from '@/components/propiedades/seccion-mandato';
 import SeccionImagenes from '@/components/propiedades/seccion-imagenes';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -51,6 +52,7 @@ export default function CrearPropiedad({
                         team={currentTeam?.slug ?? ''}
                         tiposPropiedad={tiposPropiedad}
                     />
+                    <SeccionMandato formulario={formulario} />
                     <SeccionDireccion
                         formulario={formulario}
                         regiones={regiones}

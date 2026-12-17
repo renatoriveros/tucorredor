@@ -5,15 +5,12 @@ namespace App\Services;
 use App\Models\CatalogoCaracteristica;
 use App\Models\Comuna;
 use App\Models\Direccion;
-use App\Models\EntidadRol;
-use App\Models\PersonaRol;
 use App\Models\Propiedad;
 use App\Models\Region;
-use App\Models\TipoDocumento;
 use App\Models\TipoPropiedad;
 use App\Support\LimitesSubida;
-use App\Support\Rut;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -24,11 +21,11 @@ use Throwable;
  * Lógica del módulo Propiedades: lo que usa PropiedadController.
  *
  *   - opcionesFormulario(): las listas desplegables del formulario "Crear propiedad".
- *   - buscarPropietario(): el dueño por RUT exacto.
- *   - crear(): guarda la propiedad completa (dirección, propiedad, características y fotos).
+ *   - crear(): guarda la propiedad completa en una transacción: direcciones, propiedades,
+ *     mandatos_propiedad, propiedad_caracteristicas y propiedad_multimedia (fotos).
  *
  * Dueño (id_propietario) y representante (id_representante) son perfiles de persona_roles:
- * el dueño se busca por RUT y el representante es el corredor conectado (su perfil activo).
+ * el dueño se busca por documento (PersonaService) y el representante es el corredor conectado.
  */
 class PropiedadService
 {
@@ -77,38 +74,6 @@ class PropiedadService
             ->toBase();
     }
 
-    /**
-     * Perfiles de la persona con ese RUT (persona o empresa) que pueden ser dueños: Corredor,
-     * Corredor dependiente u Ofertante, activos. Se busca por RUT exacto para que el corredor
-     * no vea la lista de todos los propietarios de la plataforma. Solo se entrega nombre y rol.
-     *
-     * @return Collection<int, array{id: int, nombre: string, rol: string}>
-     */
-    public function buscarPropietario(string $rut): Collection
-    {
-        $partes = Rut::separar($rut);
-
-        if ($partes === null) {
-            return collect();
-        }
-
-        return PersonaRol::activos()
-            ->deRoles(EntidadRol::ROLES_PROPIEDAD)
-            ->whereHas('persona', fn ($q) => $q
-                ->where('numero_documento', $partes['cuerpo'])
-                ->where('digito_verificador', $partes['dv'])
-                ->whereHas('tipoDocumento', fn ($t) => $t->whereIn('codigo', [TipoDocumento::RUT, TipoDocumento::RUT_EMPRESA])))
-            ->with('persona')
-            ->orderBy('id_entidad_rol')
-            ->get()
-            ->map(fn (PersonaRol $perfil) => [
-                'id' => $perfil->id_persona_rol,
-                'nombre' => $perfil->persona->nombre_completo,
-                'rol' => PerfilService::ROLES[$perfil->id_entidad_rol]['nombre'],
-            ])
-            ->toBase();
-    }
-
     // ------------------------------------------------------------------
     // Crear propiedad
     // ------------------------------------------------------------------
@@ -142,6 +107,7 @@ class PropiedadService
                     'anio_construccion' => $datos['anio_construccion'] ?? null,
                 ]);
 
+                $this->guardarMandato($propiedad, $datos, $idRepresentante);
                 $this->guardarCaracteristicas($propiedad, $datos['caracteristicas'] ?? []);
                 $this->guardarFotos($propiedad, $fotos);
 
@@ -152,6 +118,24 @@ class PropiedadService
 
             throw $e;
         }
+    }
+
+    /**
+     * Sección "Mandato": lo acordado con el dueño. El corredor del mandato es quien capta
+     * (el representante). Sin canje, split_canje_pct no llega y queda el valor por defecto de la tabla.
+     *
+     * @param  array<string, mixed>  $datos
+     */
+    private function guardarMandato(Propiedad $propiedad, array $datos, int $idCorredor): void
+    {
+        $propiedad->mandatos()->create([
+            'id_corredor_persona_rol' => $idCorredor,
+            'estado_mandato' => 'activo',
+            ...Arr::only($datos, [
+                'tipo_mandato', 'comision_pactada_pct', 'permite_canje', 'split_canje_pct',
+                'fecha_inicio', 'fecha_termino', 'codigo_interno_corredor', 'notas_confidenciales_llaves',
+            ]),
+        ]);
     }
 
     /**

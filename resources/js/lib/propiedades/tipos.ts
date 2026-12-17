@@ -20,6 +20,16 @@ export type CamposTexto = {
     referencia: string;
     latitud: string;
     longitud: string;
+    // Mandato (mandatos_propiedad)
+    tipo_mandato: 'exclusivo' | 'abierto';
+    comision_pactada_pct: string;
+    /** '1' sí, '0' no (así viaja en el formulario con fotos). */
+    permite_canje: '1' | '0';
+    split_canje_pct: string;
+    fecha_inicio: string;
+    fecha_termino: string;
+    codigo_interno_corredor: string;
+    notas_confidenciales_llaves: string;
 };
 
 export type PropiedadForm = CamposTexto & {
@@ -60,6 +70,17 @@ export type OpcionesPropiedad = {
     limitesImagenes: LimitesImagenes;
 };
 
+/** Fecha de hoy como AAAA-MM-DD (hora local, como la muestra el input de fecha). */
+function hoy(): string {
+    const d = new Date();
+
+    return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, '0'),
+        String(d.getDate()).padStart(2, '0'),
+    ].join('-');
+}
+
 export const FORMULARIO_VACIO: PropiedadForm = {
     id_propietario: '',
     id_tipo_propiedad: '',
@@ -77,6 +98,15 @@ export const FORMULARIO_VACIO: PropiedadForm = {
     referencia: '',
     latitud: '',
     longitud: '',
+    // Valores por defecto de la tabla mandatos_propiedad; la fecha de inicio es hoy.
+    tipo_mandato: 'abierto',
+    comision_pactada_pct: '2',
+    permite_canje: '1',
+    split_canje_pct: '50',
+    fecha_inicio: hoy(),
+    fecha_termino: '',
+    codigo_interno_corredor: '',
+    notas_confidenciales_llaves: '',
     caracteristicas: {},
     imagenes: [],
 };

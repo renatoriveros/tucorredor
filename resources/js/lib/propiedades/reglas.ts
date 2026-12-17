@@ -1,5 +1,5 @@
 /**
- * Reglas de los campos de texto del formulario "Crear propiedad" (datos de la propiedad y dirección).
+ * Reglas de los campos de texto del formulario "Crear propiedad" (datos, dirección y mandato).
  *
  * Replica las reglas y mensajes de app/Http/Requests/StorePropiedadRequest.php:
  * si cambias algo aquí, cámbialo allá (el backend es la validación definitiva).
@@ -16,6 +16,8 @@ export const LIMITES = {
     codigo_postal: 7,
     referencia: 255,
     caracteristica_texto: 255,
+    codigo_interno_corredor: 50,
+    notas_confidenciales_llaves: 1000,
 } as const;
 
 /** Letras (con tildes y ñ), números, espacios y . , ' ° - / */
@@ -86,6 +88,23 @@ const coordenada = (
             : undefined,
     patron(MAX_8_DECIMALES, `La ${nombre} admite como máximo 8 decimales.`),
 ];
+
+/** Porcentaje con hasta 2 decimales, hasta 100 (y mayor que 0 si `mayorQueCero`). */
+const porcentaje = (
+    nombre: string,
+    rango: string,
+    mayorQueCero = false,
+): Regla[] => [
+    patron(NUMERO, `${nombre} debe ser un número.`),
+    patron(MAX_DECIMALES, `${nombre} admite como máximo 2 decimales.`),
+    (v) =>
+        !vacio(v) && mayorQueCero && Number(v) <= 0
+            ? `${nombre} debe ser mayor que 0.`
+            : undefined,
+    (v) => (!vacio(v) && Number(v) > 100 ? rango : undefined),
+];
+
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 const caracteresDireccion = (campo: string) =>
     `${campo} solo puede tener letras, números, espacios y . , ' ° - /`;
@@ -183,6 +202,61 @@ const REGLAS: Record<CampoPropiedad, Regla[]> = {
     ],
     latitud: coordenada('latitud', 'longitud', 90, '-33.4489'),
     longitud: coordenada('longitud', 'latitud', 180, '-70.6693'),
+
+    // Mandato
+    tipo_mandato: [requerido('Elige el tipo de mandato.')],
+    comision_pactada_pct: [
+        requerido('Ingresa la comisión pactada.'),
+        ...porcentaje(
+            'La comisión',
+            'La comisión no puede superar el 100%.',
+            true,
+        ),
+    ],
+    permite_canje: [],
+    // Sin canje no se reparte la comisión: el porcentaje no se pide.
+    split_canje_pct: [
+        (v, d) =>
+            d.permite_canje === '1' && vacio(v)
+                ? 'Ingresa el porcentaje de canje.'
+                : undefined,
+        (v, d) =>
+            d.permite_canje === '1'
+                ? porcentaje(
+                      'El porcentaje de canje',
+                      'El porcentaje de canje debe estar entre 0 y 100.',
+                  )
+                      .map((r) => r(v, d))
+                      .find(Boolean)
+                : undefined,
+    ],
+    fecha_inicio: [
+        requerido('Ingresa la fecha de inicio del mandato.'),
+        patron(FECHA, 'La fecha de inicio no es válida.'),
+    ],
+    fecha_termino: [
+        patron(FECHA, 'La fecha de término no es válida.'),
+        (v, d) =>
+            !vacio(v) && !vacio(d.fecha_inicio) && v <= d.fecha_inicio
+                ? 'La fecha de término debe ser posterior a la de inicio.'
+                : undefined,
+    ],
+    codigo_interno_corredor: [
+        maximo(
+            LIMITES.codigo_interno_corredor,
+            'El código interno no puede superar los 50 caracteres.',
+        ),
+        patron(
+            /^[\p{L}\p{N}\s/_.-]+$/u,
+            'El código interno solo puede tener letras, números, espacios y - _ . /',
+        ),
+    ],
+    notas_confidenciales_llaves: [
+        maximo(
+            LIMITES.notas_confidenciales_llaves,
+            'Las notas no pueden superar los 1.000 caracteres.',
+        ),
+    ],
 };
 
 export const CAMPOS_TEXTO = Object.keys(REGLAS) as CampoPropiedad[];

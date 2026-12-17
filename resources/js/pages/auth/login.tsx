@@ -2,7 +2,7 @@
  * Pantalla de inicio de sesión: RUT + contraseña.
  *
  * Envía POST /login (ruta de Fortify). El backend valida en app/Http/Requests/Auth/LoginRequest.php
- * y busca al usuario en app/Services/LoginService.php. Flujo completo: ESTRUCTURA.md.
+ * y busca al usuario en app/Services/LoginService.php. Flujo completo: docs/ESTRUCTURA.md.
  */
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';

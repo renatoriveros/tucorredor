@@ -24,13 +24,17 @@ import type {
 } from '@/lib/propiedades';
 import { store } from '@/routes/corredor/propiedades';
 
-type CambioControl = ChangeEvent<HTMLInputElement | HTMLSelectElement>;
+type CambioControl = ChangeEvent<
+    HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+>;
 
 /** Campos que se revalidan cuando cambia otro del que dependen. */
 const DEPENDIENTES: Partial<Record<CampoPropiedad, CampoPropiedad>> = {
     superficie_total_m2: 'superficie_util_m2',
     latitud: 'longitud',
     longitud: 'latitud',
+    permite_canje: 'split_canje_pct',
+    fecha_inicio: 'fecha_termino',
 };
 
 /** id del elemento del DOM para una clave de error ("caracteristicas.1" → "caracteristica-1"). */

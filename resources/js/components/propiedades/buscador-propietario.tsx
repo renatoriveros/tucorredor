@@ -1,10 +1,12 @@
 /**
- * Propietario de la propiedad: se busca por RUT exacto (persona o empresa) en vez de elegirlo
- * de una lista, así el corredor no ve a todos los propietarios de la plataforma.
+ * Propietario de la propiedad: se busca por documento exacto (RUT de persona o empresa, o
+ * pasaporte) en vez de elegirlo de una lista, así el corredor no ve a todos los dueños.
  *
- * Envía POST /{equipo}/propiedades/buscar-propietario (PropiedadController@buscarPropietario;
- * valida BuscarPropietarioRequest, mismo mensaje que lib/rut.ts). Si la persona tiene varios
- * perfiles (ej. Corredor y Propietario) se elige cuál es el dueño; si tiene uno, queda elegido.
+ * Envía POST /{equipo}/corredor/propietarios/buscar (Corredor/PropietarioController@buscar;
+ * valida BuscarPropietarioRequest, par de lib/personas/documento.ts). Según la respuesta:
+ *   encontrado → se elige el perfil (si hay uno, queda elegido);
+ *   no_existe / sin_perfil → RegistroPropietario permite registrarlo sin salir del formulario;
+ *   perfil_inactivo → solo un aviso.
  * El id elegido va al campo id_propietario del formulario.
  */
 import { useHttp } from '@inertiajs/react';
@@ -14,15 +16,21 @@ import type { KeyboardEvent } from 'react';
 import InputError from '@/components/input-error';
 import RutInput from '@/components/rut-input';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { rutValido } from '@/lib/rut';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import {
+    errorDocumento,
+    mensajeErrorHttp,
+    normalizarPasaporte,
+    SIN_CONEXION,
+} from '@/lib/personas/documento';
+import type { PerfilDueno, TipoDocumento } from '@/lib/personas/documento';
 import { cn } from '@/lib/utils';
-import { buscarPropietario } from '@/routes/corredor/propiedades';
+import { buscar as buscarPropietario } from '@/routes/corredor/propietarios';
+import RegistroPropietario from './registro-propietario';
 
-type Encontrado = { id: number; nombre: string; rol: string };
-
-const RUT_INVALIDO =
-    'El RUT ingresado no es válido. Revisa el número y el dígito verificador.';
+type Estado = 'encontrado' | 'no_existe' | 'sin_perfil' | 'perfil_inactivo';
 
 type Props = {
     team: string;
@@ -39,45 +47,55 @@ export default function BuscadorPropietario({
     onElegir,
     error,
 }: Props) {
-    const http = useHttp<{ rut: string }, { perfiles: Encontrado[] }>({
-        rut: '',
-    });
-    const [resultados, setResultados] = useState<Encontrado[] | null>(null);
+    const http = useHttp<
+        { tipo_documento: TipoDocumento; documento: string },
+        { estado: Estado; perfiles: PerfilDueno[] }
+    >({ tipo_documento: 'rut', documento: '' });
+    const [estado, setEstado] = useState<Estado | null>(null);
+    const [resultados, setResultados] = useState<PerfilDueno[]>([]);
     const [errorBusqueda, setErrorBusqueda] = useState<string>();
+    const { tipo_documento: tipo, documento } = http.data;
+
+    // Cualquier cambio en el documento invalida el resultado anterior.
+    const reiniciar = () => {
+        setEstado(null);
+        setResultados([]);
+        setErrorBusqueda(undefined);
+        onElegir('');
+    };
+
+    const mostrar = (perfiles: PerfilDueno[]) => {
+        setEstado('encontrado');
+        setResultados(perfiles);
+
+        if (perfiles.length === 1) {
+            onElegir(String(perfiles[0].id));
+        }
+    };
 
     const buscar = () => {
-        if (!rutValido(http.data.rut)) {
-            setErrorBusqueda(RUT_INVALIDO);
+        const mensaje = errorDocumento(tipo, documento);
+        reiniciar();
+
+        if (mensaje) {
+            setErrorBusqueda(mensaje);
 
             return;
         }
 
-        setErrorBusqueda(undefined);
-        setResultados(null);
-        onElegir('');
-
         http.post(buscarPropietario.url(team), {
-            onSuccess: ({ perfiles }) => {
-                setResultados(perfiles);
-
-                if (perfiles.length === 1) {
-                    onElegir(String(perfiles[0].id));
-                }
-            },
-            onError: (errores) => setErrorBusqueda(errores.rut),
-            onHttpException: (respuesta) => {
-                setErrorBusqueda(
-                    respuesta.status === 429
-                        ? 'Hiciste muchas búsquedas seguidas. Espera un minuto e inténtalo de nuevo.'
-                        : 'No se pudo buscar el propietario. Inténtalo de nuevo.',
-                );
+            onSuccess: (r) =>
+                r.estado === 'encontrado'
+                    ? mostrar(r.perfiles)
+                    : setEstado(r.estado),
+            onError: (e) => setErrorBusqueda(e.documento ?? e.tipo_documento),
+            onHttpException: (r) => {
+                setErrorBusqueda(mensajeErrorHttp(r.status));
 
                 return false;
             },
             onNetworkError: () => {
-                setErrorBusqueda(
-                    'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
-                );
+                setErrorBusqueda(SIN_CONEXION);
 
                 return false;
             },
@@ -94,18 +112,61 @@ export default function BuscadorPropietario({
 
     return (
         <div className="grid gap-3">
+            <ToggleGroup
+                type="single"
+                variant="outline"
+                size="sm"
+                className="w-fit"
+                value={tipo}
+                onValueChange={(v) => {
+                    if (v) {
+                        http.setData({
+                            tipo_documento: v as TipoDocumento,
+                            documento: '',
+                        });
+                        reiniciar();
+                    }
+                }}
+                aria-label="Tipo de documento"
+            >
+                <ToggleGroupItem value="rut">RUT</ToggleGroupItem>
+                <ToggleGroupItem value="pasaporte">Pasaporte</ToggleGroupItem>
+            </ToggleGroup>
+
             <div className="flex items-start gap-2">
                 <div className="grid flex-1 gap-1">
-                    <RutInput
-                        id="rut_propietario"
-                        placeholder="RUT del propietario (12.345.678-9)"
-                        onValor={(rut) => {
-                            http.setData('rut', rut);
-                            setErrorBusqueda(undefined);
-                        }}
-                        onKeyDown={alPresionarTecla}
-                        error={errorBusqueda}
-                    />
+                    {tipo === 'rut' ? (
+                        <RutInput
+                            id="rut_propietario"
+                            placeholder="RUT del propietario (12.345.678-9)"
+                            onValor={(rut) => {
+                                http.setData('documento', rut);
+                                reiniciar();
+                            }}
+                            onKeyDown={alPresionarTecla}
+                            error={errorBusqueda}
+                        />
+                    ) : (
+                        <>
+                            <Input
+                                id="rut_propietario"
+                                placeholder="Pasaporte del propietario"
+                                maxLength={20}
+                                autoCapitalize="characters"
+                                value={documento}
+                                onChange={(e) => {
+                                    http.setData(
+                                        'documento',
+                                        normalizarPasaporte(e.target.value),
+                                    );
+                                    reiniciar();
+                                }}
+                                onKeyDown={alPresionarTecla}
+                                aria-invalid={!!errorBusqueda}
+                            />
+                            <InputError message={errorBusqueda} />
+                        </>
+                    )}
                 </div>
                 <Button
                     type="button"
@@ -118,14 +179,25 @@ export default function BuscadorPropietario({
                 </Button>
             </div>
 
-            {resultados?.length === 0 && (
+            {(estado === 'no_existe' || estado === 'sin_perfil') && (
+                <RegistroPropietario
+                    key={`${tipo}-${documento}`}
+                    team={team}
+                    tipo={tipo}
+                    documento={documento}
+                    existente={estado === 'sin_perfil'}
+                    onRegistrado={(perfil) => mostrar([perfil])}
+                />
+            )}
+
+            {estado === 'perfil_inactivo' && (
                 <p className="text-sm text-muted-foreground">
-                    No encontramos un propietario activo con ese RUT. Pronto
-                    podrás registrarlo desde aquí.
+                    El perfil de propietario de esta persona está desactivado.
+                    Contacta al administrador de TuCorredor.
                 </p>
             )}
 
-            {resultados && resultados.length > 0 && (
+            {resultados.length > 0 && (
                 <div
                     className="grid gap-2"
                     role="radiogroup"

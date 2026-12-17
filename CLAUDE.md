@@ -3,9 +3,9 @@
 Instrucciones para Claude Code (y para cualquier persona que programe aquí). Antes de cambiar algo,
 lee el documento que corresponda:
 
-- `ESTRUCTURA.md`: carpetas, MVC y cómo agregar un módulo.
-- `VALIDACIONES.md`: cómo se valida (frontend + backend) y cómo se muestran los errores.
-- `ROLES_Y_PERFILES.md`: personas, empresas, roles y elección de perfil.
+- `docs/ESTRUCTURA.md`: carpetas, MVC y cómo agregar un módulo.
+- `docs/VALIDACIONES.md`: cómo se valida (frontend + backend) y cómo se muestran los errores.
+- `docs/ROLES_Y_PERFILES.md`: personas, empresas, roles y elección de perfil.
 - `README.md`: cómo levantar el proyecto y usuarios de prueba.
 
 ## Con quién trabajas
@@ -18,12 +18,17 @@ lee el documento que corresponda:
 - Si algo se puede hacer más simple, hazlo simple. No agregues capas (clases, carpetas, abstracciones)
   que solo envuelven una línea.
 
+## Documentación
+
+Las guías van en `docs/`. Solo `README.md` (GitHub lo muestra en la portada) y `CLAUDE.md`
+(Claude Code lo lee desde la raíz) quedan en la raíz. Al cambiar algo que una guía explica, actualízala.
+
 ## Reglas de código
 
 1. **Máximo 300 líneas por archivo.** Si crece, divídelo por sección o responsabilidad.
-2. **Validar siempre en los dos lados** (ver `VALIDACIONES.md`): frontend en `resources/js/lib/<modulo>/`,
+2. **Validar siempre en los dos lados** (ver `docs/VALIDACIONES.md`): frontend en `resources/js/lib/<modulo>/`,
    backend en `app/Http/Requests/`. Mismas reglas, mismo mensaje en español.
-3. **Orden por funcionalidad y por rol** (ver `ESTRUCTURA.md`). Lo común a todos los roles va por
+3. **Orden por funcionalidad y por rol** (ver `docs/ESTRUCTURA.md`). Lo común a todos los roles va por
    módulo, con el mismo nombre en cada capa: `PropiedadService`, `StorePropiedadRequest`, `Propiedad`,
    `components/propiedades/`, `hooks/propiedades/`, `lib/propiedades/`. Lo que ve cada rol va en su
    carpeta: `routes/corredor.php`, `Controllers/Corredor/PropiedadController`,

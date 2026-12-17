@@ -19,6 +19,22 @@ Nunca se valida solo en el frontend. Si hay que elegir uno, el backend es obliga
 | Cálculos compartidos (RUT)                     | `resources/js/lib/rut.ts`                                          | `app/Support/Rut.php`                                  |
 | Mensajes de login                              | —                                                                  | `lang/es/auth.php`                                     |
 
+### Por módulo y por rol
+
+Las reglas son de la **funcionalidad** (un nombre de persona se valida igual lo registre quien lo
+registre), así que viven en la carpeta del módulo. Lo que es **de cada rol** son las pantallas que
+las usan y sus tests:
+
+| Módulo                                                          | Frontend (`lib/`)                    | Backend (`Requests/`)         | Lo usa (rol) | Tests                                          |
+| --------------------------------------------------------------- | ------------------------------------ | ----------------------------- | ------------ | ---------------------------------------------- |
+| Propiedades (datos, dirección, mandato, características, fotos) | `lib/propiedades/`                   | `StorePropiedadRequest`       | Corredor     | `tests/Feature/Corredor/Propiedades/`          |
+| Personas: buscar al dueño por documento                         | `lib/personas/documento.ts`          | `BuscarPropietarioRequest`    | Corredor     | `.../Corredor/Propiedades/PropietarioTest.php` |
+| Personas: registrar al dueño                                    | `lib/personas/reglas-propietario.ts` | `RegistrarPropietarioRequest` | Corredor     | `.../Corredor/Propiedades/PropietarioTest.php` |
+| Login                                                           | `lib/rut.ts`                         | `Auth/LoginRequest`           | todos        | `tests/Feature/Auth/`                          |
+
+Cuando otro rol (ej. Propietario) necesite registrar personas, reutiliza los mismos archivos de
+`lib/personas/` y `Requests/`; solo agrega su página y sus tests en su carpeta.
+
 Las reglas del frontend y del backend son **las mismas, con el mismo mensaje**. Si cambias una, cambias
 la otra. Cada `Request` y cada archivo de `lib/` indica en su comentario inicial cuál es su par.
 
@@ -54,6 +70,21 @@ que no se haya pensado:
 | Texto libre        | lo anterior más `; : ( )`                               | `/^[\pL\pN\s.,;:\'()°\/-]+$/u` |
 
 En JavaScript es la misma expresión con `\p{L}\p{N}` y la bandera `u`.
+
+### 3 b. Datos de personas (nombres, teléfono, correo)
+
+Nunca se aceptan símbolos como `! " # $ % & / ( ) = ? ¡`. Además de validar, **el campo no deja
+escribirlos**: cada input pasa por un filtro (`limpiarNombre`, `limpiarTelefono`, `limpiarEmail`
+en `lib/personas/reglas-propietario.ts`). El filtro es comodidad; el backend vuelve a validar.
+
+| Campo                  | Largo                       | Permite                                                               | Mientras se escribe                  | Expresión (PHP)                          |
+| ---------------------- | --------------------------- | --------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- |
+| Nombres / apellidos    | **50**, con contador `0/50` | letras con tildes y ñ, espacios, `'` y `-` (O'Higgins, Pérez-Cotapos) | se borra lo demás                    | `/^[\pL\s'-]+$/u`                        |
+| Razón social (empresa) | **50**, con contador        | lo anterior más números, `.` y `,`                                    | se borra lo demás                    | `/^[\pL\pN\s.,'-]+$/u`                   |
+| Teléfono               | `+` y de 8 a 15 dígitos     | **solo números**; el `+` se agrega solo                               | letras, espacios y guiones se borran | `/^\+[0-9]{8,15}$/`                      |
+| Correo                 | **50**, con contador        | letras, números y `. _ + -` antes de la `@`                           | se borran espacios y símbolos        | ver `RegistrarPropietarioRequest::EMAIL` |
+
+El teléfono se guarda tal como se ve (`+56912345678`), con el código de país.
 
 ### 4. Datos con dígito verificador (RUT)
 
@@ -95,6 +126,7 @@ Ejemplo: `tests/Feature/Corredor/Propiedades/DireccionTest.php`, `tests/Feature/
 
 - [ ] Regla y mensaje en el `Request` del backend.
 - [ ] Misma regla y mensaje en `lib/<modulo>/` del frontend.
-- [ ] `maxLength` del input igual al largo de la columna.
+- [ ] `maxLength` del input igual al largo de la columna (o menor, si el negocio lo pide: nombres y correos 50).
+- [ ] Si hay caracteres que nunca sirven, un filtro que impida escribirlos (además de la regla).
 - [ ] Test del caso válido y del inválido.
 - [ ] Si el campo es nuevo en la base: migración nueva (nunca editar una antigua).

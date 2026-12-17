@@ -80,6 +80,17 @@ class StorePropiedadRequest extends FormRequest
             'latitud' => ['nullable', 'required_with:longitud', 'numeric', 'between:-90,90', 'decimal:0,8'],
             'longitud' => ['nullable', 'required_with:latitud', 'numeric', 'between:-180,180', 'decimal:0,8'],
 
+            // mandatos_propiedad: lo acordado con el dueño al captar
+            'tipo_mandato' => ['required', Rule::in(['exclusivo', 'abierto'])],
+            'comision_pactada_pct' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:100'],
+            'permite_canje' => ['required', 'boolean'],
+            // Sin canje no se reparte la comisión: el porcentaje no se pide ni se guarda.
+            'split_canje_pct' => ['exclude_unless:permite_canje,true', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:100'],
+            'fecha_inicio' => ['required', 'date_format:Y-m-d'],
+            'fecha_termino' => ['nullable', 'date_format:Y-m-d', 'after:fecha_inicio'],
+            'codigo_interno_corredor' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\pN\s\/_.-]+$/u'],
+            'notas_confidenciales_llaves' => ['nullable', 'string', 'max:1000'],
+
             // propiedad_caracteristicas: solo ids del catálogo, cada una según su tipo de dato
             'caracteristicas' => ['nullable', 'array:'.$this->catalogo()->pluck('id')->implode(',')],
             ...$this->reglasCaracteristicas(),
@@ -165,6 +176,27 @@ class StorePropiedadRequest extends FormRequest
             'longitud.numeric' => 'La longitud debe ser un número (ej. -70.6693).',
             'longitud.between' => 'La longitud debe estar entre -180 y 180.',
             'longitud.decimal' => 'La longitud admite como máximo 8 decimales.',
+
+            'tipo_mandato.required' => 'Elige el tipo de mandato.',
+            'tipo_mandato.in' => 'Elige el tipo de mandato.',
+            'comision_pactada_pct.required' => 'Ingresa la comisión pactada.',
+            'comision_pactada_pct.numeric' => 'La comisión debe ser un número.',
+            'comision_pactada_pct.decimal' => 'La comisión admite como máximo 2 decimales.',
+            'comision_pactada_pct.gt' => 'La comisión debe ser mayor que 0.',
+            'comision_pactada_pct.max' => 'La comisión no puede superar el 100%.',
+            'permite_canje.*' => 'Indica si el mandato permite canje.',
+            'split_canje_pct.required' => 'Ingresa el porcentaje de canje.',
+            'split_canje_pct.numeric' => 'El porcentaje de canje debe ser un número.',
+            'split_canje_pct.decimal' => 'El porcentaje de canje admite como máximo 2 decimales.',
+            'split_canje_pct.min' => 'El porcentaje de canje debe estar entre 0 y 100.',
+            'split_canje_pct.max' => 'El porcentaje de canje debe estar entre 0 y 100.',
+            'fecha_inicio.required' => 'Ingresa la fecha de inicio del mandato.',
+            'fecha_inicio.date_format' => 'La fecha de inicio no es válida.',
+            'fecha_termino.date_format' => 'La fecha de término no es válida.',
+            'fecha_termino.after' => 'La fecha de término debe ser posterior a la de inicio.',
+            'codigo_interno_corredor.max' => 'El código interno no puede superar los 50 caracteres.',
+            'codigo_interno_corredor.regex' => 'El código interno solo puede tener letras, números, espacios y - _ . /',
+            'notas_confidenciales_llaves.max' => 'Las notas no pueden superar los 1.000 caracteres.',
 
             'caracteristicas.array' => 'Hay características que no existen en el catálogo.',
             'caracteristicas.*.integer' => ':attribute debe ser un número entero.',

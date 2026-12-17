@@ -99,10 +99,25 @@ mismo diseño del login y **una tarjeta por perfil activo**:
 
 - **Representante = el corredor conectado** (su perfil activo). No hay selector; si el formulario
   enviara otro, se ignora.
-- **El dueño se busca por RUT exacto** (persona o empresa), sin lista de todos los propietarios.
-  Solo se muestra nombre y rol. Máximo 30 búsquedas por minuto. Si la persona tiene varios perfiles
-  que pueden ser dueños (ej. Corredor y Propietario), se elige cuál.
-- Pendiente: registrar al dueño en el momento si su RUT no existe.
+- **El dueño se busca por documento exacto**: RUT (persona o empresa) o pasaporte, sin lista de
+  todos los propietarios (`POST /{equipo}/corredor/propietarios/buscar`, máx. 30 por minuto).
+  `PersonaService::buscarPropietario` busca en `personas` y luego sus perfiles activos de
+  `persona_roles` que pueden ser dueños (Corredor, Corredor dependiente u Ofertante). Responde un estado:
+
+    | Estado            | Qué ve el corredor                                                                                           |
+    | ----------------- | ------------------------------------------------------------------------------------------------------------ |
+    | `encontrado`      | nombre y rol de cada perfil; si hay uno, queda elegido                                                       |
+    | `no_existe`       | formulario corto para registrarlo (nombre o razón social, teléfono, correo opcional)                         |
+    | `sin_perfil`      | "ya está registrada, pero no es propietaria" **sin su nombre** (privacidad) y botón para agregarle el perfil |
+    | `perfil_inactivo` | aviso: su perfil de propietario está desactivado (el corredor no lo reactiva)                                |
+
+- **Registrar al dueño** (`POST /{equipo}/corredor/propietarios`, máx. 10 por minuto): en una
+  transacción crea `personas` + `contactos` (teléfono principal y correo) + perfil Ofertante en
+  `persona_roles`. Si la persona ya existía, solo agrega el perfil y no cambia sus datos.
+- **Mandato**: la sección "Mandato" guarda en `mandatos_propiedad`, en la misma transacción que la
+  propiedad, lo acordado con el dueño: tipo (abierto o exclusivo), comisión, canje con otros
+  corredores y su porcentaje, vigencia, código interno y notas confidenciales. El corredor del
+  mandato es el representante.
 - Pendiente (vistas del propietario): el dueño publica sin corredor (representante vacío) y, cuando
   acepta a un corredor en una mesa de **captación**, ese corredor queda como representante y se crea el mandato.
 

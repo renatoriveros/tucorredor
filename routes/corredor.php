@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Corredor\PropiedadController;
+use App\Http\Controllers\Corredor\PropietarioController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
@@ -16,7 +17,11 @@ Route::prefix('{current_team}/corredor')
         // Propiedades
         Route::get('propiedades/crear', [PropiedadController::class, 'create'])->name('propiedades.create');
         Route::post('propiedades', [PropiedadController::class, 'store'])->name('propiedades.store');
-        // Máximo 30 búsquedas por minuto: evita recorrer la base probando RUT.
-        Route::post('propiedades/buscar-propietario', [PropiedadController::class, 'buscarPropietario'])
-            ->middleware('throttle:30,1')->name('propiedades.buscar-propietario');
+
+        // Dueños: buscar por RUT o pasaporte y registrar. Límites por minuto para que nadie
+        // pueda recorrer la base probando documentos.
+        Route::post('propietarios/buscar', [PropietarioController::class, 'buscar'])
+            ->middleware('throttle:30,1')->name('propietarios.buscar');
+        Route::post('propietarios', [PropietarioController::class, 'store'])
+            ->middleware('throttle:10,1')->name('propietarios.store');
     });

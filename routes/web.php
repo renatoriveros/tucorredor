@@ -11,7 +11,7 @@ Route::get('/', fn () => auth()->check()
     ? redirect()->route('dashboard')
     : redirect()->route('login'))->name('home');
 
-// "¿Con qué perfil quieres entrar?" y cambio de perfil desde el menú (ver ROLES_Y_PERFILES.md).
+// "¿Con qué perfil quieres entrar?" y cambio de perfil desde el menú (ver docs/ROLES_Y_PERFILES.md).
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('elegir-perfil', [PerfilController::class, 'elegir'])->name('perfiles.elegir');
     Route::post('elegir-perfil', [PerfilController::class, 'activar'])->name('perfiles.activar');
@@ -24,7 +24,7 @@ Route::prefix('{current_team}')
         Route::get('dashboard', DashboardController::class)->name('dashboard');
     });
 
-// Módulos de cada rol: un archivo de rutas por rol (ver ESTRUCTURA.md).
+// Módulos de cada rol: un archivo de rutas por rol (ver docs/ESTRUCTURA.md).
 require __DIR__.'/corredor.php';
 
 Route::middleware(['auth'])->group(function () {

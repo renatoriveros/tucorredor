@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\Corredor;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BuscarPropietarioRequest;
 use App\Http\Requests\StorePropiedadRequest;
 use App\Services\PerfilService;
 use App\Services\PropiedadService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Inertia\Inertia;
@@ -63,15 +61,5 @@ class PropiedadController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Propiedad creada correctamente.']);
 
         return to_route('corredor.propiedades.create');
-    }
-
-    /**
-     * Busca al dueño por RUT exacto. Responde JSON con sus perfiles (puede ser corredor y propietario a la vez).
-     */
-    public function buscarPropietario(BuscarPropietarioRequest $request): JsonResponse
-    {
-        return response()->json([
-            'perfiles' => $this->propiedades->buscarPropietario($request->string('rut')->toString()),
-        ]);
     }
 }

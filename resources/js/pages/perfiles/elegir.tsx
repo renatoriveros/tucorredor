@@ -4,19 +4,22 @@
  * y se entra al dashboard de ese perfil. Usa el mismo diseño del login (AuthLayout, ver app.tsx).
  *
  * Con un solo perfil esta pantalla no se muestra: PerfilController lo deja pasar directo.
+ *
+ * Botón "Volver": sin perfil elegido cierra la sesión y vuelve al login (ir a /login con la sesión
+ * abierta traería de vuelta aquí); si ya había un perfil activo, vuelve al panel sin cerrar sesión.
  */
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import IconoPerfil from '@/components/perfiles/icono-perfil';
 import { Spinner } from '@/components/ui/spinner';
-import { logout } from '@/routes';
+import { dashboard, logout } from '@/routes';
 import { activar } from '@/routes/perfiles';
 import type { Perfil } from '@/types';
 
 export default function ElegirPerfil({ perfiles }: { perfiles: Perfil[] }) {
-    const { errors } = usePage().props;
+    const { errors, perfil } = usePage().props;
     const [eligiendo, setEligiendo] = useState<number | null>(null);
 
     const elegir = (perfil: Perfil) => {
@@ -38,13 +41,7 @@ export default function ElegirPerfil({ perfiles }: { perfiles: Perfil[] }) {
                     Tu cuenta no tiene perfiles activos. Contacta al
                     administrador de TuCorredor para que te asigne uno.
                 </p>
-                <Link
-                    href={logout()}
-                    as="button"
-                    className="mx-auto text-sm underline underline-offset-4"
-                >
-                    Cerrar sesión
-                </Link>
+                <BotonVolver conPerfil={false} />
             </>
         );
     }
@@ -84,7 +81,27 @@ export default function ElegirPerfil({ perfiles }: { perfiles: Perfil[] }) {
                 message={errors.id_persona_rol}
                 className="text-center"
             />
+
+            <BotonVolver conPerfil={perfil !== null} />
         </>
+    );
+}
+
+function BotonVolver({ conPerfil }: { conPerfil: boolean }) {
+    const { currentTeam } = usePage().props;
+    const clases =
+        'mx-auto inline-flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground';
+
+    return conPerfil && currentTeam ? (
+        <Link href={dashboard(currentTeam.slug)} className={clases}>
+            <ArrowLeft className="size-4" />
+            Volver al panel
+        </Link>
+    ) : (
+        <Link href={logout()} as="button" className={clases}>
+            <ArrowLeft className="size-4" />
+            Volver al inicio de sesión
+        </Link>
     );
 }
 

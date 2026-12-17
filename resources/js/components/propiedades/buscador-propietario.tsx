@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { rutValido } from '@/lib/rut';
 import { cn } from '@/lib/utils';
-import { buscarPropietario } from '@/routes/propiedades';
+import { buscarPropietario } from '@/routes/corredor/propiedades';
 
 type Encontrado = { id: number; nombre: string; rol: string };
 

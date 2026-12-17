@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Corredor;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\BuscarPropietarioRequest;
 use App\Http\Requests\StorePropiedadRequest;
 use App\Services\PerfilService;
@@ -15,8 +16,8 @@ use Throwable;
 
 /**
  * Módulo Propiedades. Recibe la petición, llama a PropiedadService y decide qué responder.
- * Vista: resources/js/pages/propiedades/create.tsx
- * Solo para perfiles de corredor (rutas con middleware 'perfil:corredor').
+ * Vista: resources/js/pages/corredor/propiedades/create.tsx · Rutas: routes/corredor.php
+ * (solo perfiles Corredor y Corredor dependiente).
  */
 class PropiedadController extends Controller
 {
@@ -30,7 +31,7 @@ class PropiedadController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('propiedades/create', $this->propiedades->opcionesFormulario());
+        return Inertia::render('corredor/propiedades/create', $this->propiedades->opcionesFormulario());
     }
 
     /**
@@ -61,7 +62,7 @@ class PropiedadController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Propiedad creada correctamente.']);
 
-        return to_route('propiedades.create');
+        return to_route('corredor.propiedades.create');
     }
 
     /**

@@ -99,3 +99,27 @@ test('a user without active profiles sees the explanation', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('perfiles/elegir')->has('perfiles', 0));
 });
+
+test('each profile sees the dashboard page of its role', function (int $rol, string $pagina) {
+    $this->conPerfil($this->user, $rol);
+
+    $this->actingAs($this->user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->component($pagina));
+})->with([
+    'corredor' => [EntidadRol::CORREDOR, 'corredor/dashboard'],
+    'corredor dependiente' => [EntidadRol::CORREDOR_DEPENDIENTE, 'corredor/dashboard'],
+    'propietario' => [EntidadRol::OFERTANTE, 'propietario/dashboard'],
+    'demandante' => [EntidadRol::DEMANDANTE, 'demandante/dashboard'],
+    'proveedor' => [EntidadRol::PROVEEDOR_SERVICIO, 'proveedor/dashboard'],
+]);
+
+test('profile data is read once per page', function () {
+    $this->conPerfil($this->user);
+    DB::enableQueryLog();
+
+    $this->actingAs($this->user)->get(route('dashboard'))->assertOk();
+
+    $consultas = collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'persona_roles'));
+    expect($consultas)->toHaveCount(1);
+});

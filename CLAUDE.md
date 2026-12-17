@@ -23,9 +23,12 @@ lee el documento que corresponda:
 1. **Máximo 300 líneas por archivo.** Si crece, divídelo por sección o responsabilidad.
 2. **Validar siempre en los dos lados** (ver `VALIDACIONES.md`): frontend en `resources/js/lib/<modulo>/`,
    backend en `app/Http/Requests/`. Mismas reglas, mismo mensaje en español.
-3. **Un módulo, el mismo nombre en cada capa** (ver `ESTRUCTURA.md`): `PropiedadController`,
-   `PropiedadService`, `Propiedad`, `pages/propiedades/`, `components/propiedades/`, `hooks/propiedades/`,
-   `lib/propiedades/`, `tests/Feature/Propiedades/`.
+3. **Orden por funcionalidad y por rol** (ver `ESTRUCTURA.md`). Lo común a todos los roles va por
+   módulo, con el mismo nombre en cada capa: `PropiedadService`, `StorePropiedadRequest`, `Propiedad`,
+   `components/propiedades/`, `hooks/propiedades/`, `lib/propiedades/`. Lo que ve cada rol va en su
+   carpeta: `routes/corredor.php`, `Controllers/Corredor/PropiedadController`,
+   `pages/corredor/propiedades/`, `menu/corredor.ts`, `tests/Feature/Corredor/Propiedades/`.
+   La protección por rol va en el grupo de rutas del rol (`->middleware('perfil:corredor')`).
 4. **Controladores cortos**: reciben, llaman al service, responden. La lógica va en `app/Services/`.
 5. **Todo lo que guarda en varias tablas va en una transacción** dentro del service.
 6. **No editar** `resources/js/routes/`, `resources/js/actions/` ni `resources/js/wayfinder/`

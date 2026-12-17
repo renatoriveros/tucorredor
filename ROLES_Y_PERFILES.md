@@ -91,8 +91,8 @@ mismo diseño del login y **una tarjeta por perfil activo**:
 - El `id_persona_rol` elegido se guarda en la **sesión**. En cada página se vuelve a comprobar que siga
   siendo de esa persona y siga activo; si no, vuelve a preguntar.
 - Cada inicio de sesión parte sin perfil (se vuelve a elegir).
-- El **menú y el dashboard dependen del perfil**: el corredor ve sus módulos; propietario, comprador y
-  proveedor, por ahora, solo su inicio.
+- El **menú y el dashboard dependen del perfil**: `resources/js/menu/<vista>.ts` y `pages/<vista>/dashboard.tsx`.
+  El corredor ve sus módulos; propietario, comprador y proveedor, por ahora, solo su inicio.
 - Un Propietario que escriba a mano la URL de un módulo de corredor recibe **403**.
 
 ## Crear propiedad desde la vista del corredor (hecho)

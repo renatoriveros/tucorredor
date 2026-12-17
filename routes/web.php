@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PerfilController;
-use App\Http\Controllers\PropiedadController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
@@ -18,20 +17,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('elegir-perfil', [PerfilController::class, 'activar'])->name('perfiles.activar');
 });
 
-// Todo lo de aquí exige un perfil activo; 'perfil:corredor' además limita a Corredor y Corredor dependiente.
+// Dashboard común: muestra la página del rol del perfil activo (DashboardController).
 Route::prefix('{current_team}')
     ->middleware(['auth', 'verified', EnsureTeamMembership::class, 'perfil'])
     ->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
-
-        Route::middleware('perfil:corredor')->group(function () {
-            Route::get('propiedades/crear', [PropiedadController::class, 'create'])->name('propiedades.create');
-            Route::post('propiedades', [PropiedadController::class, 'store'])->name('propiedades.store');
-            // Máximo 30 búsquedas por minuto: evita recorrer la base probando RUT.
-            Route::post('propiedades/buscar-propietario', [PropiedadController::class, 'buscarPropietario'])
-                ->middleware('throttle:30,1')->name('propiedades.buscar-propietario');
-        });
     });
+
+// Módulos de cada rol: un archivo de rutas por rol (ver ESTRUCTURA.md).
+require __DIR__.'/corredor.php';
 
 Route::middleware(['auth'])->group(function () {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');

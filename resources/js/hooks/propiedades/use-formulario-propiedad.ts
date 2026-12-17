@@ -22,7 +22,7 @@ import type {
     LimitesImagenes,
     PropiedadForm,
 } from '@/lib/propiedades';
-import { store } from '@/routes/propiedades';
+import { store } from '@/routes/corredor/propiedades';
 
 type CambioControl = ChangeEvent<HTMLInputElement | HTMLSelectElement>;
 

@@ -9,7 +9,7 @@ use Database\Seeders\CatalogosSeeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Preparación común de los tests de tests/Feature/Propiedades: catálogos, un usuario con su equipo
+ * Preparación común de los tests de tests/Feature/Corredor/Propiedades: catálogos, un usuario con su equipo
  * que trabaja con su perfil Corredor y un propietario (persona con rol Ofertante). Laravel ejecuta setUpPreparaPropiedades() antes de cada test.
  */
 trait PreparaPropiedades
@@ -74,12 +74,12 @@ trait PreparaPropiedades
 
     protected function rutaCrear(): string
     {
-        return route('propiedades.create', ['current_team' => $this->team->slug]);
+        return route('corredor.propiedades.create', ['current_team' => $this->team->slug]);
     }
 
     protected function rutaGuardar(): string
     {
-        return route('propiedades.store', ['current_team' => $this->team->slug]);
+        return route('corredor.propiedades.store', ['current_team' => $this->team->slug]);
     }
 
     /** id_persona de Ana Propietaria (RUT 11.111.111-1). */
@@ -90,6 +90,6 @@ trait PreparaPropiedades
 
     protected function rutaBuscarPropietario(): string
     {
-        return route('propiedades.buscar-propietario', ['current_team' => $this->team->slug]);
+        return route('corredor.propiedades.buscar-propietario', ['current_team' => $this->team->slug]);
     }
 }

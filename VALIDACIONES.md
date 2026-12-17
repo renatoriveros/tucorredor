@@ -83,13 +83,13 @@ El front solo ofrece las opciones válidas (listas desplegables cargadas desde l
 
 ## Tests obligatorios
 
-Cada regla del backend tiene al menos un test en `tests/Feature/<Modulo>/` que comprueba:
+Cada regla del backend tiene al menos un test en `tests/Feature/<Rol>/<Modulo>/` que comprueba:
 
 1. Que un dato válido se acepta y se guarda.
 2. Que un dato inválido se rechaza **con el mensaje exacto en español**.
 3. Que al rechazarse **no se guarda nada** en la base.
 
-Ejemplo: `tests/Feature/Propiedades/DireccionTest.php`, `tests/Feature/Auth/LoginRutTest.php`.
+Ejemplo: `tests/Feature/Corredor/Propiedades/DireccionTest.php`, `tests/Feature/Auth/LoginRutTest.php`.
 
 ## Checklist al agregar un campo nuevo
 

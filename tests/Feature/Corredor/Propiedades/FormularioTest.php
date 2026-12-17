@@ -13,7 +13,7 @@ test('the create form lists property types and comunas', function () {
         ->get($this->rutaCrear())
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('propiedades/create')
+            ->component('corredor/propiedades/create')
             ->has('tiposPropiedad')
             ->has('regiones')
             ->has('comunas.0.id_region')

@@ -6,32 +6,51 @@ Laravel 13 + Inertia + React (TypeScript) + MySQL. Es un proyecto **MVC**: la ru
 controlador, el controlador usa servicios y modelos, y responde con una vista hecha en React.
 
 ```
-Navegador ──► routes/web.php ──► Controller ──► Service ──► Model ──► MySQL
-                                     │
-                                     └──► Inertia::render('propiedades/create')
-                                              └──► resources/js/pages/propiedades/create.tsx
+Navegador ──► routes/corredor.php ──► Corredor/PropiedadController ──► PropiedadService ──► Propiedad ──► MySQL
+                                          │
+                                          └──► Inertia::render('corredor/propiedades/create')
+                                                   └──► resources/js/pages/corredor/propiedades/create.tsx
 ```
 
-## Regla de orden: un módulo, el mismo nombre en cada capa
+## Regla de orden: por funcionalidad y por rol
 
-Cada módulo del negocio (Propiedades, Personas, Corredores…) usa **el mismo nombre** en todas las
-carpetas. En el backend las carpetas son planas (como pide Laravel) y el archivo lleva el nombre del
-módulo; en el frontend cada capa tiene una subcarpeta con el nombre del módulo en plural.
+- **Lo que es igual para todos los roles se ordena por funcionalidad** (módulo): modelos, servicios,
+  validación, componentes, hooks y `lib/`. Una propiedad es la misma tabla y tiene las mismas reglas
+  la cree quien la cree.
+- **Lo que cambia según el rol se ordena por rol**: rutas, controladores, páginas, menú y tests de
+  esas pantallas. Así, para saber qué puede hacer un corredor se mira `routes/corredor.php`,
+  `Controllers/Corredor/` y `pages/corredor/`.
 
-Ejemplo con el módulo **Propiedades**:
+Cada módulo usa **el mismo nombre** en todas las capas. Ejemplo con **Propiedades** (vista del corredor):
 
-| Capa           | Carpeta                                | Archivo(s) del módulo                                                     |
-| -------------- | -------------------------------------- | ------------------------------------------------------------------------- |
-| Ruta           | `routes/web.php`                       | `propiedades.create`, `propiedades.store`                                 |
-| Controlador    | `app/Http/Controllers/`                | `PropiedadController.php`                                                 |
-| Validación     | `app/Http/Requests/`                   | `StorePropiedadRequest.php`                                               |
-| Servicio       | `app/Services/`                        | `PropiedadService.php`                                                    |
-| Modelos        | `app/Models/`                          | `Propiedad.php`, `PropiedadCaracteristica.php`, `PropiedadMultimedia.php` |
-| Vista (página) | `resources/js/pages/propiedades/`      | `create.tsx`                                                              |
-| Componentes    | `resources/js/components/propiedades/` | `seccion-*.tsx`, `campos.tsx`, `selector-imagenes.tsx`                    |
-| Hooks          | `resources/js/hooks/propiedades/`      | `use-formulario-propiedad.ts`                                             |
-| Utilidades     | `resources/js/lib/propiedades/`        | `reglas.ts`, `tipos.ts`, `validar-*.ts`                                   |
-| Tests          | `tests/Feature/Propiedades/`           | un archivo por sección del formulario                                     |
+| Capa        | Ordenado por  | Carpeta / archivo                                                                              |
+| ----------- | ------------- | ---------------------------------------------------------------------------------------------- |
+| Rutas       | rol           | `routes/corredor.php` → `/{equipo}/corredor/propiedades/...`, nombres `corredor.propiedades.*` |
+| Controlador | rol           | `app/Http/Controllers/Corredor/PropiedadController.php`                                        |
+| Página      | rol           | `resources/js/pages/corredor/propiedades/create.tsx`                                           |
+| Menú        | rol           | `resources/js/menu/corredor.ts`                                                                |
+| Tests       | rol           | `tests/Feature/Corredor/Propiedades/` (un archivo por sección del formulario)                  |
+| Validación  | funcionalidad | `app/Http/Requests/StorePropiedadRequest.php`, `BuscarPropietarioRequest.php`                  |
+| Servicio    | funcionalidad | `app/Services/PropiedadService.php`                                                            |
+| Modelos     | tabla         | `Propiedad.php`, `PropiedadCaracteristica.php`, `PropiedadMultimedia.php`                      |
+| Componentes | funcionalidad | `resources/js/components/propiedades/` (`seccion-*.tsx`, `buscador-propietario.tsx`…)          |
+| Hooks       | funcionalidad | `resources/js/hooks/propiedades/use-formulario-propiedad.ts`                                   |
+| Utilidades  | funcionalidad | `resources/js/lib/propiedades/` (`reglas.ts`, `tipos.ts`, `validar-*.ts`)                      |
+
+### Roles y sus carpetas
+
+| Rol (vista)                        | Rutas                                                | Controladores              | Páginas                                 | Menú                  |
+| ---------------------------------- | ---------------------------------------------------- | -------------------------- | --------------------------------------- | --------------------- |
+| Común (login, perfil, dashboard)   | `routes/web.php`                                     | `Controllers/` (raíz)      | `pages/auth/`, `pages/perfiles/`        | —                     |
+| Corredor y Corredor dependiente    | `routes/corredor.php` (`perfil:corredor`)            | `Controllers/Corredor/`    | `pages/corredor/`                       | `menu/corredor.ts`    |
+| Propietario                        | `routes/propietario.php` (al crear su primer módulo) | `Controllers/Propietario/` | `pages/propietario/`                    | `menu/propietario.ts` |
+| Comprador (demandante) y proveedor | igual que arriba con `demandante` / `proveedor`      |                            | `pages/demandante/`, `pages/proveedor/` |                       |
+
+- **Dashboard**: una sola ruta (`/{equipo}/dashboard`, `DashboardController`) porque la usan el login,
+  el cambio de perfil y los equipos; muestra `pages/<vista>/dashboard.tsx` según el perfil activo.
+  Lo que comparten los dashboards está en `components/dashboard/comun.tsx`.
+- **La protección va en el archivo de rutas del rol** (`->middleware('perfil:<vista>')` en el grupo),
+  una sola vez para todas sus rutas. Ocultar algo del menú no protege nada.
 
 ## Inicio de sesión (RUT + contraseña)
 
@@ -40,7 +59,7 @@ Ejemplo con el módulo **Propiedades**:
 | Configuración | `config/fortify.php` (`'username' => 'rut'`) y `app/Providers/FortifyServiceProvider.php`                            |
 | Validación    | `app/Http/Requests/Auth/LoginRequest.php` (usa `app/Support/Rut.php`)                                                |
 | Servicio      | `app/Services/LoginService.php`: busca `personas` por RUT (tipo `RUT`) → `users` → compara la contraseña             |
-| Redirección   | `app/Http/Responses/LoginResponse.php`: siempre al dashboard                                                         |
+| Redirección   | `app/Http/Responses/LoginResponse.php`: siempre a elegir perfil                                                      |
 | Mensajes      | `lang/es/auth.php` ("El RUT o la contraseña son incorrectos.", exceso de intentos)                                   |
 | Vista         | `resources/js/pages/auth/login.tsx`                                                                                  |
 | Campo RUT     | `resources/js/components/rut-input.tsx` + `resources/js/lib/rut.ts` (puntos y guion automáticos, máx. 12 caracteres) |
@@ -51,7 +70,7 @@ Las empresas (`RUT_EMPRESA`) no inician sesión. Usuarios locales de desarrollo:
 ## Perfil activo
 
 Después del login se elige el perfil (Corredor, Propietario…): `PerfilService`, `PerfilController`,
-middleware `RequierePerfil` (`'perfil'` y `'perfil:corredor'` en `routes/web.php`),
+middleware `RequierePerfil` (`'perfil'` en `routes/web.php`, `'perfil:corredor'` en `routes/corredor.php`),
 `pages/perfiles/elegir.tsx` y `components/perfiles/`. Detalle en `ROLES_Y_PERFILES.md`.
 
 ## Qué va en cada carpeta
@@ -118,16 +137,25 @@ carpetas se elimina.
   (`lib/<modulo>/` ↔ `Http/Requests/`). El back es el que manda.
 - Todo lo que guarda en varias tablas va en una **transacción** dentro del servicio.
 
-## Cómo agregar un módulo nuevo (ej. Corredores)
+## Cómo agregar un módulo nuevo (ej. Visitas del corredor)
 
-1. Modelos en `app/Models/` (`Corredor.php`…) con `#[Table(name, key)]` y sus relaciones.
-2. `app/Services/CorredorService.php` con la lógica.
-3. `app/Http/Requests/StoreCorredorRequest.php` con la validación.
-4. `app/Http/Controllers/CorredorController.php` y sus rutas en `routes/web.php`.
-5. Vista en `resources/js/pages/corredores/`, componentes en `components/corredores/`,
-   hook en `hooks/corredores/`, reglas en `lib/corredores/`.
-6. Tests en `tests/Feature/Corredores/`.
-7. Opción en el menú: `resources/js/components/app-sidebar.tsx`.
+Por funcionalidad (sirve para todos los roles):
+
+1. Modelos en `app/Models/` (`Visita.php`…) con `#[Table(name, key)]` y sus relaciones.
+2. `app/Services/VisitaService.php` con la lógica (transacción si guarda en varias tablas).
+3. `app/Http/Requests/StoreVisitaRequest.php` y su par en `resources/js/lib/visitas/`.
+4. Componentes en `components/visitas/` y hook en `hooks/visitas/`.
+
+Por rol (lo que ve cada uno):
+
+5. Rutas en `routes/corredor.php` (ya protegidas con `perfil:corredor`).
+6. `app/Http/Controllers/Corredor/VisitaController.php`.
+7. Páginas en `resources/js/pages/corredor/visitas/`.
+8. Opción en el menú: `resources/js/menu/corredor.ts`.
+9. Tests en `tests/Feature/Corredor/Visitas/`.
+
+Si otro rol necesita la misma funcionalidad, solo repite los pasos 5 a 9 con su carpeta
+(`routes/propietario.php`, `Controllers/Propietario/`, `pages/propietario/`…) y reutiliza 1 a 4.
 
 ## Comandos
 

@@ -19,8 +19,8 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
-// Tests del módulo de propiedades: catálogos, usuario, propietario y datos válidos listos.
-pest()->use(PreparaPropiedades::class)->in('Feature/Propiedades');
+// Tests del módulo de propiedades del corredor: catálogos, usuario, propietario y datos válidos listos.
+pest()->use(PreparaPropiedades::class)->in('Feature/Corredor/Propiedades');
 
 /*
 |--------------------------------------------------------------------------

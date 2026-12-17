@@ -3,12 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\TeamInvitation;
+use App\Services\PerfilService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Dashboard: uno por rol (pages/corredor/dashboard.tsx, pages/propietario/dashboard.tsx…).
+ * La ruta es común (/{equipo}/dashboard) porque la usan el login, el cambio de perfil y los equipos;
+ * según la vista del perfil activo se muestra la página de ese rol.
+ */
 class DashboardController extends Controller
 {
+    public function __construct(private PerfilService $perfiles) {}
+
     public function __invoke(Request $request): Response
     {
         $email = strtolower($request->user()->email);
@@ -31,7 +39,10 @@ class DashboardController extends Controller
                 ],
             ]);
 
-        return Inertia::render('dashboard', [
+        // La ruta exige perfil (middleware 'perfil'), así que aquí siempre hay uno activo.
+        $vista = PerfilService::vista($this->perfiles->activo($request) ?? abort(403));
+
+        return Inertia::render("{$vista}/dashboard", [
             'pendingInvitations' => $pendingInvitations,
         ]);
     }

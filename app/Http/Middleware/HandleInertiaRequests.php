@@ -49,9 +49,8 @@ class HandleInertiaRequests extends Middleware
             'teams' => fn () => $user?->toUserTeams(includeCurrent: true) ?? [],
             // Perfil activo (menú, dashboard) y los demás perfiles de la persona (selector del menú).
             'perfil' => fn () => ($activo = app(PerfilService::class)->activo($request)) ? PerfilService::datos($activo) : null,
-            'perfiles' => fn () => $user
-                ? app(PerfilService::class)->perfilesDe($user)->map(fn ($p) => PerfilService::datos($p))->values()
-                : [],
+            'perfiles' => fn () => app(PerfilService::class)->perfilesDeLaSesion($request)
+                ->map(fn ($p) => PerfilService::datos($p))->values(),
         ];
     }
 }

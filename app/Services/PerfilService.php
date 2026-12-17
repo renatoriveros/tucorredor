@@ -49,6 +49,27 @@ class PerfilService
             ->toBase();
     }
 
+    /**
+     * Perfiles activos del usuario conectado, consultados una sola vez por petición: el middleware,
+     * el perfil activo y el selector del menú usan el mismo resultado.
+     *
+     * @return Collection<int, PersonaRol>
+     */
+    public function perfilesDeLaSesion(Request $request): Collection
+    {
+        $user = $request->user();
+
+        if ($user === null) {
+            return collect();
+        }
+
+        if (! $request->attributes->has('perfiles')) {
+            $request->attributes->set('perfiles', $this->perfilesDe($user));
+        }
+
+        return $request->attributes->get('perfiles');
+    }
+
     /** Guarda el perfil en la sesión. Devuelve false si ese perfil no es del usuario o no está activo. */
     public function activar(Request $request, int $idPersonaRol): bool
     {
@@ -67,13 +88,12 @@ class PerfilService
     public function activo(Request $request): ?PersonaRol
     {
         $id = $request->session()->get(self::SESION);
-        $user = $request->user();
 
-        if ($id === null || $user === null) {
+        if ($id === null) {
             return null;
         }
 
-        return $this->perfilesDe($user)->firstWhere('id_persona_rol', (int) $id);
+        return $this->perfilesDeLaSesion($request)->firstWhere('id_persona_rol', (int) $id);
     }
 
     public static function vista(PersonaRol $perfil): string

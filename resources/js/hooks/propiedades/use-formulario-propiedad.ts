@@ -1,9 +1,11 @@
 /**
- * Estado y lógica del formulario "Crear inmueble": valores, validación en vivo, los 3 pasos
+ * Estado y lógica del formulario de inmueble (crear y editar): valores, validación en vivo, los 3 pasos
  * (lib/propiedades/pasos.ts), las filas de seguros y servicios del paso 3, el envío al servidor
  * y el manejo de errores (de validación, del servidor y de conexión).
  *
  * Los pasos solo cambian qué se ve: los datos viven aquí y se envían todos juntos en el paso 3.
+ * Con `edicion` el formulario parte con los datos de la propiedad y guarda con PUT
+ * (PropiedadController@update); sin ella, crea (PropiedadController@store).
  */
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
@@ -17,6 +19,7 @@ import {
     enfocarPrimerError,
     PASOS,
     pasoDe,
+    separarFotos,
     validarCampo,
     validarCaracteristica,
     validarImagenes,
@@ -26,11 +29,13 @@ import type {
     CampoPropiedad,
     Caracteristica,
     ErroresPropiedad,
+    Foto,
     LimitesImagenes,
     NumeroPaso,
     PropiedadForm,
 } from '@/lib/propiedades';
-import { store } from '@/routes/corredor/propiedades';
+import type { PerfilDueno } from '@/lib/personas/documento';
+import { store, update } from '@/routes/corredor/propiedades';
 import { filasLegales } from './filas-legales';
 
 type CambioControl = ChangeEvent<
@@ -50,16 +55,25 @@ const DEPENDIENTES: Partial<Record<CampoPropiedad, CampoPropiedad>> = {
 
 const ULTIMO_PASO = PASOS[PASOS.length - 1].numero;
 
+/** Datos para editar: la propiedad ya convertida al formato del formulario y su dueño actual. */
+export type EdicionPropiedad = {
+    idPropiedad: number;
+    datos: PropiedadForm;
+    propietario: PerfilDueno | null;
+};
+
 export function useFormularioPropiedad({
     team,
     caracteristicas,
     limitesImagenes,
+    edicion,
 }: {
     team: string;
     caracteristicas: Caracteristica[];
     limitesImagenes: LimitesImagenes;
+    edicion?: EdicionPropiedad;
 }) {
-    const form = useForm<PropiedadForm>(FORMULARIO_VACIO);
+    const form = useForm<PropiedadForm>(edicion?.datos ?? FORMULARIO_VACIO);
     const { data } = form;
     // Laravel devuelve claves anidadas ("caracteristicas.1", "imagenes.0"): se leen como un mapa plano.
     const errors = form.errors as ErroresPropiedad;
@@ -176,7 +190,7 @@ export function useFormularioPropiedad({
     };
 
     /** Las imágenes se validan al instante: se quitan los errores viejos y se ponen los nuevos. */
-    const cambiarImagenes = (imagenes: File[]) => {
+    const cambiarImagenes = (imagenes: Foto[]) => {
         form.setData('imagenes', imagenes);
 
         const anteriores = Object.keys(errors).filter((k) =>
@@ -257,12 +271,11 @@ export function useFormularioPropiedad({
             return;
         }
 
-        form.submit(store(team), {
+        const opciones = {
             preserveScroll: true,
-            onSuccess: () => form.reset(),
-            onError: (erroresServidor) =>
+            onError: (erroresServidor: Record<string, string>) =>
                 mostrarErrores(Object.keys(erroresServidor)),
-            onHttpException: (respuesta) =>
+            onHttpException: (respuesta: { status: number }) =>
                 fallaGeneral(
                     mensajeErrorHttp(
                         respuesta.status,
@@ -270,13 +283,34 @@ export function useFormularioPropiedad({
                     ),
                 ),
             onNetworkError: () => fallaGeneral(MENSAJE_SIN_CONEXION),
-        });
+        };
+
+        if (!edicion) {
+            form.submit(store(team), {
+                ...opciones,
+                onSuccess: () => form.reset(),
+            });
+
+            return;
+        }
+
+        // Con fotos el envío es multipart, que no admite PUT: va como POST con _method=PUT.
+        form.transform((d) => ({
+            ...d,
+            ...separarFotos(d.imagenes),
+            _method: 'put',
+        }));
+        form.post(
+            update.url({ current_team: team, propiedad: edicion.idPropiedad }),
+            opciones,
+        );
     };
 
     return {
         data,
         errors,
         errorGeneral,
+        propietarioInicial: edicion?.propietario ?? null,
         processing: form.processing,
         progreso: form.progress?.percentage ?? null,
         hayErrores: Object.keys(errors).length > 0 || errorGeneral !== null,

@@ -44,7 +44,13 @@ export {
     precioLegible,
     textoDe,
 } from './textos';
-export { formatearMb, TIPOS_IMAGEN, validarImagenes } from './validar-imagenes';
+export {
+    formatearMb,
+    pesoNuevas,
+    TIPOS_IMAGEN,
+    validarImagenes,
+} from './validar-imagenes';
+export { separarFotos } from './orden-fotos';
 export { mensajeErrorHttp, MENSAJE_SIN_CONEXION } from './errores-servidor';
 
 /** Valida todo el formulario y devuelve solo las claves con error. */

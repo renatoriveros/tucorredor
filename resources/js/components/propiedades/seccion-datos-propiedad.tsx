@@ -85,6 +85,7 @@ export default function SeccionDatosPropiedad({
                         valor={data.id_propietario}
                         onElegir={(id) => cambiar('id_propietario', id)}
                         error={errors.id_propietario}
+                        inicial={formulario.propietarioInicial}
                     />
                     <p className="text-sm text-muted-foreground">
                         Representante: <strong>{auth.user.name}</strong>

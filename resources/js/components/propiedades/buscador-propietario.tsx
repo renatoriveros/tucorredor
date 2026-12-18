@@ -7,7 +7,8 @@
  *   encontrado → se elige el perfil (si hay uno, queda elegido);
  *   no_existe / sin_perfil → RegistroPropietario permite registrarlo sin salir del formulario;
  *   perfil_inactivo → solo un aviso.
- * El id elegido va al campo id_propietario del formulario.
+ * El id elegido va al campo id_propietario del formulario. Al editar, `inicial` muestra al dueño
+ * actual ya elegido; buscar otro documento lo reemplaza.
  */
 import { useHttp } from '@inertiajs/react';
 import { CheckCircle2, Circle, Search } from 'lucide-react';
@@ -39,6 +40,8 @@ type Props = {
     onElegir: (idPersonaRol: string) => void;
     /** Error de id_propietario (del front o del servidor). */
     error?: string;
+    /** Dueño ya guardado (al editar). */
+    inicial?: PerfilDueno | null;
 };
 
 export default function BuscadorPropietario({
@@ -46,13 +49,18 @@ export default function BuscadorPropietario({
     valor,
     onElegir,
     error,
+    inicial,
 }: Props) {
     const http = useHttp<
         { tipo_documento: TipoDocumento; documento: string },
         { estado: Estado; perfiles: PerfilDueno[] }
     >({ tipo_documento: 'rut', documento: '' });
-    const [estado, setEstado] = useState<Estado | null>(null);
-    const [resultados, setResultados] = useState<PerfilDueno[]>([]);
+    const [estado, setEstado] = useState<Estado | null>(
+        inicial ? 'encontrado' : null,
+    );
+    const [resultados, setResultados] = useState<PerfilDueno[]>(
+        inicial ? [inicial] : [],
+    );
     const [errorBusqueda, setErrorBusqueda] = useState<string>();
     const { tipo_documento: tipo, documento } = http.data;
 

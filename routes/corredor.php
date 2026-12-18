@@ -20,6 +20,10 @@ Route::prefix('{current_team}/corredor')
         // Cada envío puede subir hasta 10 fotos: se limita por minuto para que nadie llene el disco.
         Route::post('propiedades', [PropiedadController::class, 'store'])
             ->middleware('throttle:20,1')->name('propiedades.store');
+        Route::get('propiedades/{propiedad}/editar', [PropiedadController::class, 'edit'])->name('propiedades.edit');
+        // PUT con fotos: el formulario lo envía como POST con _method=PUT (multipart no admite PUT).
+        Route::put('propiedades/{propiedad}', [PropiedadController::class, 'update'])
+            ->middleware('throttle:20,1')->name('propiedades.update');
 
         // Dueños: buscar por RUT o pasaporte y registrar. Límites por minuto para que nadie
         // pueda recorrer la base probando documentos.

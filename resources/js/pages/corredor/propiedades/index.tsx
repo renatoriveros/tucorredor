@@ -13,7 +13,7 @@ import TarjetaPropiedad, {
     type FilaPropiedad,
 } from '@/components/propiedades/listado/tarjeta-propiedad';
 import { Button } from '@/components/ui/button';
-import { create, index } from '@/routes/corredor/propiedades';
+import { create, edit, index } from '@/routes/corredor/propiedades';
 
 type Props = {
     propiedades: Paginado<FilaPropiedad>;
@@ -70,7 +70,16 @@ export default function VerPropiedades({
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {propiedades.data.map((p) => (
-                            <TarjetaPropiedad key={p.id} p={p} />
+                            <TarjetaPropiedad
+                                key={p.id}
+                                p={p}
+                                editar={
+                                    edit({
+                                        current_team: team,
+                                        propiedad: p.id,
+                                    }).url
+                                }
+                            />
                         ))}
                     </div>
                 )}

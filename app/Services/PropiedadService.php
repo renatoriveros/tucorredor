@@ -32,7 +32,7 @@ use Throwable;
 class PropiedadService
 {
     /** @var array<int, string> Rutas de fotos subidas en esta ejecución (para borrarlas si algo falla). */
-    private array $fotosSubidas = [];
+    protected array $fotosSubidas = [];
 
     // ------------------------------------------------------------------
     // Opciones del formulario
@@ -134,12 +134,14 @@ class PropiedadService
      * cada comuna, así que la misma propiedad no se registra dos veces. Se ignoran los ceros a la
      * izquierda: "04182-003" y "4182-3" son el mismo rol.
      */
-    public function rolRegistrado(string $rol, int $idComuna): bool
+    public function rolRegistrado(string $rol, int $idComuna, ?int $exceptoPropiedad = null): bool
     {
         $buscado = self::normalizarRol($rol);
 
         return Propiedad::query()
             ->whereNotNull('rol_avaluo')
+            // Al editar, la propia propiedad no cuenta como duplicado.
+            ->when($exceptoPropiedad, fn ($q) => $q->whereKeyNot($exceptoPropiedad))
             ->whereHas('direccion', fn ($q) => $q->where('id_comuna', $idComuna))
             ->pluck('rol_avaluo')
             ->contains(fn (string $existente) => self::normalizarRol($existente) === $buscado);
@@ -158,7 +160,7 @@ class PropiedadService
      *
      * @param  array<string, mixed>  $datos
      */
-    private function guardarMandato(Propiedad $propiedad, array $datos, int $idCorredor): void
+    protected function guardarMandato(Propiedad $propiedad, array $datos, int $idCorredor): void
     {
         $propiedad->mandatos()->create([
             'id_corredor_persona_rol' => $idCorredor,
@@ -178,7 +180,7 @@ class PropiedadService
      *
      * @param  array<string, mixed>  $datos
      */
-    private function guardarPublicacion(Propiedad $propiedad, array $datos, int $idCorredor): void
+    protected function guardarPublicacion(Propiedad $propiedad, array $datos, int $idCorredor): void
     {
         $propiedad->publicaciones()->create([
             'id_corredor_persona_rol' => $idCorredor,
@@ -197,7 +199,7 @@ class PropiedadService
      * @param  array<string, mixed>  $datos
      * @return array<string, mixed>
      */
-    private function datosDireccion(array $datos): array
+    protected function datosDireccion(array $datos): array
     {
         $opcionales = ['depto_casa_oficina', 'villa_condominio', 'codigo_postal', 'referencia', 'latitud', 'longitud'];
 
@@ -215,7 +217,7 @@ class PropiedadService
      *
      * @param  array<string, mixed>  $datos
      */
-    private function guardarLegal(Propiedad $propiedad, array $datos): void
+    protected function guardarLegal(Propiedad $propiedad, array $datos): void
     {
         foreach ($datos['seguros'] ?? [] as $seguro) {
             $propiedad->seguros()->create([
@@ -237,7 +239,7 @@ class PropiedadService
      *
      * @param  array<int|string, mixed>  $caracteristicas  id del catálogo => valor
      */
-    private function guardarCaracteristicas(Propiedad $propiedad, array $caracteristicas): void
+    protected function guardarCaracteristicas(Propiedad $propiedad, array $caracteristicas): void
     {
         $filas = collect($caracteristicas)
             ->reject(fn ($valor) => $valor === null || $valor === '')
@@ -256,21 +258,29 @@ class PropiedadService
     private function guardarFotos(Propiedad $propiedad, array $fotos): void
     {
         foreach (array_values($fotos) as $i => $foto) {
-            $ruta = $foto->store("propiedades/{$propiedad->id_propiedad}", 'public');
-
-            if ($ruta === false) {
-                throw new RuntimeException("No se pudo guardar la imagen {$foto->getClientOriginalName()}.");
-            }
-
-            $this->fotosSubidas[] = $ruta;
-
             $propiedad->multimedia()->create([
                 'tipo_media' => 'imagen',
-                // Ruta relativa: funciona igual en tucorredor.test y en localhost:8000.
-                'url' => '/storage/'.$ruta,
+                'url' => $this->subirFoto($propiedad, $foto),
                 'orden' => $i + 1,
                 'es_portada' => $i === 0,
             ]);
         }
+    }
+
+    /**
+     * Sube una foto y devuelve su URL relativa ("/storage/propiedades/12/abc.jpg"): funciona igual en
+     * tucorredor.test y en localhost:8000. La ruta queda anotada para borrarla si algo falla.
+     */
+    protected function subirFoto(Propiedad $propiedad, UploadedFile $foto): string
+    {
+        $ruta = $foto->store("propiedades/{$propiedad->id_propiedad}", 'public');
+
+        if ($ruta === false) {
+            throw new RuntimeException("No se pudo guardar la imagen {$foto->getClientOriginalName()}.");
+        }
+
+        $this->fotosSubidas[] = $ruta;
+
+        return '/storage/'.$ruta;
     }
 }

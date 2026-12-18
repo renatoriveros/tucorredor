@@ -282,13 +282,17 @@ class StorePropiedadRequest extends FormRequest
      * Duplicado: depende de la base, así que solo se puede revisar aquí (no en el front).
      * Se revisa solo si la comuna viene; si falta, ya lo avisa la regla de id_comuna.
      */
-    private function rolNoRepetido(string $campo, mixed $valor, \Closure $fail): void
+    protected function rolNoRepetido(string $campo, mixed $valor, \Closure $fail): void
     {
         if (! is_string($valor) || ! $this->filled('id_comuna')) {
             return;
         }
 
-        if (app(PropiedadService::class)->rolRegistrado($valor, $this->integer('id_comuna'))) {
+        // Al editar (UpdatePropiedadRequest) la ruta trae la propiedad: ella misma no es duplicado.
+        $editando = $this->route('propiedad');
+        $excepto = $editando instanceof Propiedad ? $editando->id_propiedad : null;
+
+        if (app(PropiedadService::class)->rolRegistrado($valor, $this->integer('id_comuna'), $excepto)) {
             $fail('Esta propiedad ya está registrada en TuCorredor: hay otra con el rol de avalúo '.$valor
                 .' en la misma comuna. Revisa el rol y la comuna.');
         }

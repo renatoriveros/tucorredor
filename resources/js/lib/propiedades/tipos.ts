@@ -73,11 +73,17 @@ export type ServicioForm = {
     fecha_vencimiento: string;
 };
 
+/** Foto ya guardada (al editar): id de propiedad_multimedia y su URL. */
+export type FotoGuardada = { id: number; url: string };
+
+/** Una foto del formulario: nueva (File) o ya guardada. */
+export type Foto = File | FotoGuardada;
+
 export type PropiedadForm = CamposTexto & {
     /** id de catalogo_caracteristicas → valor ("" = sin especificar). */
     caracteristicas: Record<string, string>;
-    /** La primera imagen es la portada. */
-    imagenes: File[];
+    /** La primera imagen es la portada. Al crear son todas nuevas; al editar se mezclan con las guardadas. */
+    imagenes: Foto[];
     seguros: SeguroForm[];
     servicios: ServicioForm[];
 };

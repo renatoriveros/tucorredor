@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Corredor;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePropiedadRequest;
+use App\Http\Requests\UpdatePropiedadRequest;
+use App\Models\Propiedad;
 use App\Services\PerfilService;
+use App\Services\PropiedadEdicionService;
 use App\Services\PropiedadListadoService;
 use App\Services\PropiedadService;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +19,7 @@ use Throwable;
 
 /**
  * Módulo Propiedades. Recibe la petición, llama a PropiedadService y decide qué responder.
- * Vistas: pages/corredor/propiedades/index.tsx (Ver inmuebles) y create.tsx · Rutas: routes/corredor.php
+ * Vistas: pages/corredor/propiedades/index.tsx (Ver inmuebles), create.tsx y edit.tsx · Rutas: routes/corredor.php
  * (solo perfiles Corredor y Corredor dependiente).
  */
 class PropiedadController extends Controller
@@ -25,6 +28,7 @@ class PropiedadController extends Controller
         private readonly PropiedadService $propiedades,
         private readonly PerfilService $perfiles,
         private readonly PropiedadListadoService $listado,
+        private readonly PropiedadEdicionService $edicion,
     ) {}
 
     /**
@@ -75,6 +79,46 @@ class PropiedadController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Propiedad creada correctamente.']);
 
         // Recién creada aparece primera en "Ver inmuebles".
+        return to_route('corredor.propiedades.index');
+    }
+
+    /**
+     * "Editar inmueble": el mismo formulario de crear, con los datos de la propiedad.
+     * $equipo es el {current_team} de la URL: Laravel pasa los parámetros de la ruta en orden.
+     */
+    public function edit(Request $request, string $equipo, Propiedad $propiedad): Response
+    {
+        // Si no es suya responde 404, para no revelar que existe.
+        abort_unless($this->edicion->esDelCorredor($propiedad, $this->perfiles->activo($request)->id_persona_rol ?? 0), 404);
+
+        return Inertia::render('corredor/propiedades/edit', [
+            ...$this->propiedades->opcionesFormulario(),
+            ...$this->edicion->datosEdicion($propiedad),
+            'idPropiedad' => $propiedad->id_propiedad,
+        ]);
+    }
+
+    /** Que la propiedad sea del corredor lo revisa UpdatePropiedadRequest::authorize, antes de validar. */
+    public function update(UpdatePropiedadRequest $request, string $equipo, Propiedad $propiedad): RedirectResponse
+    {
+        /** @var array<int, UploadedFile> $fotos */
+        $fotos = $request->file('imagenes', []);
+
+        try {
+            $this->edicion->actualizar($propiedad, $request->validated(), $fotos, $request->input('orden_fotos', []));
+        } catch (Throwable $e) {
+            report($e);
+
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => 'No se pudieron guardar los cambios. No se cambió nada; inténtalo de nuevo.',
+            ]);
+
+            return back();
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Propiedad actualizada correctamente.']);
+
         return to_route('corredor.propiedades.index');
     }
 }

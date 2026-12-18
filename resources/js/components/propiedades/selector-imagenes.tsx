@@ -3,19 +3,24 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { DragEvent } from 'react';
 import InputError from '@/components/input-error';
 import { cn } from '@/lib/utils';
-import { formatearMb, TIPOS_IMAGEN } from '@/lib/propiedades';
-import type { ErroresPropiedad, LimitesImagenes } from '@/lib/propiedades';
+import { formatearMb, pesoNuevas, TIPOS_IMAGEN } from '@/lib/propiedades';
+import type {
+    ErroresPropiedad,
+    Foto,
+    LimitesImagenes,
+} from '@/lib/propiedades';
 
 type Props = {
-    imagenes: File[];
-    onChange: (imagenes: File[]) => void;
+    imagenes: Foto[];
+    onChange: (imagenes: Foto[]) => void;
     limites: LimitesImagenes;
     errores: ErroresPropiedad;
 };
 
 /**
  * Espacios para las fotos de la propiedad. La primera es la portada;
- * cualquier foto se puede pasar a portada o quitar.
+ * cualquier foto se puede pasar a portada o quitar. Al editar, las fotos ya guardadas
+ * (con URL) se mezclan con las nuevas (File) y se ordenan igual.
  */
 export default function SelectorImagenes({
     imagenes,
@@ -28,16 +33,25 @@ export default function SelectorImagenes({
     const [arrastrando, setArrastrando] = useState(false);
 
     const vistas = useMemo(
-        () => imagenes.map((imagen) => URL.createObjectURL(imagen)),
+        () =>
+            imagenes.map((imagen) =>
+                imagen instanceof File
+                    ? URL.createObjectURL(imagen)
+                    : imagen.url,
+            ),
         [imagenes],
     );
 
+    // Solo las vistas de archivos nuevos son "blob:" y hay que liberarlas.
     useEffect(
-        () => () => vistas.forEach((url) => URL.revokeObjectURL(url)),
+        () => () =>
+            vistas
+                .filter((url) => url.startsWith('blob:'))
+                .forEach((url) => URL.revokeObjectURL(url)),
         [vistas],
     );
 
-    const total = imagenes.reduce((suma, imagen) => suma + imagen.size, 0);
+    const total = pesoNuevas(imagenes);
     const lleno = imagenes.length >= limites.maxImagenes;
     const vacios = Math.max(0, limites.maxImagenes - imagenes.length);
 
@@ -84,7 +98,11 @@ export default function SelectorImagenes({
 
                     return (
                         <figure
-                            key={`${imagen.name}-${imagen.lastModified}-${i}`}
+                            key={
+                                imagen instanceof File
+                                    ? `${imagen.name}-${imagen.lastModified}-${i}`
+                                    : `guardada-${imagen.id}`
+                            }
                             className={cn(
                                 'group relative aspect-[4/3] overflow-hidden rounded-lg border bg-muted',
                                 i === 0 &&
@@ -129,7 +147,9 @@ export default function SelectorImagenes({
 
                             <figcaption className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-2 py-1 text-xs text-white">
                                 {error ??
-                                    `Foto ${i + 1} · ${formatearMb(imagen.size)}`}
+                                    (imagen instanceof File
+                                        ? `Foto ${i + 1} · ${formatearMb(imagen.size)}`
+                                        : `Foto ${i + 1} · guardada`)}
                             </figcaption>
                         </figure>
                     );

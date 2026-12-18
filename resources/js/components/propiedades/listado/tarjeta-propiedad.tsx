@@ -1,9 +1,12 @@
 /**
  * Tarjeta de una propiedad en "Ver inmuebles": portada, estado del aviso, precio, dirección y mandato.
  * Datos: PropiedadListadoService::fila() (solo lo que se muestra; nada confidencial).
+ * "Editar" abre el formulario de 3 pasos con sus datos (PropiedadController@edit).
  */
-import { Building2, CalendarClock, MapPin, Ruler } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { Building2, CalendarClock, MapPin, Pencil, Ruler } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     ESTADOS_PUBLICACION,
     precioLegible,
@@ -46,7 +49,14 @@ const fecha = (iso: string) =>
         year: 'numeric',
     });
 
-export default function TarjetaPropiedad({ p }: { p: FilaPropiedad }) {
+export default function TarjetaPropiedad({
+    p,
+    editar,
+}: {
+    p: FilaPropiedad;
+    /** URL de "Editar inmueble" de esta propiedad. */
+    editar: string;
+}) {
     const estado = p.estado_publicacion ?? 'sin_aviso';
 
     return (
@@ -115,6 +125,13 @@ export default function TarjetaPropiedad({ p }: { p: FilaPropiedad }) {
                         </li>
                     )}
                 </ul>
+
+                <Button asChild variant="outline" className="mt-3 w-full">
+                    <Link href={editar}>
+                        <Pencil className="size-4" />
+                        Editar
+                    </Link>
+                </Button>
             </div>
         </article>
     );

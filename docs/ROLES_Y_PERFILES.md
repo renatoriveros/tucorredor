@@ -137,6 +137,14 @@ mismo diseño del login y **una tarjeta por perfil activo**:
   propiedad, lo acordado con el dueño: tipo (abierto o exclusivo), comisión, canje con otros
   corredores y su porcentaje, vigencia, código interno y notas confidenciales. El corredor del
   mandato es el representante.
+- **Editar** (botón en cada tarjeta de "Ver inmuebles", `GET /{equipo}/corredor/propiedades/{id}/editar`):
+  abre el mismo formulario de 3 pasos lleno con los datos (`PropiedadEdicionService::datosEdicion`) y
+  se puede ir a cualquier paso. Al guardar (`PUT`, en una transacción) se actualizan la propiedad, la
+  dirección, el mandato y el aviso más recientes; características, seguros y servicios se reemplazan por
+  lo que muestra el formulario. Las fotos guardadas se pueden reordenar o quitar y se suman nuevas
+  (`orden_fotos`: `g:<id>` guardada, `n:<i>` nueva); las quitadas se borran del disco al confirmar.
+  Solo edita el corredor de la propiedad (si no es suya responde 404, antes de validar). Una propiedad
+  sin aviso pide completar "Operación y precio" y se le crea uno.
 - Pendiente (vistas del propietario): el dueño publica sin corredor (representante vacío) y, cuando
   acepta a un corredor en una mesa de **captación**, ese corredor queda como representante y se crea el mandato.
 

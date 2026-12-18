@@ -1,6 +1,9 @@
 /**
- * Estado y lógica del formulario "Crear propiedad": valores, validación en vivo,
- * envío al servidor y manejo de errores (de validación, del servidor y de conexión).
+ * Estado y lógica del formulario "Crear inmueble": valores, validación en vivo, los 3 pasos
+ * (lib/propiedades/pasos.ts), las filas de seguros y servicios del paso 3, el envío al servidor
+ * y el manejo de errores (de validación, del servidor y de conexión).
+ *
+ * Los pasos solo cambian qué se ve: los datos viven aquí y se envían todos juntos en el paso 3.
  */
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
@@ -11,6 +14,9 @@ import {
     FORMULARIO_VACIO,
     MENSAJE_SIN_CONEXION,
     mensajeErrorHttp,
+    enfocarPrimerError,
+    PASOS,
+    pasoDe,
     validarCampo,
     validarCaracteristica,
     validarImagenes,
@@ -21,9 +27,11 @@ import type {
     Caracteristica,
     ErroresPropiedad,
     LimitesImagenes,
+    NumeroPaso,
     PropiedadForm,
 } from '@/lib/propiedades';
 import { store } from '@/routes/corredor/propiedades';
+import { filasLegales } from './filas-legales';
 
 type CambioControl = ChangeEvent<
     HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -40,34 +48,7 @@ const DEPENDIENTES: Partial<Record<CampoPropiedad, CampoPropiedad>> = {
     tipo_moneda_precio: 'precio',
 };
 
-/** id del elemento del DOM para una clave de error ("caracteristicas.1" → "caracteristica-1"). */
-const idDeError = (clave: string): string => {
-    if (clave.startsWith('caracteristicas.')) {
-        return `caracteristica-${clave.split('.')[1]}`;
-    }
-
-    // El propietario no es un input: se busca por RUT (buscador-propietario.tsx).
-    if (clave === 'id_propietario') {
-        return 'rut_propietario';
-    }
-
-    return clave.startsWith('imagenes') ? 'seccion-imagenes' : clave;
-};
-
-/** Lleva la pantalla y el foco al primer campo con error, en el orden en que aparecen. */
-function enfocarPrimerError(claves: string[]) {
-    const [primero] = claves
-        .map((clave) => document.getElementById(idDeError(clave)))
-        .filter((el): el is HTMLElement => el !== null)
-        .sort((a, b) =>
-            a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
-                ? -1
-                : 1,
-        );
-
-    primero?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    primero?.focus({ preventScroll: true });
-}
+const ULTIMO_PASO = PASOS[PASOS.length - 1].numero;
 
 export function useFormularioPropiedad({
     team,
@@ -83,6 +64,29 @@ export function useFormularioPropiedad({
     // Laravel devuelve claves anidadas ("caracteristicas.1", "imagenes.0"): se leen como un mapa plano.
     const errors = form.errors as ErroresPropiedad;
     const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
+    const [paso, setPaso] = useState<NumeroPaso>(1);
+
+    /** Cambia de paso y sube al inicio; con `enfocar`, lleva al primer error de ese paso. */
+    const irAPaso = (n: NumeroPaso, enfocar: string[] = []) => {
+        setPaso(n);
+
+        // El paso se muestra en el próximo render: recién ahí se puede enfocar un campo.
+        requestAnimationFrame(() =>
+            enfocar.length > 0
+                ? enfocarPrimerError(enfocar)
+                : window.scrollTo({ top: 0, behavior: 'smooth' }),
+        );
+    };
+
+    /** Pone los errores y vuelve al primer paso que tenga alguno. */
+    const mostrarErrores = (claves: string[]) => {
+        const primerPaso = Math.min(...claves.map(pasoDe)) as NumeroPaso;
+
+        irAPaso(
+            primerPaso,
+            claves.filter((c) => pasoDe(c) === primerPaso),
+        );
+    };
 
     const ponerError = (clave: string, error: string | undefined) => {
         if (error) {
@@ -195,8 +199,48 @@ export function useFormularioPropiedad({
         return false; // evita la ventana de error por defecto de Inertia
     };
 
+    /** Errores del frontend solo de un paso (las claves de los demás pasos se ignoran). */
+    const erroresDe = (n: NumeroPaso) =>
+        Object.fromEntries(
+            Object.entries(
+                validarPropiedad(data, caracteristicas, limitesImagenes),
+            ).filter(([clave]) => pasoDe(clave) === n),
+        );
+
+    /** "Siguiente": avanza solo si el paso actual está bien; si no, marca y enfoca sus errores. */
+    const siguiente = () => {
+        const errores = erroresDe(paso);
+        form.clearErrors(
+            ...(Object.keys(errors).filter(
+                (c) => pasoDe(c) === paso,
+            ) as CampoPropiedad[]),
+        );
+
+        if (Object.keys(errores).length > 0) {
+            form.setError(errores as Record<CampoPropiedad, string>);
+            enfocarPrimerError(Object.keys(errores));
+
+            return;
+        }
+
+        irAPaso((paso + 1) as NumeroPaso);
+    };
+
+    const anterior = () => irAPaso(Math.max(1, paso - 1) as NumeroPaso);
+
+    /**
+     * Enter en un campo o el botón principal: en los pasos 1 y 2 avanza; en el último valida
+     * todo y guarda. Si algo falla en un paso anterior, vuelve a ese paso.
+     */
     const enviar = (e: FormEvent) => {
         e.preventDefault();
+
+        if (paso < ULTIMO_PASO) {
+            siguiente();
+
+            return;
+        }
+
         setErrorGeneral(null);
 
         const errores = validarPropiedad(
@@ -208,7 +252,7 @@ export function useFormularioPropiedad({
 
         if (Object.keys(errores).length > 0) {
             form.setError(errores as Record<CampoPropiedad, string>);
-            enfocarPrimerError(Object.keys(errores));
+            mostrarErrores(Object.keys(errores));
 
             return;
         }
@@ -217,7 +261,7 @@ export function useFormularioPropiedad({
             preserveScroll: true,
             onSuccess: () => form.reset(),
             onError: (erroresServidor) =>
-                enfocarPrimerError(Object.keys(erroresServidor)),
+                mostrarErrores(Object.keys(erroresServidor)),
             onHttpException: (respuesta) =>
                 fallaGeneral(
                     mensajeErrorHttp(
@@ -241,6 +285,12 @@ export function useFormularioPropiedad({
         caracteristica,
         cambiarImagenes,
         enviar,
+        paso,
+        siguiente,
+        anterior,
+        irAPaso,
+        seguros: filasLegales(form, 'seguros', ponerError),
+        servicios: filasLegales(form, 'servicios', ponerError),
     };
 }
 

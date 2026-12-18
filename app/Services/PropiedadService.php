@@ -24,7 +24,7 @@ use Throwable;
  *   - opcionesFormulario(): las listas desplegables del formulario "Crear propiedad".
  *   - crear(): guarda la propiedad completa en una transacción: direcciones, propiedades,
  *     mandatos_propiedad, publicaciones_propiedad (borrador o activa), propiedad_caracteristicas
- *     y propiedad_multimedia (fotos).
+ *     propiedad_multimedia (fotos), seguros_propiedad y servicios_basicos_propiedad (paso 3, legal).
  *
  * Dueño (id_propietario) y representante (id_representante) son perfiles de persona_roles:
  * el dueño se busca por documento (PersonaService) y el representante es el corredor conectado.
@@ -110,11 +110,14 @@ class PropiedadService
                     'anio_construccion' => $datos['anio_construccion'] ?? null,
                     'estado_conservacion' => $datos['estado_conservacion'] ?? null,
                     'estado_ocupacion' => $datos['estado_ocupacion'] ?? null,
+                    // Paso 3: inscripción en el Conservador y avalúo fiscal (opcionales).
+                    ...Arr::only($datos, ['conservador', 'inscripcion_fojas', 'inscripcion_numero', 'inscripcion_anio', 'avaluo_fiscal']),
                 ]);
 
                 $this->guardarMandato($propiedad, $datos, $idRepresentante);
                 $this->guardarPublicacion($propiedad, $datos, $idRepresentante);
                 $this->guardarCaracteristicas($propiedad, $datos['caracteristicas'] ?? []);
+                $this->guardarLegal($propiedad, $datos);
                 $this->guardarFotos($propiedad, $fotos);
 
                 return $propiedad;
@@ -204,6 +207,29 @@ class PropiedadService
             'numero' => $datos['numero'],
             ...array_combine($opcionales, array_map(fn ($campo) => $datos[$campo] ?? null, $opcionales)),
         ];
+    }
+
+    /**
+     * Paso 3: seguros y servicios básicos (opcionales).
+     * El estado del seguro sale de sus fechas; un servicio al día se guarda con deuda 0.
+     *
+     * @param  array<string, mixed>  $datos
+     */
+    private function guardarLegal(Propiedad $propiedad, array $datos): void
+    {
+        foreach ($datos['seguros'] ?? [] as $seguro) {
+            $propiedad->seguros()->create([
+                ...Arr::only($seguro, ['tipo_seguro', 'compania_aseguradora', 'numero_poliza', 'monto_cobertura', 'moneda', 'fecha_inicio', 'fecha_vencimiento']),
+                'estado' => $seguro['fecha_vencimiento'] < now()->toDateString() ? 'vencido' : 'vigente',
+            ]);
+        }
+
+        foreach ($datos['servicios'] ?? [] as $servicio) {
+            $propiedad->servicios()->create([
+                ...Arr::only($servicio, ['tipo_servicio', 'proveedor_nombre', 'identificador_cliente', 'estado_deuda', 'fecha_vencimiento']),
+                'monto_deuda' => $servicio['monto_deuda'] ?? 0,
+            ]);
+        }
     }
 
     /**

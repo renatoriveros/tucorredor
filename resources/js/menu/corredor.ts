@@ -14,16 +14,20 @@ import {
     Trash2,
     Users,
 } from 'lucide-react';
-import { create as crearPropiedad } from '@/routes/corredor/propiedades';
+import {
+    create as crearPropiedad,
+    index as verPropiedades,
+} from '@/routes/corredor/propiedades';
 import type { NavItem } from '@/types';
 
 export function menuCorredor(team: string): NavItem[] {
     const crear = crearPropiedad(team);
+    const ver = verPropiedades(team);
 
     return ([] = [
         {
             title: 'Propiedades',
-            href: crear,
+            href: ver,
             icon: Building2,
             items: [
                 {
@@ -37,9 +41,8 @@ export function menuCorredor(team: string): NavItem[] {
                 },
                 {
                     title: 'Ver inmuebles',
-                    href: '#',
+                    href: ver,
                     icon: List,
-                    disabled: true,
                 },
                 {
                     title: 'Editar inmueble',

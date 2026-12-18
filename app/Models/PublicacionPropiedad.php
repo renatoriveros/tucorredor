@@ -43,6 +43,9 @@ class PublicacionPropiedad extends Model
     /** Monedas que se ofrecen en el formulario. */
     public const MONEDAS = ['CLP', 'UF'];
 
+    /** Todos los estados del aviso (filtro de "Ver inmuebles"). */
+    public const ESTADOS = ['borrador', 'activa', 'pausada', 'cerrada_exito', 'cancelada'];
+
     public const BORRADOR = 'borrador';
 
     public const ACTIVA = 'activa';
@@ -53,6 +56,9 @@ class PublicacionPropiedad extends Model
     protected function casts(): array
     {
         return [
+            // Texto con 2 decimales ("5250.50") en MySQL y en SQLite; el front lo formatea.
+            'precio' => 'decimal:2',
+            'gastos_comunes_referenciales' => 'decimal:2',
             'mostrar_direccion_exacta' => 'boolean',
             'es_destacada' => 'boolean',
             'fecha_publicacion' => 'datetime',

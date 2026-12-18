@@ -144,6 +144,21 @@ El catálogo completo, con id fijo, está en `database/seeders/Datos/Caracterist
 Equipamiento, Seguridad, Edificio o condominio y Reglas. Para agregar una característica basta una fila
 nueva ahí (y una migración que la cargue): el formulario y la validación la toman solos según su `tipo_dato`.
 
+### 3 f. Antecedentes legales (paso 3 de "Crear inmueble")
+
+`Requests/Concerns/ReglasLegal.php` ↔ `lib/propiedades/reglas-legal.ts`. Todo es opcional.
+
+| Campo                           | Regla                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Conservador, fojas, número, año | todo junto o nada (`required_with`); fojas hasta 6 dígitos, número hasta 7, año 1850–hoy          |
+| Avalúo fiscal                   | pesos sin decimales, 1 a 99.999.999.999 (se escribe `85.000.000`)                                 |
+| Seguros (hasta 5)               | tipo, compañía, póliza, cobertura (CLP sin decimales, UF hasta 2), inicio y vencimiento posterior |
+| Servicios (hasta 6)             | uno por tipo (`distinct`), empresa, n° de cliente, estado; monto solo si hay deuda                |
+
+En las listas el mensaje dice la fila: "Seguro 2: ingresa el número de póliza." (`:position` en Laravel).
+Las claves de error son las de Laravel (`seguros.1.numero_poliza`) y son también el `id` del campo,
+así el formulario puede enfocarlo.
+
 ### 4. Datos con dígito verificador (RUT)
 
 - Se escribe con formato (`21.763.279-K`), pero se guarda **como texto separado**:

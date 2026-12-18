@@ -4,6 +4,7 @@
  * Replica las reglas y mensajes de app/Http/Requests/StorePropiedadRequest.php:
  * si cambias algo aquí, cámbialo allá (el backend es la validación definitiva).
  */
+import { REGLAS_LEGAL } from './reglas-legal';
 import { REGLAS_PUBLICACION } from './reglas-publicacion';
 import {
     MENSAJE_TEXTO_LIBRE,
@@ -282,6 +283,9 @@ const REGLAS: Record<CampoPropiedad, Regla[]> = {
                 ? 'Las notas no pueden tener los caracteres % = !'
                 : undefined,
     ],
+
+    // Paso 3: inscripción en el Conservador y avalúo fiscal (reglas-legal.ts)
+    ...REGLAS_LEGAL,
 };
 
 export const CAMPOS_TEXTO = Object.keys(REGLAS) as CampoPropiedad[];

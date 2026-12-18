@@ -83,11 +83,15 @@ export function filtrarCoordenada(valor: string): string {
  * "5.250,50" → 5250.50). En pesos no hay decimales: se quitan puntos y comas. Hasta 11 enteros.
  * Se guarda con punto decimal, que es lo que espera el backend.
  */
-export function filtrarPrecio(valor: string, datos: CamposTexto): string {
+export const filtrarPrecio = (valor: string, datos: CamposTexto): string =>
+    filtrarMonto(valor, datos.tipo_moneda_precio);
+
+/** Monto a la chilena en CLP (sin decimales) o UF (hasta 2): precio, cobertura de un seguro, avalúo. */
+export function filtrarMonto(valor: string, moneda: string): string {
     const sinMiles = valor.replace(/\./g, '');
 
     // En pesos lo que va después de una coma (decimales) se descarta.
-    if (datos.tipo_moneda_precio === 'CLP') {
+    if (moneda === 'CLP') {
         return (sinMiles.split(',')[0] ?? '').replace(/\D/g, '').slice(0, 11);
     }
 
@@ -144,4 +148,10 @@ export const FILTROS: Partial<
     titulo: filtrarReferencia,
     descripcion: filtrarDescripcion,
     notas_confidenciales_llaves: filtrarNotas,
+    // Paso 3
+    conservador: quitar(/[^\p{L}\p{N} .,'-]/gu),
+    inscripcion_fojas: (v) => v.replace(/\D/g, '').slice(0, 6),
+    inscripcion_numero: (v) => v.replace(/\D/g, '').slice(0, 7),
+    inscripcion_anio: (v) => v.replace(/\D/g, '').slice(0, 4),
+    avaluo_fiscal: (v) => filtrarMonto(v, 'CLP'),
 };

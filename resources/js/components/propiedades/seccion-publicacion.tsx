@@ -9,19 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
-import { LIMITES_PUBLICACION, montoChileno } from '@/lib/propiedades';
+import {
+    LIMITES_PUBLICACION,
+    montoChileno,
+    TIPOS_OPERACION,
+} from '@/lib/propiedades';
 import type { CampoPropiedad } from '@/lib/propiedades';
 import { cn } from '@/lib/utils';
 import { Campo, ConUnidad, ELEGIDO, Seccion, selectClass } from './campos';
-
-const OPERACIONES = [
-    { valor: 'venta', texto: 'Venta' },
-    { valor: 'arriendo', texto: 'Arriendo' },
-    {
-        valor: 'arriendo_con_opcion_compra',
-        texto: 'Arriendo con opción de compra',
-    },
-];
 
 /** Cómo se verá el precio en el aviso: "$ 650.000" o "UF 5.250,5". */
 function precioLegible(precio: string, moneda: 'CLP' | 'UF'): string | null {
@@ -89,7 +84,7 @@ export default function SeccionPublicacion({
                         onValueChange={(v) => v && cambiar('operacion', v)}
                         aria-invalid={!!errors.operacion}
                     >
-                        {OPERACIONES.map((o) => (
+                        {TIPOS_OPERACION.map((o) => (
                             <ToggleGroupItem
                                 key={o.valor}
                                 value={o.valor}

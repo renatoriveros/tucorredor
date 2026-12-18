@@ -44,6 +44,33 @@ export type CamposTexto = {
     mostrar_direccion_exacta: '1' | '0';
     /** '1' queda activa; '0' queda como borrador para publicarla después. */
     publicar_ahora: '1' | '0';
+    // Paso 3: inscripción en el Conservador y avalúo fiscal (propiedades)
+    conservador: string;
+    inscripcion_fojas: string;
+    inscripcion_numero: string;
+    inscripcion_anio: string;
+    avaluo_fiscal: string;
+};
+
+/** Una fila de seguros_propiedad (paso 3). Montos con punto decimal, fechas AAAA-MM-DD. */
+export type SeguroForm = {
+    tipo_seguro: string;
+    compania_aseguradora: string;
+    numero_poliza: string;
+    moneda: 'CLP' | 'UF';
+    monto_cobertura: string;
+    fecha_inicio: string;
+    fecha_vencimiento: string;
+};
+
+/** Una fila de servicios_basicos_propiedad (paso 3). La deuda va en pesos. */
+export type ServicioForm = {
+    tipo_servicio: string;
+    proveedor_nombre: string;
+    identificador_cliente: string;
+    estado_deuda: '' | 'al_dia' | 'pendiente' | 'en_mora';
+    monto_deuda: string;
+    fecha_vencimiento: string;
 };
 
 export type PropiedadForm = CamposTexto & {
@@ -51,6 +78,8 @@ export type PropiedadForm = CamposTexto & {
     caracteristicas: Record<string, string>;
     /** La primera imagen es la portada. */
     imagenes: File[];
+    seguros: SeguroForm[];
+    servicios: ServicioForm[];
 };
 
 export type CampoPropiedad = keyof CamposTexto;
@@ -134,6 +163,13 @@ export const FORMULARIO_VACIO: PropiedadForm = {
     descripcion: '',
     mostrar_direccion_exacta: '0',
     publicar_ahora: '0',
+    conservador: '',
+    inscripcion_fojas: '',
+    inscripcion_numero: '',
+    inscripcion_anio: '',
+    avaluo_fiscal: '',
     caracteristicas: {},
     imagenes: [],
+    seguros: [],
+    servicios: [],
 };

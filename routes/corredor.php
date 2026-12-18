@@ -15,6 +15,7 @@ Route::prefix('{current_team}/corredor')
     ->name('corredor.')
     ->group(function () {
         // Propiedades
+        Route::get('propiedades', [PropiedadController::class, 'index'])->name('propiedades.index');
         Route::get('propiedades/crear', [PropiedadController::class, 'create'])->name('propiedades.create');
         // Cada envío puede subir hasta 10 fotos: se limita por minuto para que nadie llene el disco.
         Route::post('propiedades', [PropiedadController::class, 'store'])

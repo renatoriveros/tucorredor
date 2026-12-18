@@ -6,7 +6,7 @@ test('a property is inserted together with its address', function () {
     $this->actingAs($this->user)
         ->post($this->rutaGuardar(), $this->datosPropiedad())
         ->assertSessionHasNoErrors()
-        ->assertRedirect($this->rutaCrear());
+        ->assertRedirect(route('corredor.propiedades.index', ['current_team' => $this->team->slug]));
 
     $direccion = DB::table('direcciones')->where('calle', 'Av. Apoquindo')->first();
     expect($direccion)->not->toBeNull()

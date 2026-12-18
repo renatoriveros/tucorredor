@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ReglasLegal;
 use App\Http\Requests\Concerns\ReglasPublicacion;
 use App\Models\CatalogoCaracteristica;
 use App\Models\EntidadRol;
@@ -19,10 +20,11 @@ use Illuminate\Validation\Rules\Exists;
  *
  * Las mismas reglas y mensajes están replicados en el front en
  * resources/js/lib/propiedades/ (reglas.ts, validar-caracteristica.ts, validar-imagenes.ts):
- * si cambias algo aquí, cámbialo allá. Operación y precio: Concerns\ReglasPublicacion.
+ * si cambias algo aquí, cámbialo allá. Operación y precio: Concerns\ReglasPublicacion; paso 3 (legal): Concerns\ReglasLegal.
  */
 class StorePropiedadRequest extends FormRequest
 {
+    use ReglasLegal;
     use ReglasPublicacion;
 
     /** Letras (con tildes y ñ), números, espacios y . , ' ° - / */
@@ -100,6 +102,9 @@ class StorePropiedadRequest extends FormRequest
 
             // publicaciones_propiedad: la oferta (se guarda como borrador o activa)
             ...$this->reglasPublicacion(),
+
+            // Paso 3: inscripción, avalúo, seguros y servicios (todo opcional)
+            ...$this->reglasLegal(),
 
             // propiedad_caracteristicas: solo ids del catálogo, cada una según su tipo de dato
             'caracteristicas' => ['nullable', 'array:'.$this->catalogo()->pluck('id')->implode(',')],
@@ -213,6 +218,7 @@ class StorePropiedadRequest extends FormRequest
             'notas_confidenciales_llaves.not_regex' => 'Las notas no pueden tener los caracteres % = !',
 
             ...$this->mensajesPublicacion(),
+            ...$this->mensajesLegal(),
 
             'caracteristicas.array' => 'Hay características que no existen en el catálogo.',
             'caracteristicas.*.integer' => ':attribute debe ser un número entero.',

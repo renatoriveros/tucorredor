@@ -97,6 +97,20 @@ mismo diseño del login y **una tarjeta por perfil activo**:
 
 ## Crear propiedad desde la vista del corredor (hecho)
 
+- **En 3 pasos** (`lib/propiedades/pasos.ts`): 1) la propiedad (datos, operación y precio, mandato,
+  dirección y características), 2) fotos y 3) antecedentes legales (opcional). "Siguiente" revisa solo
+  el paso actual; los pasos ya hechos se pueden volver a abrir. **Nada se guarda hasta el último paso**:
+  todo va junto en una transacción. Si el servidor rechaza algo de un paso anterior, el formulario vuelve
+  a ese paso y enfoca el campo.
+- **Antecedentes legales** (paso 3): inscripción en el Conservador (fojas, número y año, todo junto o
+  nada) y avalúo fiscal en `propiedades`; hasta 5 seguros en `seguros_propiedad` (el estado vigente o
+  vencido sale de las fechas) y hasta 6 servicios básicos en `servicios_basicos_propiedad`, uno por tipo
+  (al día se guarda con deuda 0).
+- Al crearla se va a **"Ver inmuebles"** (`GET /{equipo}/corredor/propiedades`): las propiedades del
+  corredor en tarjetas, 12 por página, con búsqueda y filtros por tipo, operación y estado del aviso
+  (`PropiedadListadoService`). Son "del corredor" las que representa **o** en las que tiene un mandato:
+  las cargadas antes del formulario no tienen representante. La lista no muestra notas, comisiones ni
+  datos del dueño.
 - **Representante = el corredor conectado** (su perfil activo). No hay selector; si el formulario
   enviara otro, se ignora.
 - **El dueño se busca por documento exacto**: RUT (persona o empresa) o pasaporte, sin lista de

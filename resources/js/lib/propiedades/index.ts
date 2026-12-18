@@ -9,6 +9,7 @@ import type {
     LimitesImagenes,
     PropiedadForm,
 } from './tipos';
+import { validarLegal } from './reglas-legal';
 import { validarCaracteristica } from './validar-caracteristica';
 import { validarImagenes } from './validar-imagenes';
 
@@ -23,7 +24,26 @@ export {
 } from './reglas';
 export { validarCaracteristica } from './validar-caracteristica';
 export { LIMITES_PUBLICACION } from './reglas-publicacion';
-export { FILTROS, montoChileno } from './filtros';
+export { FILTROS, filtrarMonto, montoChileno } from './filtros';
+export {
+    ESTADOS_DEUDA,
+    MAX_SEGUROS,
+    MAX_SERVICIOS,
+    SEGURO_VACIO,
+    SERVICIO_VACIO,
+    TIPOS_SEGURO,
+    TIPOS_SERVICIO,
+    validarLegal,
+} from './reglas-legal';
+export { enfocarPrimerError } from './enfocar-error';
+export { PASOS, pasoDe } from './pasos';
+export type { NumeroPaso } from './pasos';
+export {
+    ESTADOS_PUBLICACION,
+    TIPOS_OPERACION,
+    precioLegible,
+    textoDe,
+} from './textos';
 export { formatearMb, TIPOS_IMAGEN, validarImagenes } from './validar-imagenes';
 export { mensajeErrorHttp, MENSAJE_SIN_CONEXION } from './errores-servidor';
 
@@ -54,5 +74,9 @@ export function validarPropiedad(
         }
     }
 
-    return { ...errores, ...validarImagenes(datos.imagenes, limites) };
+    return {
+        ...errores,
+        ...validarImagenes(datos.imagenes, limites),
+        ...validarLegal(datos.seguros, datos.servicios),
+    };
 }

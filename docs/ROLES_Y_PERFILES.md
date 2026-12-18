@@ -114,6 +114,11 @@ mismo diseño del login y **una tarjeta por perfil activo**:
 - **Registrar al dueño** (`POST /{equipo}/corredor/propietarios`, máx. 10 por minuto): en una
   transacción crea `personas` + `contactos` (teléfono principal y correo) + perfil Ofertante en
   `persona_roles`. Si la persona ya existía, solo agrega el perfil y no cambia sus datos.
+- **Operación y precio**: la sección guarda la oferta en `publicaciones_propiedad` (operación, precio,
+  moneda, gastos comunes, título y descripción), en la misma transacción que la propiedad, como
+  **borrador** o **activa** si se marca "Publicar ahora". El precio vive solo ahí, no en `propiedades`:
+  una propiedad puede tener varias ofertas (venta y arriendo, o una nueva tras cerrar otra).
+  "Está publicada" se calcula (`Propiedad::estaPublicada()`, scope `publicadas()`), no se guarda.
 - **Mandato**: la sección "Mandato" guarda en `mandatos_propiedad`, en la misma transacción que la
   propiedad, lo acordado con el dueño: tipo (abierto o exclusivo), comisión, canje con otros
   corredores y su porcentaje, vigencia, código interno y notas confidenciales. El corredor del

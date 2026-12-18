@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -68,6 +69,31 @@ class Propiedad extends Model
     public function mandatos(): HasMany
     {
         return $this->hasMany(MandatoPropiedad::class, 'id_propiedad', 'id_propiedad');
+    }
+
+    /** @return HasMany<PublicacionPropiedad, $this> */
+    public function publicaciones(): HasMany
+    {
+        return $this->hasMany(PublicacionPropiedad::class, 'id_propiedad', 'id_propiedad');
+    }
+
+    /**
+     * ¿Está publicada? Se calcula (tiene alguna publicación activa) en vez de guardarse en una
+     * columna, para que nunca contradiga a publicaciones_propiedad.
+     */
+    public function estaPublicada(): bool
+    {
+        return $this->publicaciones()->where('estado_publicacion', PublicacionPropiedad::ACTIVA)->exists();
+    }
+
+    /**
+     * Solo las propiedades con alguna publicación activa.
+     *
+     * @param  Builder<Propiedad>  $query
+     */
+    public function scopePublicadas(Builder $query): void
+    {
+        $query->whereHas('publicaciones', fn (Builder $q) => $q->where('estado_publicacion', PublicacionPropiedad::ACTIVA));
     }
 
     /** @return HasMany<PropiedadCaracteristica, $this> */

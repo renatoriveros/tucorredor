@@ -30,6 +30,17 @@ export type CamposTexto = {
     fecha_termino: string;
     codigo_interno_corredor: string;
     notas_confidenciales_llaves: string;
+    // Operación y precio (publicaciones_propiedad)
+    operacion: '' | 'venta' | 'arriendo' | 'arriendo_con_opcion_compra';
+    tipo_moneda_precio: 'CLP' | 'UF';
+    precio: string;
+    gastos_comunes_referenciales: string;
+    titulo: string;
+    descripcion: string;
+    /** '1' sí, '0' no. Si no, el aviso muestra solo la comuna. */
+    mostrar_direccion_exacta: '1' | '0';
+    /** '1' queda activa; '0' queda como borrador para publicarla después. */
+    publicar_ahora: '1' | '0';
 };
 
 export type PropiedadForm = CamposTexto & {
@@ -109,6 +120,15 @@ export const FORMULARIO_VACIO: PropiedadForm = {
     fecha_termino: '',
     codigo_interno_corredor: '',
     notas_confidenciales_llaves: '',
+    // Sin operación elegida a propósito: el corredor debe decidir venta o arriendo.
+    operacion: '',
+    tipo_moneda_precio: 'UF',
+    precio: '',
+    gastos_comunes_referenciales: '',
+    titulo: '',
+    descripcion: '',
+    mostrar_direccion_exacta: '0',
+    publicar_ahora: '0',
     caracteristicas: {},
     imagenes: [],
 };

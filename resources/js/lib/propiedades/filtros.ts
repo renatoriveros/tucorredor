@@ -3,7 +3,7 @@
  * Son comodidad; la validación (reglas.ts ↔ StorePropiedadRequest) sigue revisando todo al enviar.
  * El hook use-formulario-propiedad.ts los aplica en campo().
  */
-import type { CampoPropiedad } from './tipos';
+import type { CampoPropiedad, CamposTexto } from './tipos';
 
 /** Rol SII: manzana (hasta 6 dígitos), guion y predio (hasta 4 dígitos). */
 const DIGITOS_MANZANA = 6;
@@ -78,6 +78,42 @@ export function filtrarCoordenada(valor: string): string {
     );
 }
 
+/**
+ * Precio escrito a la chilena: el punto es de miles y la coma, decimal ("650.000" → 650000,
+ * "5.250,50" → 5250.50). En pesos no hay decimales: se quitan puntos y comas. Hasta 11 enteros.
+ * Se guarda con punto decimal, que es lo que espera el backend.
+ */
+export function filtrarPrecio(valor: string, datos: CamposTexto): string {
+    const sinMiles = valor.replace(/\./g, '');
+
+    // En pesos lo que va después de una coma (decimales) se descarta.
+    if (datos.tipo_moneda_precio === 'CLP') {
+        return (sinMiles.split(',')[0] ?? '').replace(/\D/g, '').slice(0, 11);
+    }
+
+    const [enteros = '', ...resto] = sinMiles.replace(/[^\d,]/g, '').split(',');
+    const parteEntera = enteros.slice(0, 11);
+
+    return resto.length > 0
+        ? `${parteEntera}.${resto.join('').slice(0, 2)}`
+        : parteEntera;
+}
+
+/**
+ * Cómo se ve un monto guardado ("5250.5" → "5.250,5", "650000" → "650.000"): el inverso de
+ * filtrarPrecio, para que el campo siempre muestre puntos de miles y coma decimal.
+ */
+export function montoChileno(guardado: string): string {
+    const [enteros, decimales] = guardado.split('.');
+    const conMiles = (enteros ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    return decimales === undefined ? conMiles : `${conMiles},${decimales}`;
+}
+
+/** Descripción del aviso: quita lo que no está permitido (< > { } # & * = | ~ ^ @ _ \ `). */
+export const filtrarDescripcion = (valor: string): string =>
+    valor.replace(/[^\p{L}\p{N}\s.,;:'"()°/%$+¡!¿?-]/gu, '');
+
 /** Código interno del corredor: solo números (es la numeración que lleva cada corredor). */
 export const filtrarCodigoInterno = (valor: string): string =>
     valor.replace(/\D/g, '');
@@ -87,7 +123,7 @@ export const filtrarNotas = (valor: string): string =>
     valor.replace(/[%=!]/g, '');
 
 export const FILTROS: Partial<
-    Record<CampoPropiedad, (valor: string) => string>
+    Record<CampoPropiedad, (valor: string, datos: CamposTexto) => string>
 > = {
     rol_avaluo: filtrarRolAvaluo,
     superficie_total_m2: filtrarSuperficie,
@@ -101,5 +137,11 @@ export const FILTROS: Partial<
     latitud: filtrarCoordenada,
     longitud: filtrarCoordenada,
     codigo_interno_corredor: filtrarCodigoInterno,
+    precio: filtrarPrecio,
+    // Pesos: "95.000" → 95000; lo que va después de una coma (decimales) se descarta.
+    gastos_comunes_referenciales: (v) =>
+        (v.split(',')[0] ?? '').replace(/\D/g, '').slice(0, 7),
+    titulo: filtrarReferencia,
+    descripcion: filtrarDescripcion,
     notas_confidenciales_llaves: filtrarNotas,
 };

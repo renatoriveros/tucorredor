@@ -4,7 +4,19 @@
  * Replica las reglas y mensajes de app/Http/Requests/StorePropiedadRequest.php:
  * si cambias algo aquí, cámbialo allá (el backend es la validación definitiva).
  */
+import { REGLAS_PUBLICACION } from './reglas-publicacion';
+import {
+    MENSAJE_TEXTO_LIBRE,
+    TEXTO_LIBRE,
+    maximo,
+    patron,
+    requerido,
+    vacio,
+} from './reglas-comunes';
+import type { Regla } from './reglas-comunes';
 import type { CampoPropiedad, CamposTexto } from './tipos';
+
+export { MENSAJE_TEXTO_LIBRE, TEXTO_LIBRE, vacio } from './reglas-comunes';
 
 /** Largo máximo de cada campo de texto (también se usa en maxLength). */
 export const LIMITES = {
@@ -25,10 +37,6 @@ export const LIMITES = {
 const TEXTO_DIRECCION = /^[\p{L}\p{N}\s.,'°/-]+$/u;
 /** Letras, números, espacios y - / */
 const NUMERO_CALLE = /^[\p{L}\p{N}\s/-]+$/u;
-/** Letras, números, espacios y . , ; : ' ( ) ° - / */
-export const TEXTO_LIBRE = /^[\p{L}\p{N}\s.,;:'()°/-]+$/u;
-export const MENSAJE_TEXTO_LIBRE =
-    "solo puede tener letras, números, espacios y . , ; : ' ( ) ° - /";
 const ROL_AVALUO = /^\d{1,6}-\d{1,4}$/;
 const CODIGO_POSTAL = /^\d{7}$/;
 const NUMERO = /^\d+(\.\d+)?$/;
@@ -39,25 +47,6 @@ const SUPERFICIE_MAXIMA = 999999.99;
 
 export const ANIO_MINIMO = 1800;
 export const anioMaximo = (): number => new Date().getFullYear() + 5;
-
-export const vacio = (v: string) => v.trim() === '';
-
-type Regla = (valor: string, datos: CamposTexto) => string | undefined;
-
-const requerido =
-    (mensaje: string): Regla =>
-    (v) =>
-        vacio(v) ? mensaje : undefined;
-
-const maximo =
-    (max: number, mensaje: string): Regla =>
-    (v) =>
-        v.trim().length > max ? mensaje : undefined;
-
-const patron =
-    (regex: RegExp, mensaje: string): Regla =>
-    (v) =>
-        !vacio(v) && !regex.test(v.trim()) ? mensaje : undefined;
 
 const superficie = (nombre: string): Regla[] => [
     patron(NUMERO, `La ${nombre} debe ser un número.`),
@@ -203,6 +192,9 @@ const REGLAS: Record<CampoPropiedad, Regla[]> = {
     ],
     latitud: coordenada('latitud', 'longitud', 90, '-33.4489'),
     longitud: coordenada('longitud', 'latitud', 180, '-70.6693'),
+
+    // Operación y precio (reglas-publicacion.ts)
+    ...REGLAS_PUBLICACION,
 
     // Mandato
     tipo_mandato: [requerido('Elige el tipo de mandato.')],

@@ -37,6 +37,7 @@ const DEPENDIENTES: Partial<Record<CampoPropiedad, CampoPropiedad>> = {
     permite_canje: 'split_canje_pct',
     fecha_inicio: 'fecha_termino',
     tipo_mandato: 'fecha_termino',
+    tipo_moneda_precio: 'precio',
 };
 
 /** id del elemento del DOM para una clave de error ("caracteristicas.1" → "caracteristica-1"). */
@@ -99,6 +100,11 @@ export function useFormularioPropiedad({
             nuevos.id_comuna = '';
         }
 
+        // Moneda sugerida mientras no se escriba el precio: venta en UF, arriendo en pesos.
+        if (nombre === 'operacion' && data.precio === '') {
+            nuevos.tipo_moneda_precio = valor === 'venta' ? 'UF' : 'CLP';
+        }
+
         form.setData(nuevos);
 
         // Si el campo ya mostraba un error, se revalida mientras se corrige.
@@ -122,7 +128,7 @@ export function useFormularioPropiedad({
         onChange: (e: CambioControl) =>
             cambiar(
                 nombre,
-                FILTROS[nombre]?.(e.target.value) ?? e.target.value,
+                FILTROS[nombre]?.(e.target.value, data) ?? e.target.value,
             ),
         onBlur: () => ponerError(nombre, validarCampo(nombre, data)),
         'aria-invalid': !!errors[nombre],

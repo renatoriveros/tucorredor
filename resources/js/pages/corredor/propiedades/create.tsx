@@ -9,6 +9,7 @@ import SeccionCaracteristicas from '@/components/propiedades/seccion-caracterist
 import SeccionDatosPropiedad from '@/components/propiedades/seccion-datos-propiedad';
 import SeccionDireccion from '@/components/propiedades/seccion-direccion';
 import SeccionMandato from '@/components/propiedades/seccion-mandato';
+import SeccionPublicacion from '@/components/propiedades/seccion-publicacion';
 import SeccionImagenes from '@/components/propiedades/seccion-imagenes';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -39,7 +40,7 @@ export default function CrearPropiedad({
             <div className="mx-auto w-full max-w-5xl p-4 md:p-6">
                 <Heading
                     title="Crear propiedad"
-                    description="Registra un nuevo inmueble con su dirección, características y fotos."
+                    description="Registra un nuevo inmueble con su precio, dirección, características y fotos."
                 />
 
                 <form
@@ -52,6 +53,7 @@ export default function CrearPropiedad({
                         team={currentTeam?.slug ?? ''}
                         tiposPropiedad={tiposPropiedad}
                     />
+                    <SeccionPublicacion formulario={formulario} />
                     <SeccionMandato formulario={formulario} />
                     <SeccionDireccion
                         formulario={formulario}

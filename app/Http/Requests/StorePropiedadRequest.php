@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ReglasPublicacion;
 use App\Models\CatalogoCaracteristica;
 use App\Models\EntidadRol;
 use App\Services\PropiedadService;
@@ -17,10 +18,12 @@ use Illuminate\Validation\Rules\Exists;
  *
  * Las mismas reglas y mensajes están replicados en el front en
  * resources/js/lib/propiedades/ (reglas.ts, validar-caracteristica.ts, validar-imagenes.ts):
- * si cambias algo aquí, cámbialo allá.
+ * si cambias algo aquí, cámbialo allá. Operación y precio: Concerns\ReglasPublicacion.
  */
 class StorePropiedadRequest extends FormRequest
 {
+    use ReglasPublicacion;
+
     /** Letras (con tildes y ñ), números, espacios y . , ' ° - / */
     private const TEXTO_DIRECCION = '/^[\pL\pN\s.,\'°\/-]+$/u';
 
@@ -91,6 +94,9 @@ class StorePropiedadRequest extends FormRequest
             'fecha_termino' => ['required_if:tipo_mandato,exclusivo', 'nullable', 'date_format:Y-m-d', 'after:fecha_inicio'],
             'codigo_interno_corredor' => ['nullable', 'string', 'max:50', 'regex:/^\d+$/'],
             'notas_confidenciales_llaves' => ['nullable', 'string', 'max:1000', 'not_regex:/[%=!]/'],
+
+            // publicaciones_propiedad: la oferta (se guarda como borrador o activa)
+            ...$this->reglasPublicacion(),
 
             // propiedad_caracteristicas: solo ids del catálogo, cada una según su tipo de dato
             'caracteristicas' => ['nullable', 'array:'.$this->catalogo()->pluck('id')->implode(',')],
@@ -200,6 +206,8 @@ class StorePropiedadRequest extends FormRequest
             'codigo_interno_corredor.regex' => 'El código interno solo puede tener números.',
             'notas_confidenciales_llaves.max' => 'Las notas no pueden superar los 1.000 caracteres.',
             'notas_confidenciales_llaves.not_regex' => 'Las notas no pueden tener los caracteres % = !',
+
+            ...$this->mensajesPublicacion(),
 
             'caracteristicas.array' => 'Hay características que no existen en el catálogo.',
             'caracteristicas.*.integer' => ':attribute debe ser un número entero.',

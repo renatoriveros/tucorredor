@@ -75,6 +75,14 @@ trait PreparaPropiedades
             'split_canje_pct' => 50,
             'fecha_inicio' => '2026-12-01',
             'fecha_termino' => '2027-06-01', // obligatoria en un mandato exclusivo
+            'operacion' => 'venta',
+            'tipo_moneda_precio' => 'UF',
+            'precio' => '5250.50',
+            'gastos_comunes_referenciales' => '120000',
+            'titulo' => 'Oficina en Av. Apoquindo, piso alto',
+            'descripcion' => 'Oficina luminosa de 75 m², a pasos del metro Escuela Militar. ¡Lista para usar!',
+            'mostrar_direccion_exacta' => '0',
+            'publicar_ahora' => '0',
         ], $overrides);
     }
 

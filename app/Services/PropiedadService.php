@@ -6,6 +6,7 @@ use App\Models\CatalogoCaracteristica;
 use App\Models\Comuna;
 use App\Models\Direccion;
 use App\Models\Propiedad;
+use App\Models\PublicacionPropiedad;
 use App\Models\Region;
 use App\Models\TipoPropiedad;
 use App\Support\LimitesSubida;
@@ -22,7 +23,8 @@ use Throwable;
  *
  *   - opcionesFormulario(): las listas desplegables del formulario "Crear propiedad".
  *   - crear(): guarda la propiedad completa en una transacción: direcciones, propiedades,
- *     mandatos_propiedad, propiedad_caracteristicas y propiedad_multimedia (fotos).
+ *     mandatos_propiedad, publicaciones_propiedad (borrador o activa), propiedad_caracteristicas
+ *     y propiedad_multimedia (fotos).
  *
  * Dueño (id_propietario) y representante (id_representante) son perfiles de persona_roles:
  * el dueño se busca por documento (PersonaService) y el representante es el corredor conectado.
@@ -109,6 +111,7 @@ class PropiedadService
                 ]);
 
                 $this->guardarMandato($propiedad, $datos, $idRepresentante);
+                $this->guardarPublicacion($propiedad, $datos, $idRepresentante);
                 $this->guardarCaracteristicas($propiedad, $datos['caracteristicas'] ?? []);
                 $this->guardarFotos($propiedad, $fotos);
 
@@ -161,6 +164,25 @@ class PropiedadService
             ]),
             // Sin canje no hay reparto: null, para que la tabla no muestre un porcentaje que no aplica.
             'split_canje_pct' => ! empty($datos['permite_canje']) ? $datos['split_canje_pct'] : null,
+        ]);
+    }
+
+    /**
+     * Sección "Operación y precio": la oferta queda en borrador, salvo que se pida publicar ahora.
+     * El corredor que capta es a la vez el corredor del aviso y quien lo creó.
+     *
+     * @param  array<string, mixed>  $datos
+     */
+    private function guardarPublicacion(Propiedad $propiedad, array $datos, int $idCorredor): void
+    {
+        $propiedad->publicaciones()->create([
+            'id_corredor_persona_rol' => $idCorredor,
+            'id_publicador_persona_rol' => $idCorredor,
+            ...Arr::only($datos, ['operacion', 'titulo', 'descripcion', 'precio', 'tipo_moneda_precio', 'mostrar_direccion_exacta']),
+            'gastos_comunes_referenciales' => $datos['gastos_comunes_referenciales'] ?? 0,
+            'estado_publicacion' => ! empty($datos['publicar_ahora'])
+                ? PublicacionPropiedad::ACTIVA
+                : PublicacionPropiedad::BORRADOR,
         ]);
     }
 

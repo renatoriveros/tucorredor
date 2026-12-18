@@ -249,7 +249,7 @@ class StorePropiedadRequest extends FormRequest
         return $this->catalogo()
             ->mapWithKeys(fn ($c) => ["caracteristicas.{$c->id}" => match ($c->tipo_dato) {
                 'entero' => ['nullable', 'integer', 'min:0', 'max:99'],
-                'decimal' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999.99'],
+                'decimal' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999.99'],
                 'booleano' => ['nullable', 'in:si,no'],
                 'opciones' => ['nullable', Rule::in($c->opciones ?? [])],
                 default => ['nullable', 'string', 'max:255', 'regex:'.self::TEXTO_LIBRE],

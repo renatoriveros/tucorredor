@@ -6,6 +6,8 @@ import { LIMITES, MENSAJE_TEXTO_LIBRE, TEXTO_LIBRE, vacio } from './reglas';
 import type { Caracteristica } from './tipos';
 
 const MAXIMO_ENTERO = 99;
+/** Decimales: por ahora solo Terraza (m²). */
+const MAXIMO_DECIMAL = 9999.99;
 
 function validarEntero(nombre: string, v: string): string | undefined {
     if (!/^-?\d+$/.test(v)) {
@@ -30,7 +32,13 @@ function validarDecimal(nombre: string, v: string): string | undefined {
         return `${nombre} admite como máximo 2 decimales.`;
     }
 
-    return Number(v) < 0 ? `${nombre} no puede ser negativo.` : undefined;
+    if (Number(v) < 0) {
+        return `${nombre} no puede ser negativo.`;
+    }
+
+    return Number(v) > MAXIMO_DECIMAL
+        ? `${nombre} supera el máximo permitido (${MAXIMO_DECIMAL}).`
+        : undefined;
 }
 
 function validarTexto(nombre: string, v: string): string | undefined {

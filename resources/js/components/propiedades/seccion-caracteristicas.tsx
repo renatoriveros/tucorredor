@@ -7,6 +7,7 @@
  */
 import {
     BedDouble,
+    Building2,
     ScrollText,
     ShieldCheck,
     Sparkles,
@@ -30,6 +31,7 @@ const CATEGORIAS: Record<string, { nombre: string; icono: LucideIcon }> = {
     distribucion: { nombre: 'Distribución', icono: BedDouble },
     equipamiento: { nombre: 'Equipamiento', icono: Sparkles },
     seguridad: { nombre: 'Seguridad', icono: ShieldCheck },
+    edificio: { nombre: 'Edificio o condominio', icono: Building2 },
     reglas: { nombre: 'Reglas', icono: ScrollText },
 };
 

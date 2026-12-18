@@ -75,3 +75,33 @@ test('characteristics with options accept only values from their list', function
     expect(DB::table('propiedad_caracteristicas')->pluck('valor')->sort()->values()->all())
         ->toBe(['Norponiente', 'Semiamoblado']);
 });
+
+test('the catalog includes security, building and the new options', function () {
+    $id = fn (string $nombre) => DB::table('catalogo_caracteristicas')->where('nombre', $nombre)->value('id_caracteristica');
+
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad([
+            'caracteristicas' => [
+                $id('Conserjería 24 h') => 'si',
+                $id('Gimnasio') => 'no',
+                $id('Cocina') => 'Americana',
+                $id('Calefacción') => 'Losa radiante',
+                $id('Terraza') => '12.5',
+            ],
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect(DB::table('catalogo_caracteristicas')->where('categoria', 'seguridad')->count())->toBe(5)
+        ->and(DB::table('catalogo_caracteristicas')->where('categoria', 'edificio')->count())->toBe(4)
+        ->and(DB::table('propiedad_caracteristicas')->count())->toBe(5);
+});
+
+test('decimal characteristics have a maximum', function () {
+    $terraza = DB::table('catalogo_caracteristicas')->where('nombre', 'Terraza')->value('id_caracteristica');
+
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad([
+            'caracteristicas' => [$terraza => '10000'],
+        ]))
+        ->assertSessionHasErrors(["caracteristicas.{$terraza}" => 'Terraza supera el máximo permitido (9999.99).']);
+});

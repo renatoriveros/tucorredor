@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\CatalogoCaracteristica;
+use Database\Seeders\Datos\Caracteristicas;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -85,17 +85,8 @@ class CatalogosSeeder extends Seeder
             ['id_tipo_propiedad' => 6, 'nombre' => 'Terreno / Parcela', 'activo' => 1],
         ]);
 
-        $this->upsert('catalogo_caracteristicas', [
-            ['id_caracteristica' => 1, 'nombre' => 'Dormitorios', 'categoria' => 'distribucion', 'tipo_dato' => 'entero', 'unidad_medida' => 'unidades', 'opciones' => null, 'activo' => 1],
-            ['id_caracteristica' => 2, 'nombre' => 'Baños', 'categoria' => 'distribucion', 'tipo_dato' => 'entero', 'unidad_medida' => 'unidades', 'opciones' => null, 'activo' => 1],
-            ['id_caracteristica' => 3, 'nombre' => 'Estacionamientos', 'categoria' => 'equipamiento', 'tipo_dato' => 'entero', 'unidad_medida' => 'unidades', 'opciones' => null, 'activo' => 1],
-            ['id_caracteristica' => 4, 'nombre' => 'Bodegas', 'categoria' => 'equipamiento', 'tipo_dato' => 'entero', 'unidad_medida' => 'unidades', 'opciones' => null, 'activo' => 1],
-            ['id_caracteristica' => 5, 'nombre' => 'Orientación Solar', 'categoria' => 'equipamiento', 'tipo_dato' => 'opciones', 'unidad_medida' => null, 'opciones' => $this->lista(CatalogoCaracteristica::ORIENTACIONES), 'activo' => 1],
-            ['id_caracteristica' => 6, 'nombre' => 'Amoblado', 'categoria' => 'distribucion', 'tipo_dato' => 'opciones', 'unidad_medida' => null, 'opciones' => $this->lista(CatalogoCaracteristica::AMOBLADO), 'activo' => 1],
-            ['id_caracteristica' => 7, 'nombre' => 'Acepta Mascotas', 'categoria' => 'reglas', 'tipo_dato' => 'booleano', 'unidad_medida' => null, 'opciones' => null, 'activo' => 1],
-            ['id_caracteristica' => 8, 'nombre' => 'Piscina', 'categoria' => 'equipamiento', 'tipo_dato' => 'booleano', 'unidad_medida' => null, 'opciones' => null, 'activo' => 1],
-            ['id_caracteristica' => 9, 'nombre' => 'Quincho', 'categoria' => 'equipamiento', 'tipo_dato' => 'booleano', 'unidad_medida' => null, 'opciones' => null, 'activo' => 1],
-        ]);
+        // Lista completa en Datos/Caracteristicas (la comparte la migración que completa el catálogo).
+        $this->upsert('catalogo_caracteristicas', Caracteristicas::filas());
 
         $this->upsert('planes_suscripcion', [
             ['id_plan' => 1, 'nombre' => 'Plan Estándar', 'precio_mensual' => '0.00', 'limite_propiedades' => 10, 'incluye_busqueda_plus' => 0, 'activo' => 1],
@@ -158,12 +149,6 @@ class CatalogosSeeder extends Seeder
         // Las 14 comunas de arriba tienen id fijo (las usan DemoSeeder y los tests); el resto de Chile
         // se completa por nombre.
         $this->call(ComunasSeeder::class);
-    }
-
-    /** @param  list<string>  $opciones */
-    private function lista(array $opciones): string
-    {
-        return json_encode($opciones, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     }
 
     /**

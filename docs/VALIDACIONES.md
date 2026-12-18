@@ -128,13 +128,19 @@ Cada característica se valida y se muestra según su `tipo_dato` (`validar-cara
 | tipo_dato  | Regla                                               | Control                                                          |
 | ---------- | --------------------------------------------------- | ---------------------------------------------------------------- |
 | `entero`   | 0 a 99                                              | número con flechas; no deja escribir `e + - . ,`                 |
-| `decimal`  | ≥ 0, 2 decimales                                    | número con flechas (0,01)                                        |
+| `decimal`  | 0 a 9.999,99, 2 decimales                           | número con flechas (0,01)                                        |
 | `booleano` | `si` o `no`                                         | botones **Sí / No** (tocar el elegido lo quita)                  |
 | `opciones` | uno de la lista `catalogo_caracteristicas.opciones` | hasta 3 opciones, botones pegados; más, chips (todas a la vista) |
 | `texto`    | texto libre (máx. 255)                              | campo de texto                                                   |
 
-Vacío es válido: la característica no se guarda. Las listas de Orientación Solar y Amoblado están en
-`CatalogoCaracteristica::ORIENTACIONES` y `::AMOBLADO`.
+Vacío es válido: la característica no se guarda. Las listas de opciones (Orientación Solar, Amoblado,
+Cocina, Calefacción) están en `CatalogoCaracteristica` (`::ORIENTACIONES`, `::AMOBLADO`, `::COCINA`,
+`::CALEFACCION`).
+
+El catálogo completo, con id fijo, está en `database/seeders/Datos/Caracteristicas.php`: lo usan
+`CatalogosSeeder` y la migración que lo completa en las bases que ya existen. Categorías: Distribución,
+Equipamiento, Seguridad, Edificio o condominio y Reglas. Para agregar una característica basta una fila
+nueva ahí (y una migración que la cargue): el formulario y la validación la toman solos según su `tipo_dato`.
 
 ### 4. Datos con dígito verificador (RUT)
 

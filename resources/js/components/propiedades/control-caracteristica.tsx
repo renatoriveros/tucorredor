@@ -26,7 +26,7 @@ const SI_NO = [
 /** Números con flechas: enteros de 1 en 1 (0 a 99), decimales de 0,01 en 0,01. */
 const NUMERO_POR_TIPO = {
     entero: { min: 0, max: 99, step: 1, placeholder: '0' },
-    decimal: { min: 0, max: 999999.99, step: 0.01, placeholder: '0.0' },
+    decimal: { min: 0, max: 9999.99, step: 0.01, placeholder: '0.0' },
 } as const;
 
 const opcionesDe = (c: Caracteristica) =>

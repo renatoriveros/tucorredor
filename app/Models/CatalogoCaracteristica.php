@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property int $id_caracteristica
  * @property string $nombre
- * @property string $categoria distribucion | equipamiento | seguridad | reglas
+ * @property string $categoria distribucion | equipamiento | seguridad | edificio | reglas
  * @property string $tipo_dato entero | decimal | booleano | texto | opciones
  * @property string|null $unidad_medida
  * @property list<string>|null $opciones valores permitidos cuando tipo_dato es "opciones"
@@ -27,6 +27,12 @@ class CatalogoCaracteristica extends Model
 
     /** Opciones de "Amoblado". */
     public const AMOBLADO = ['Sí', 'No', 'Semiamoblado'];
+
+    /** Opciones de "Cocina". */
+    public const COCINA = ['Americana', 'Cerrada'];
+
+    /** Opciones de "Calefacción". */
+    public const CALEFACCION = ['Central', 'Losa radiante', 'Eléctrica', 'Gas', 'Leña o pellet', 'Sin calefacción'];
 
     /**
      * @return array<string, string>

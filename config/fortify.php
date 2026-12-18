@@ -144,7 +144,9 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Registro desactivado: el login es con RUT y una cuenta creada aquí no tendría persona,
+        // RUT ni perfil, así que no podría entrar. Se vuelve a activar cuando exista el registro con RUT.
+        // Features::registration(),
         Features::resetPasswords(),
     ],
 

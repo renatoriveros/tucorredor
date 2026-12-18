@@ -5,6 +5,12 @@ use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
+use Laravel\Fortify\Features;
+
+// El registro está desactivado (config/fortify.php) hasta tener el registro con RUT.
+beforeEach(function () {
+    $this->skipUnlessFortifyHas(Features::registration());
+});
 
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));

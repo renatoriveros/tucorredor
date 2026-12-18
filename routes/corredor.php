@@ -16,7 +16,9 @@ Route::prefix('{current_team}/corredor')
     ->group(function () {
         // Propiedades
         Route::get('propiedades/crear', [PropiedadController::class, 'create'])->name('propiedades.create');
-        Route::post('propiedades', [PropiedadController::class, 'store'])->name('propiedades.store');
+        // Cada envío puede subir hasta 10 fotos: se limita por minuto para que nadie llene el disco.
+        Route::post('propiedades', [PropiedadController::class, 'store'])
+            ->middleware('throttle:20,1')->name('propiedades.store');
 
         // Dueños: buscar por RUT o pasaporte y registrar. Límites por minuto para que nadie
         // pueda recorrer la base probando documentos.

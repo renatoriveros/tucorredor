@@ -179,8 +179,9 @@ Pendiente: guardar **para qué agencia** trabaja el corredor dependiente. Hoy `c
 
 - [ ] **Equipos del kit de Laravel**: reemplazarlos por los perfiles (hoy las URLs llevan el equipo:
       `/{equipo}/dashboard`).
-- [ ] **Registro ("Regístrate")**: hoy crea la cuenta solo con correo, sin RUT, así que no puede iniciar
-      sesión. Decidir si el registro pide RUT o si las cuentas las crea un administrador.
+- [ ] **Registro ("Regístrate")**: está **desactivado** (`config/fortify.php`), porque creaba la cuenta solo
+      con correo, sin RUT, y esa cuenta no podía iniciar sesión. Decidir si el registro pide RUT o si las
+      cuentas las crea un administrador, y entonces volver a activarlo.
 - [ ] **Login sin RUT** (extranjeros con pasaporte): entrar con pasaporte o con correo.
 - [ ] **Agencia del corredor dependiente**: reemplazar `corredores.rut_agencia` (texto) por una llave a la empresa.
 - [ ] **Dashboard por perfil**: qué ve un corredor, un propietario y un comprador.

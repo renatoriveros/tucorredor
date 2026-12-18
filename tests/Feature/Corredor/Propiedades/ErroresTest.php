@@ -59,3 +59,9 @@ test('an unexpected error shows a friendly message and saves nothing', function 
     ]);
     expect(DB::table('propiedades')->count())->toBe(0);
 });
+
+test('guardar propiedades tiene un límite de 20 envíos por minuto', function () {
+    $ruta = app('router')->getRoutes()->getByName('corredor.propiedades.store');
+
+    expect($ruta->gatherMiddleware())->toContain('throttle:20,1');
+});

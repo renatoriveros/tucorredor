@@ -27,7 +27,8 @@ use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
  *   - register(): usa nuestro LoginRequest (validación del RUT con mensajes en español).
  *   - configureActions(): busca al usuario con LoginService::autenticarPorRut().
  *   - configureRateLimiting(): máximo 5 intentos por minuto por RUT e IP.
- *   - configureViews(): qué página de React muestra cada pantalla (auth/login, auth/register…).
+ *   - configureViews(): qué página de React muestra cada pantalla (auth/login, auth/forgot-password…).
+ *     El registro está desactivado en config/fortify.php hasta tener el registro con RUT.
  */
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -86,10 +87,6 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
             'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::registerView(fn (Request $request) => Inertia::render('auth/register', [
-            'teamInvitation' => $this->teamInvitation($request),
         ]));
 
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));

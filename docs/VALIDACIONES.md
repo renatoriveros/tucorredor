@@ -71,6 +71,11 @@ que no se haya pensado:
 
 En JavaScript es la misma expresión con `\p{L}\p{N}` y la bandera `u`.
 
+En "Crear propiedad", los campos de dirección además **quitan mientras se escribe** lo que no está en su
+lista (`= ? ¡ " $ % # &`…), con `filtrarTextoDireccion`, `filtrarNumeroCalle` y `filtrarReferencia`
+de `lib/propiedades/filtros.ts`. El código postal deja solo 7 dígitos y la latitud/longitud solo
+dígitos, un `-` inicial y un punto (la coma pasa a punto).
+
 ### 3 b. Datos de personas (nombres, teléfono, correo)
 
 Nunca se aceptan símbolos como `! " # $ % & / ( ) = ? ¡`. Además de validar, **el campo no deja
@@ -99,6 +104,22 @@ Mismo enfoque: un filtro impide escribir lo que nunca sirve (`lib/propiedades/fi
 | Comisión pactada        | número > 0, hasta 100 y 2 decimales                                                                                                                                       | selector de números (`type="number"`, flechas de 0,5); no deja escribir `e + -`                                   |
 | Código interno          | solo números, máx. 50 (es la numeración propia de cada corredor; opcional)                                                                                                | solo números                                                                                                      |
 | Notas confidenciales    | máx. 1.000; texto libre salvo `% = !`                                                                                                                                     | se quitan `% = !`                                                                                                 |
+
+### 3 d. Características (catalogo_caracteristicas)
+
+Cada característica se valida y se muestra según su `tipo_dato` (`validar-caracteristica.ts` ↔
+`StorePropiedadRequest::reglasCaracteristicas()`; control en `seccion-caracteristicas.tsx`):
+
+| tipo_dato  | Regla                                               | Control                                                          |
+| ---------- | --------------------------------------------------- | ---------------------------------------------------------------- |
+| `entero`   | 0 a 99                                              | número con flechas; no deja escribir `e + - . ,`                 |
+| `decimal`  | ≥ 0, 2 decimales                                    | número con flechas (0,01)                                        |
+| `booleano` | `si` o `no`                                         | botones **Sí / No** (tocar el elegido lo quita)                  |
+| `opciones` | uno de la lista `catalogo_caracteristicas.opciones` | hasta 3 opciones, botones pegados; más, chips (todas a la vista) |
+| `texto`    | texto libre (máx. 255)                              | campo de texto                                                   |
+
+Vacío es válido: la característica no se guarda. Las listas de Orientación Solar y Amoblado están en
+`CatalogoCaracteristica::ORIENTACIONES` y `::AMOBLADO`.
 
 ### 4. Datos con dígito verificador (RUT)
 

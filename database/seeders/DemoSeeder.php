@@ -76,13 +76,13 @@ class DemoSeeder extends Seeder
         // Propiedades
         // ---------------------------------------------------------------
         $deptoNunoa = $this->propiedad($rolAndrea, 'Departamento', ['comuna' => 3, 'calle' => 'Av. Irarrázaval', 'numero' => '3456', 'depto' => 'Depto 804', 'lat' => -33.45372, 'lng' => -70.59861], '2830-112', 62, 68, 2015,
-            ['Dormitorios' => 2, 'Baños' => 2, 'Estacionamientos' => 1, 'Bodegas' => 1, 'Acepta Mascotas' => 'si', 'Piscina' => 'si', 'Amoblado' => 'no']);
+            ['Dormitorios' => 2, 'Baños' => 2, 'Estacionamientos' => 1, 'Bodegas' => 1, 'Acepta Mascotas' => 'si', 'Piscina' => 'si', 'Amoblado' => 'No']);
         $casaProvidencia = $this->propiedad($rolAndrea, 'Casa', ['comuna' => 2, 'calle' => 'Los Jesuitas', 'numero' => '781', 'depto' => null, 'lat' => -33.43191, 'lng' => -70.60411], '1022-045', 165, 320, 1998,
-            ['Dormitorios' => 4, 'Baños' => 3, 'Estacionamientos' => 2, 'Bodegas' => 1, 'Quincho' => 'si', 'Acepta Mascotas' => 'si', 'Amoblado' => 'no']);
+            ['Dormitorios' => 4, 'Baños' => 3, 'Estacionamientos' => 2, 'Bodegas' => 1, 'Quincho' => 'si', 'Acepta Mascotas' => 'si', 'Amoblado' => 'No']);
         $oficinaProvidencia = $this->propiedad($rolAndrea, 'Oficina', ['comuna' => 2, 'calle' => 'Av. Providencia', 'numero' => '1208', 'depto' => 'Of. 1502', 'lat' => -33.42734, 'lng' => -70.61532], '1015-338', 48, 52, 2010,
-            ['Baños' => 1, 'Estacionamientos' => 1, 'Amoblado' => 'semi']);
+            ['Baños' => 1, 'Estacionamientos' => 1, 'Amoblado' => 'Semiamoblado']);
         $deptoVina = $this->propiedad($rolJorge, 'Departamento', ['comuna' => 6, 'calle' => 'Av. San Martín', 'numero' => '575', 'depto' => 'Depto 1203', 'lat' => -33.01693, 'lng' => -71.55212], '4410-077', 55, 60, 2012,
-            ['Dormitorios' => 2, 'Baños' => 1, 'Estacionamientos' => 1, 'Acepta Mascotas' => 'no', 'Amoblado' => 'si']);
+            ['Dormitorios' => 2, 'Baños' => 1, 'Estacionamientos' => 1, 'Acepta Mascotas' => 'no', 'Amoblado' => 'Sí']);
         $estacionamiento = $this->propiedad($rolJorge, 'Estacionamiento', ['comuna' => 1, 'calle' => 'Av. Apoquindo', 'numero' => '4500', 'depto' => 'Est. -2 N°118', 'lat' => -33.41492, 'lng' => -70.58763], '0612-990', 12.5, 12.5, 2009, []);
 
         $this->multimedia($deptoNunoa, 5);

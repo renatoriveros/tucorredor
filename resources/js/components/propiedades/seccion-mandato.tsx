@@ -14,16 +14,13 @@ import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-pro
 import { LIMITES } from '@/lib/propiedades';
 import { describirPlazo, sumarMeses } from '@/lib/propiedades/plazo';
 import { cn } from '@/lib/utils';
-import { Campo, Seccion, selectClass } from './campos';
+import { Campo, Seccion, selectClass, soloNumeros } from './campos';
 
 const TIPOS = {
     abierto: 'El dueño puede trabajar también con otros corredores.',
     exclusivo:
         'Solo tú puedes vender o arrendar la propiedad hasta la fecha de término (obligatoria).',
 } as const;
-
-/** Teclas que un campo type="number" deja pasar y que no sirven en un porcentaje. */
-const NO_NUMERICOS = ['e', 'E', '+', '-'];
 
 const ATAJOS = [
     { meses: 3, texto: '3 meses' },
@@ -86,9 +83,7 @@ export default function SeccionMandato({
                         min={0}
                         max={100}
                         step={0.5}
-                        onKeyDown={(e) =>
-                            NO_NUMERICOS.includes(e.key) && e.preventDefault()
-                        }
+                        onKeyDown={soloNumeros(true)}
                     />
                 </Campo>
 

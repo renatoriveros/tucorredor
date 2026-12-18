@@ -1,57 +1,130 @@
 /**
- * Sección "Características": una entrada por cada fila activa de catalogo_caracteristicas,
- * agrupadas por categoría. Se guardan en propiedad_caracteristicas solo las que se completan.
+ * Sección "Características": una entrada por cada fila activa de catalogo_caracteristicas.
+ * Se agrupan por categoría (una tarjeta cada una) y dentro se ordenan por forma: primero los
+ * números, luego las de Sí / No en filas y al final las de varias opciones como chips.
+ * Se guardan en propiedad_caracteristicas solo las que se completan.
+ * Control de cada una: control-caracteristica.tsx.
  */
+import {
+    BedDouble,
+    ScrollText,
+    ShieldCheck,
+    Sparkles,
+    type LucideIcon,
+} from 'lucide-react';
 import { useMemo } from 'react';
-import { Input } from '@/components/ui/input';
+import InputError from '@/components/input-error';
+import { Label } from '@/components/ui/label';
 import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
-import { LIMITES } from '@/lib/propiedades';
 import type { Caracteristica } from '@/lib/propiedades';
-import { Campo, Seccion, selectClass } from './campos';
+import { cn } from '@/lib/utils';
+import { Seccion } from './campos';
+import ControlCaracteristica, { formaDe } from './control-caracteristica';
 
 type Props = {
     formulario: FormularioPropiedad;
     caracteristicas: Caracteristica[];
 };
 
-const NOMBRES_CATEGORIA: Record<string, string> = {
-    distribucion: 'Distribución',
-    equipamiento: 'Equipamiento',
-    seguridad: 'Seguridad',
-    reglas: 'Reglas',
+const CATEGORIAS: Record<string, { nombre: string; icono: LucideIcon }> = {
+    distribucion: { nombre: 'Distribución', icono: BedDouble },
+    equipamiento: { nombre: 'Equipamiento', icono: Sparkles },
+    seguridad: { nombre: 'Seguridad', icono: ShieldCheck },
+    reglas: { nombre: 'Reglas', icono: ScrollText },
 };
 
-/** Cómo se escribe cada tipo de dato: teclado en el celular, largo máximo y ejemplo. */
-const ENTRADA_POR_TIPO = {
-    entero: { inputMode: 'numeric', maxLength: 2, placeholder: '0' },
-    decimal: { inputMode: 'decimal', maxLength: 10, placeholder: '0.0' },
-    texto: {
-        inputMode: 'text',
-        maxLength: LIMITES.caracteristica_texto,
-        placeholder: '',
-    },
-} as const;
+/** "Dormitorios (unidades)" no aporta: la unidad solo se muestra si dice algo (ej. m²). */
+const etiqueta = (c: Caracteristica) =>
+    c.unidad_medida && c.unidad_medida !== 'unidades'
+        ? `${c.nombre} (${c.unidad_medida})`
+        : c.nombre;
 
-function Control({
+/** Etiqueta, control y error de una característica; `enFila` pone la etiqueta a la izquierda. */
+function Item({
     c,
     formulario,
+    enFila = false,
 }: {
     c: Caracteristica;
     formulario: FormularioPropiedad;
+    enFila?: boolean;
 }) {
-    const props = formulario.caracteristica(c);
+    const id = `caracteristica-${c.id}`;
 
-    if (c.tipo_dato === 'booleano') {
-        return (
-            <select {...props} className={selectClass}>
-                <option value="">Sin especificar</option>
-                <option value="si">Sí</option>
-                <option value="no">No</option>
-            </select>
-        );
-    }
+    return (
+        <div
+            className={cn(
+                'grid content-start gap-2',
+                enFila && 'gap-1 rounded-md border bg-card px-3 py-2',
+            )}
+        >
+            <div
+                className={cn(
+                    'grid gap-2',
+                    enFila && 'flex items-center justify-between gap-3',
+                )}
+            >
+                <Label htmlFor={id} className={cn(enFila && 'font-normal')}>
+                    {etiqueta(c)}
+                </Label>
+                <ControlCaracteristica c={c} formulario={formulario} />
+            </div>
+            <InputError
+                id={`${id}-error`}
+                message={formulario.errors[`caracteristicas.${c.id}`]}
+            />
+        </div>
+    );
+}
 
-    return <Input {...props} {...ENTRADA_POR_TIPO[c.tipo_dato]} />;
+function Categoria({
+    categoria,
+    lista,
+    formulario,
+}: {
+    categoria: string;
+    lista: Caracteristica[];
+    formulario: FormularioPropiedad;
+}) {
+    const { nombre, icono: Icono } = CATEGORIAS[categoria] ?? {
+        nombre: categoria,
+        icono: Sparkles,
+    };
+    const de = (...formas: string[]) =>
+        lista.filter((c) => formas.includes(formaDe(c)));
+    const numeros = de('numero', 'texto');
+    const botones = de('botones');
+
+    return (
+        <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
+            <h4 className="flex items-center gap-2 text-sm font-semibold">
+                <span className="flex size-7 items-center justify-center rounded-md bg-brand-amber/10 text-brand-amber">
+                    <Icono className="size-4" />
+                </span>
+                {nombre}
+            </h4>
+
+            {numeros.length > 0 && (
+                <div className="flex flex-wrap gap-x-6 gap-y-4">
+                    {numeros.map((c) => (
+                        <Item key={c.id} c={c} formulario={formulario} />
+                    ))}
+                </div>
+            )}
+
+            {botones.length > 0 && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                    {botones.map((c) => (
+                        <Item key={c.id} c={c} formulario={formulario} enFila />
+                    ))}
+                </div>
+            )}
+
+            {de('chips').map((c) => (
+                <Item key={c.id} c={c} formulario={formulario} />
+            ))}
+        </div>
+    );
 }
 
 export default function SeccionCaracteristicas({
@@ -65,13 +138,20 @@ export default function SeccionCaracteristicas({
             grupos.set(c.categoria, [...(grupos.get(c.categoria) ?? []), c]),
         );
 
-        return [...grupos.entries()];
+        // En el orden de CATEGORIAS; una categoría nueva del catálogo va al final.
+        const orden = Object.keys(CATEGORIAS);
+        const posicion = (k: string) =>
+            orden.includes(k) ? orden.indexOf(k) : orden.length;
+
+        return [...grupos.entries()].sort(
+            ([a], [b]) => posicion(a) - posicion(b),
+        );
     }, [caracteristicas]);
 
     return (
         <Seccion
             titulo="Características"
-            descripcion="Completa solo las que apliquen: las vacías no se guardan."
+            descripcion="Completa solo las que apliquen: las vacías no se guardan. Para quitar una respuesta, vuelve a tocarla."
         >
             {porCategoria.length === 0 && (
                 <p className="text-sm text-muted-foreground">
@@ -79,33 +159,14 @@ export default function SeccionCaracteristicas({
                 </p>
             )}
 
-            <div className="space-y-5">
+            <div className="space-y-4">
                 {porCategoria.map(([categoria, lista]) => (
-                    <div key={categoria} className="space-y-3">
-                        <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                            {NOMBRES_CATEGORIA[categoria] ?? categoria}
-                        </h4>
-                        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-                            {lista.map((c) => (
-                                <Campo
-                                    key={c.id}
-                                    id={`caracteristica-${c.id}`}
-                                    label={
-                                        c.unidad_medida
-                                            ? `${c.nombre} (${c.unidad_medida})`
-                                            : c.nombre
-                                    }
-                                    error={
-                                        formulario.errors[
-                                            `caracteristicas.${c.id}`
-                                        ]
-                                    }
-                                >
-                                    <Control c={c} formulario={formulario} />
-                                </Campo>
-                            ))}
-                        </div>
-                    </div>
+                    <Categoria
+                        key={categoria}
+                        categoria={categoria}
+                        lista={lista}
+                        formulario={formulario}
+                    />
                 ))}
             </div>
         </Seccion>

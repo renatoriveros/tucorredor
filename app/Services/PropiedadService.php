@@ -71,7 +71,7 @@ class PropiedadService
     {
         return CatalogoCaracteristica::activas()
             ->orderBy('id_caracteristica')
-            ->get(['id_caracteristica as id', 'nombre', 'categoria', 'tipo_dato', 'unidad_medida'])
+            ->get(['id_caracteristica as id', 'nombre', 'categoria', 'tipo_dato', 'unidad_medida', 'opciones'])
             ->toBase();
     }
 

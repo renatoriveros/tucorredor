@@ -46,6 +46,38 @@ export function filtrarSuperficie(valor: string): string {
         : parteEntera;
 }
 
+/**
+ * Dirección: quita lo que no está en la lista blanca de cada campo (la misma de reglas.ts ↔
+ * StorePropiedadRequest), así = ? ¡ " $ % # & < > y similares no se alcanzan a escribir.
+ */
+const quitar =
+    (noPermitidos: RegExp) =>
+    (valor: string): string =>
+        // Al quitar un símbolo entre espacios ("Apoquindo = 4500") quedaría un espacio doble.
+        valor.replace(noPermitidos, '').replace(/ {2,}/g, ' ');
+
+/** Calle, depto y villa: letras, números, espacios y . , ' ° - / */
+export const filtrarTextoDireccion = quitar(/[^\p{L}\p{N} .,'°/-]/gu);
+/** Número: letras, números, espacios y - / (ej. 4700, S/N, 123-B) */
+export const filtrarNumeroCalle = quitar(/[^\p{L}\p{N} /-]/gu);
+/** Referencia: letras, números, espacios y . , ; : ' ( ) ° - / */
+export const filtrarReferencia = quitar(/[^\p{L}\p{N} .,;:'()°/-]/gu);
+/** Código postal: solo dígitos, hasta 7. */
+export const filtrarCodigoPostal = (valor: string): string =>
+    valor.replace(/\D/g, '').slice(0, 7);
+/** Latitud y longitud: dígitos, un signo menos al inicio y un punto (la coma se cambia por punto). */
+export function filtrarCoordenada(valor: string): string {
+    const negativo = valor.trim().startsWith('-') ? '-' : '';
+    const [enteros = '', ...resto] = valor
+        .replace(',', '.')
+        .replace(/[^\d.]/g, '')
+        .split('.');
+
+    return (
+        negativo + (resto.length > 0 ? `${enteros}.${resto.join('')}` : enteros)
+    );
+}
+
 /** Código interno del corredor: solo números (es la numeración que lleva cada corredor). */
 export const filtrarCodigoInterno = (valor: string): string =>
     valor.replace(/\D/g, '');
@@ -60,6 +92,14 @@ export const FILTROS: Partial<
     rol_avaluo: filtrarRolAvaluo,
     superficie_total_m2: filtrarSuperficie,
     superficie_util_m2: filtrarSuperficie,
+    calle: filtrarTextoDireccion,
+    numero: filtrarNumeroCalle,
+    depto_casa_oficina: filtrarTextoDireccion,
+    villa_condominio: filtrarTextoDireccion,
+    codigo_postal: filtrarCodigoPostal,
+    referencia: filtrarReferencia,
+    latitud: filtrarCoordenada,
+    longitud: filtrarCoordenada,
     codigo_interno_corredor: filtrarCodigoInterno,
     notas_confidenciales_llaves: filtrarNotas,
 };

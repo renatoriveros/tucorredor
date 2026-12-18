@@ -41,6 +41,9 @@ function validarTexto(nombre: string, v: string): string | undefined {
     return TEXTO_LIBRE.test(v) ? undefined : `${nombre} ${MENSAJE_TEXTO_LIBRE}`;
 }
 
+const elegir = (c: Caracteristica) =>
+    `Elige una de las opciones de ${c.nombre}.`;
+
 /** Valida el valor de una característica según su tipo de dato. Vacío = válido (no se guarda). */
 export function validarCaracteristica(
     c: Caracteristica,
@@ -58,9 +61,9 @@ export function validarCaracteristica(
         case 'decimal':
             return validarDecimal(c.nombre, v);
         case 'booleano':
-            return v === 'si' || v === 'no'
-                ? undefined
-                : `Elige Sí o No en ${c.nombre}.`;
+            return v === 'si' || v === 'no' ? undefined : elegir(c);
+        case 'opciones':
+            return c.opciones?.includes(v) ? undefined : elegir(c);
         default:
             return validarTexto(c.nombre, v);
     }

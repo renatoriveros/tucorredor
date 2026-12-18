@@ -8,6 +8,8 @@ test('text fields reject special characters with a spanish message', function (s
         ->assertSessionHasErrors([$campo => $mensaje]);
 })->with([
     'calle con #' => ['calle', 'Av. Apoquindo #$%', "La calle solo puede tener letras, números, espacios y . , ' ° - /"],
+    'calle con = ? ¡ "' => ['calle', 'Av. ¡Apoquindo? = "4500"', "La calle solo puede tener letras, números, espacios y . , ' ° - /"],
+    'referencia con $ %' => ['referencia', 'Frente al 50% $ off', "La referencia solo puede tener letras, números, espacios y . , ; : ' ( ) ° - /"],
     'numero con &' => ['numero', '47&00', 'El número solo puede tener letras, números, espacios y - / (ej. 4700 o S/N).'],
     'depto con %' => ['depto_casa_oficina', 'Depto 50%', "El depto / casa / oficina solo puede tener letras, números, espacios y . , ' ° - /"],
     'villa con $' => ['villa_condominio', 'Villa $ol', "La villa / condominio solo puede tener letras, números, espacios y . , ' ° - /"],

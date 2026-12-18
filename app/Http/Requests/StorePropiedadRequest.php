@@ -207,7 +207,7 @@ class StorePropiedadRequest extends FormRequest
             'caracteristicas.*.decimal' => ':attribute admite como máximo 2 decimales.',
             'caracteristicas.*.min' => ':attribute no puede ser negativo.',
             'caracteristicas.*.max' => ':attribute supera el máximo permitido (:max).',
-            'caracteristicas.*.in' => 'Elige Sí o No en :attribute.',
+            'caracteristicas.*.in' => 'Elige una de las opciones de :attribute.',
             'caracteristicas.*.regex' => ":attribute solo puede tener letras, números, espacios y . , ; : ' ( ) ° - /",
 
             'imagenes.array' => 'Las imágenes no se enviaron correctamente.',
@@ -243,6 +243,7 @@ class StorePropiedadRequest extends FormRequest
                 'entero' => ['nullable', 'integer', 'min:0', 'max:99'],
                 'decimal' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999.99'],
                 'booleano' => ['nullable', 'in:si,no'],
+                'opciones' => ['nullable', Rule::in($c->opciones ?? [])],
                 default => ['nullable', 'string', 'max:255', 'regex:'.self::TEXTO_LIBRE],
             }])
             ->all();

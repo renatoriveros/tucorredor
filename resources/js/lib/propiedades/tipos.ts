@@ -48,8 +48,10 @@ export type Caracteristica = {
     id: number;
     nombre: string;
     categoria: string;
-    tipo_dato: 'entero' | 'decimal' | 'booleano' | 'texto';
+    tipo_dato: 'entero' | 'decimal' | 'booleano' | 'texto' | 'opciones';
     unidad_medida: string | null;
+    /** Valores permitidos cuando tipo_dato es "opciones" (ej. Norte, Sur…). */
+    opciones: string[] | null;
 };
 
 export type LimitesImagenes = {

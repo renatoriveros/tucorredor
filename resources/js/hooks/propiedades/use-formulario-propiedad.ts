@@ -150,6 +150,15 @@ export function useFormularioPropiedad({
                     ponerError(clave, validarCaracteristica(c, e.target.value));
                 }
             },
+            /** Para botones (Sí / No, opciones): se valida al elegir. Vacío = sin especificar. */
+            elegir: (v: string) => {
+                // Desde el valor más reciente: dos clics seguidos no se pisan.
+                form.setData((previo) => ({
+                    ...previo,
+                    caracteristicas: { ...previo.caracteristicas, [c.id]: v },
+                }));
+                ponerError(clave, validarCaracteristica(c, v));
+            },
             onBlur: () => ponerError(clave, validarCaracteristica(c, valor)),
             'aria-invalid': !!errors[clave],
             'aria-describedby': errors[clave] ? `${id}-error` : undefined,

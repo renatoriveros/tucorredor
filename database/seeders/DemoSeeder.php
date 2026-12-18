@@ -85,6 +85,18 @@ class DemoSeeder extends Seeder
             ['Dormitorios' => 2, 'Baños' => 1, 'Estacionamientos' => 1, 'Acepta Mascotas' => 'no', 'Amoblado' => 'Sí']);
         $estacionamiento = $this->propiedad($rolJorge, 'Estacionamiento', ['comuna' => 1, 'calle' => 'Av. Apoquindo', 'numero' => '4500', 'depto' => 'Est. -2 N°118', 'lat' => -33.41492, 'lng' => -70.58763], '0612-990', 12.5, 12.5, 2009, []);
 
+        // Estado al captarla (conservación y ocupación): uno de cada valor entre las cinco.
+        foreach ([
+            [$deptoNunoa, 'usada', 'habitada_dueno'],
+            [$casaProvidencia, 'para_remodelar', 'desocupada'],
+            [$oficinaProvidencia, 'usada', 'arrendada'],
+            [$deptoVina, 'nueva', 'desocupada'],
+            [$estacionamiento, 'usada', 'arrendada'],
+        ] as [$id, $conservacion, $ocupacion]) {
+            DB::table('propiedades')->where('id_propiedad', $id)
+                ->update(['estado_conservacion' => $conservacion, 'estado_ocupacion' => $ocupacion]);
+        }
+
         $this->multimedia($deptoNunoa, 5);
         $this->multimedia($casaProvidencia, 6);
         $this->multimedia($oficinaProvidencia, 3);

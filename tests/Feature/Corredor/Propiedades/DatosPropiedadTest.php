@@ -67,3 +67,34 @@ test('the longest valid rol (6 digits, hyphen, 4 digits) is accepted', function 
 
     expect(DB::table('propiedades')->value('rol_avaluo'))->toBe('123456-1234');
 });
+
+test('the property state is saved and is optional', function () {
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad([
+            'estado_conservacion' => 'para_remodelar',
+            'estado_ocupacion' => 'arrendada',
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad(['rol_avaluo' => '123-457']))
+        ->assertSessionHasNoErrors();
+
+    expect(DB::table('propiedades')->orderBy('id_propiedad')->get(['estado_conservacion', 'estado_ocupacion'])->map(fn ($p) => (array) $p)->all())
+        ->toBe([
+            ['estado_conservacion' => 'para_remodelar', 'estado_ocupacion' => 'arrendada'],
+            ['estado_conservacion' => null, 'estado_ocupacion' => null],
+        ]);
+});
+
+test('the property state only accepts values from its list', function () {
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad([
+            'estado_conservacion' => 'impecable',
+            'estado_ocupacion' => 'okupada',
+        ]))
+        ->assertSessionHasErrors([
+            'estado_conservacion' => 'Elige un estado de conservación de la lista.',
+            'estado_ocupacion' => 'Elige una ocupación de la lista.',
+        ]);
+});

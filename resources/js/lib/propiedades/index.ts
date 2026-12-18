@@ -13,7 +13,14 @@ import { validarCaracteristica } from './validar-caracteristica';
 import { validarImagenes } from './validar-imagenes';
 
 export * from './tipos';
-export { ANIO_MINIMO, anioMaximo, LIMITES, validarCampo } from './reglas';
+export {
+    ANIO_MINIMO,
+    anioMaximo,
+    ESTADOS_CONSERVACION,
+    LIMITES,
+    OCUPACIONES,
+    validarCampo,
+} from './reglas';
 export { validarCaracteristica } from './validar-caracteristica';
 export { LIMITES_PUBLICACION } from './reglas-publicacion';
 export { FILTROS, montoChileno } from './filtros';

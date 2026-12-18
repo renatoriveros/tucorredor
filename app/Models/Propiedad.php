@@ -21,14 +21,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $superficie_util_m2
  * @property string $superficie_total_m2
  * @property int|null $anio_construccion
+ * @property string|null $estado_conservacion nueva | usada | para_remodelar (null = sin informar)
+ * @property string|null $estado_ocupacion habitada_dueno | arrendada | desocupada (null = sin informar)
  */
 #[Table(name: 'propiedades', key: 'id_propiedad', timestamps: false)]
 #[Fillable([
     'id_propietario', 'id_representante', 'id_tipo_propiedad', 'id_direccion', 'rol_avaluo',
-    'superficie_util_m2', 'superficie_total_m2', 'anio_construccion',
+    'superficie_util_m2', 'superficie_total_m2', 'anio_construccion', 'estado_conservacion', 'estado_ocupacion',
 ])]
 class Propiedad extends Model
 {
+    /** Cómo está la propiedad. Textos en lib/propiedades/reglas.ts (ESTADOS_CONSERVACION). */
+    public const CONSERVACION = ['nueva', 'usada', 'para_remodelar'];
+
+    /** Quién la ocupa hoy: arrendada avisa que hay un arrendatario al vender y al coordinar visitas. */
+    public const OCUPACION = ['habitada_dueno', 'arrendada', 'desocupada'];
+
     /**
      * @return array<string, string>
      */

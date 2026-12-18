@@ -1,6 +1,6 @@
 /**
  * Sección "Datos de la propiedad": tabla propiedades
- * (propietario, tipo, rol de avalúo, año de construcción y superficies).
+ * (propietario, tipo, rol de avalúo, año de construcción, superficies y estado: conservación y ocupación).
  *
  * El propietario se busca por RUT (buscador-propietario.tsx). El representante no se elige:
  * es el corredor conectado, con su perfil activo (lo asigna PropiedadController al guardar).
@@ -8,18 +8,64 @@
 import { usePage } from '@inertiajs/react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
-import { ANIO_MINIMO, anioMaximo, LIMITES } from '@/lib/propiedades';
-import type { OpcionesPropiedad } from '@/lib/propiedades';
+import {
+    ANIO_MINIMO,
+    anioMaximo,
+    ESTADOS_CONSERVACION,
+    LIMITES,
+    OCUPACIONES,
+} from '@/lib/propiedades';
+import type { CampoPropiedad, OpcionesPropiedad } from '@/lib/propiedades';
 import SelectorAnio from '@/components/selector-anio';
 import BuscadorPropietario from './buscador-propietario';
-import { Campo, ConUnidad, Seccion, Selector } from './campos';
+import { Campo, ConUnidad, ELEGIDO, Seccion, Selector } from './campos';
 
 type Props = {
     formulario: FormularioPropiedad;
     team: string;
     tiposPropiedad: OpcionesPropiedad['tiposPropiedad'];
 };
+
+/** Botones de una opción opcional: tocar la elegida otra vez la quita (queda "sin informar"). */
+function Estado({
+    formulario,
+    campo,
+    label,
+    opciones,
+}: {
+    formulario: FormularioPropiedad;
+    campo: Extract<CampoPropiedad, 'estado_conservacion' | 'estado_ocupacion'>;
+    label: string;
+    opciones: readonly { valor: string; texto: string }[];
+}) {
+    const { data, errors, cambiar } = formulario;
+
+    return (
+        <Campo id={campo} label={label} error={errors[campo]} opcional>
+            <ToggleGroup
+                id={campo}
+                type="single"
+                variant="outline"
+                className="w-fit flex-wrap"
+                value={data[campo]}
+                onValueChange={(v) => cambiar(campo, v)}
+                aria-invalid={!!errors[campo]}
+            >
+                {opciones.map((o) => (
+                    <ToggleGroupItem
+                        key={o.valor}
+                        value={o.valor}
+                        className={ELEGIDO}
+                    >
+                        {o.texto}
+                    </ToggleGroupItem>
+                ))}
+            </ToggleGroup>
+        </Campo>
+    );
+}
 
 export default function SeccionDatosPropiedad({
     formulario,
@@ -130,6 +176,20 @@ export default function SeccionDatosPropiedad({
                         />
                     </ConUnidad>
                 </Campo>
+
+                <Estado
+                    formulario={formulario}
+                    campo="estado_conservacion"
+                    label="Estado de conservación"
+                    opciones={ESTADOS_CONSERVACION}
+                />
+
+                <Estado
+                    formulario={formulario}
+                    campo="estado_ocupacion"
+                    label="Ocupación actual"
+                    opciones={OCUPACIONES}
+                />
             </div>
         </Seccion>
     );

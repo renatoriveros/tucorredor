@@ -12,7 +12,7 @@ import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-pro
 import { LIMITES_PUBLICACION, montoChileno } from '@/lib/propiedades';
 import type { CampoPropiedad } from '@/lib/propiedades';
 import { cn } from '@/lib/utils';
-import { Campo, ConUnidad, Seccion, selectClass } from './campos';
+import { Campo, ConUnidad, ELEGIDO, Seccion, selectClass } from './campos';
 
 const OPERACIONES = [
     { valor: 'venta', texto: 'Venta' },
@@ -22,9 +22,6 @@ const OPERACIONES = [
         texto: 'Arriendo con opción de compra',
     },
 ];
-
-const ELEGIDO =
-    'px-3 data-[state=on]:border-brand-amber data-[state=on]:bg-brand-amber data-[state=on]:text-white';
 
 /** Cómo se verá el precio en el aviso: "$ 650.000" o "UF 5.250,5". */
 function precioLegible(precio: string, moneda: 'CLP' | 'UF'): string | null {

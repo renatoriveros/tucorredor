@@ -10,6 +10,9 @@ export type CamposTexto = {
     superficie_total_m2: string;
     superficie_util_m2: string;
     anio_construccion: string;
+    /** '' = sin informar. Valores en ESTADOS_CONSERVACION y OCUPACIONES (reglas.ts). */
+    estado_conservacion: '' | 'nueva' | 'usada' | 'para_remodelar';
+    estado_ocupacion: '' | 'habitada_dueno' | 'arrendada' | 'desocupada';
     id_region: string;
     id_comuna: string;
     calle: string;
@@ -101,6 +104,8 @@ export const FORMULARIO_VACIO: PropiedadForm = {
     superficie_total_m2: '',
     superficie_util_m2: '',
     anio_construccion: '',
+    estado_conservacion: '',
+    estado_ocupacion: '',
     id_region: '',
     id_comuna: '',
     calle: '',

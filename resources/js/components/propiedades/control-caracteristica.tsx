@@ -10,7 +10,7 @@ import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-pro
 import { LIMITES } from '@/lib/propiedades';
 import type { Caracteristica } from '@/lib/propiedades';
 import { cn } from '@/lib/utils';
-import { soloNumeros } from './campos';
+import { ELEGIDO, soloNumeros } from './campos';
 
 /** Cómo se acomoda cada característica en la sección. */
 export type Forma = 'numero' | 'botones' | 'chips' | 'texto';
@@ -45,10 +45,6 @@ export function formaDe(c: Caracteristica): Forma {
             return opcionesDe(c).length > MAXIMO_BOTONES ? 'chips' : 'botones';
     }
 }
-
-/** Estilo del botón elegido: el ámbar de TuCorredor. */
-const ELEGIDO =
-    'data-[state=on]:border-brand-amber data-[state=on]:bg-brand-amber data-[state=on]:text-white';
 
 export default function ControlCaracteristica({
     c,
@@ -99,7 +95,6 @@ export default function ControlCaracteristica({
                     key={o.valor}
                     value={o.valor}
                     className={cn(
-                        'px-3',
                         ELEGIDO,
                         chips &&
                             'rounded-full border border-input first:rounded-full last:rounded-full hover:border-brand-amber/60',

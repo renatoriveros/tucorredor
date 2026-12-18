@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Http\Requests\Concerns\ReglasPublicacion;
 use App\Models\CatalogoCaracteristica;
 use App\Models\EntidadRol;
+use App\Models\Propiedad;
 use App\Services\PropiedadService;
 use App\Support\LimitesSubida;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -62,6 +63,8 @@ class StorePropiedadRequest extends FormRequest
             'superficie_total_m2' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999.99'],
             'superficie_util_m2' => ['nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999.99', 'lte:superficie_total_m2'],
             'anio_construccion' => ['nullable', 'integer', 'min:1800', 'max:'.$this->anioMaximo()],
+            'estado_conservacion' => ['nullable', Rule::in(Propiedad::CONSERVACION)],
+            'estado_ocupacion' => ['nullable', Rule::in(Propiedad::OCUPACION)],
 
             // direcciones (la región no se guarda: se deduce de la comuna)
             'id_region' => [
@@ -146,6 +149,8 @@ class StorePropiedadRequest extends FormRequest
             'anio_construccion.integer' => 'El año de construcción debe ser un número entero.',
             'anio_construccion.min' => 'El año de construcción no puede ser anterior a 1800.',
             'anio_construccion.max' => "El año de construcción no puede ser posterior a {$anioMaximo}.",
+            'estado_conservacion.in' => 'Elige un estado de conservación de la lista.',
+            'estado_ocupacion.in' => 'Elige una ocupación de la lista.',
 
             'id_region.required' => 'Selecciona una región.',
             'id_region.integer' => 'Selecciona una región válida.',

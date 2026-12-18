@@ -108,6 +108,8 @@ class PropiedadService
                     'superficie_util_m2' => $datos['superficie_util_m2'] ?? null,
                     'superficie_total_m2' => $datos['superficie_total_m2'],
                     'anio_construccion' => $datos['anio_construccion'] ?? null,
+                    'estado_conservacion' => $datos['estado_conservacion'] ?? null,
+                    'estado_ocupacion' => $datos['estado_ocupacion'] ?? null,
                 ]);
 
                 $this->guardarMandato($propiedad, $datos, $idRepresentante);

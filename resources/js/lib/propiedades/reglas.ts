@@ -46,6 +46,25 @@ const MAX_8_DECIMALES = /^-?\d+(\.\d{1,8})?$/;
 const SUPERFICIE_MAXIMA = 999999.99;
 
 export const ANIO_MINIMO = 1800;
+
+/** Mismos códigos que Propiedad::CONSERVACION y Propiedad::OCUPACION; el texto es el que se ve. */
+export const ESTADOS_CONSERVACION = [
+    { valor: 'nueva', texto: 'Nueva (a estrenar)' },
+    { valor: 'usada', texto: 'Usada' },
+    { valor: 'para_remodelar', texto: 'Para remodelar' },
+] as const;
+
+export const OCUPACIONES = [
+    { valor: 'habitada_dueno', texto: 'Habitada por el dueño' },
+    { valor: 'arrendada', texto: 'Arrendada' },
+    { valor: 'desocupada', texto: 'Desocupada' },
+] as const;
+
+/** Opcional: vacío vale; si viene, tiene que ser uno de la lista. */
+const unoDe =
+    (lista: readonly { valor: string }[], mensaje: string): Regla =>
+    (v) =>
+        !vacio(v) && !lista.some((o) => o.valor === v) ? mensaje : undefined;
 export const anioMaximo = (): number => new Date().getFullYear() + 5;
 
 const superficie = (nombre: string): Regla[] => [
@@ -139,6 +158,13 @@ const REGLAS: Record<CampoPropiedad, Regla[]> = {
                 ? `El año de construcción no puede ser posterior a ${anioMaximo()}.`
                 : undefined,
     ],
+    estado_conservacion: [
+        unoDe(
+            ESTADOS_CONSERVACION,
+            'Elige un estado de conservación de la lista.',
+        ),
+    ],
+    estado_ocupacion: [unoDe(OCUPACIONES, 'Elige una ocupación de la lista.')],
 
     // Dirección
     id_region: [requerido('Selecciona una región.')],

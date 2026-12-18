@@ -252,16 +252,17 @@ const REGLAS: Record<CampoPropiedad, Regla[]> = {
             LIMITES.codigo_interno_corredor,
             'El código interno no puede superar los 50 caracteres.',
         ),
-        patron(
-            /^[\p{L}\p{N}\s/_.-]+$/u,
-            'El código interno solo puede tener letras, números, espacios y - _ . /',
-        ),
+        patron(/^\d+$/, 'El código interno solo puede tener números.'),
     ],
     notas_confidenciales_llaves: [
         maximo(
             LIMITES.notas_confidenciales_llaves,
             'Las notas no pueden superar los 1.000 caracteres.',
         ),
+        (v) =>
+            /[%=!]/.test(v)
+                ? 'Las notas no pueden tener los caracteres % = !'
+                : undefined,
     ],
 };
 

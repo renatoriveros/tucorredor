@@ -122,6 +122,9 @@ carpetas se elimina.
   `id_<relación>` (`id_comuna`, `id_propietario`). Excepción: las tablas de Laravel (`users`,
   `teams`…) y `personas.user_id`.
 - **Región:** no se guarda en `direcciones`; se obtiene desde la comuna (`comunas.id_region`).
+- **Territorio:** las 16 regiones están en `CatalogosSeeder`; las 56 provincias y 346 comunas, en
+  `database/seeders/Datos/TerritorioChile.php`, y las carga `ComunasSeeder` por región + nombre
+  (las comunas que ya existen conservan su id). En el formulario las regiones y comunas van por nombre.
 - **Documentos:** `personas.numero_documento` guarda solo el número (`12345678`) y
   `personas.digito_verificador` el dígito (`5`, `K`). En pasaporte el dígito queda vacío.
   Para mostrarlo: `$persona->documento_formateado` → `12.345.678-5`.

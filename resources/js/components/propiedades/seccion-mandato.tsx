@@ -22,6 +22,9 @@ const TIPOS = {
         'Solo tú puedes vender o arrendar la propiedad hasta la fecha de término (obligatoria).',
 } as const;
 
+/** Teclas que un campo type="number" deja pasar y que no sirven en un porcentaje. */
+const NO_NUMERICOS = ['e', 'E', '+', '-'];
+
 const ATAJOS = [
     { meses: 3, texto: '3 meses' },
     { meses: 6, texto: '6 meses' },
@@ -76,9 +79,16 @@ export default function SeccionMandato({
                     label="Comisión pactada (%)"
                     error={errors.comision_pactada_pct}
                 >
+                    {/* Selector de números: flechas de 0,5 en 0,5 y no deja escribir letras. */}
                     <Input
                         {...campo('comision_pactada_pct')}
-                        inputMode="decimal"
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.5}
+                        onKeyDown={(e) =>
+                            NO_NUMERICOS.includes(e.key) && e.preventDefault()
+                        }
                     />
                 </Campo>
 
@@ -91,7 +101,8 @@ export default function SeccionMandato({
                     <Input
                         {...campo('codigo_interno_corredor')}
                         maxLength={LIMITES.codigo_interno_corredor}
-                        placeholder="Tu código para esta propiedad"
+                        inputMode="numeric"
+                        placeholder="Solo números, ej. 1024"
                     />
                 </Campo>
 
@@ -186,7 +197,7 @@ export default function SeccionMandato({
                         className={cn(selectClass, 'h-auto min-h-20')}
                         maxLength={LIMITES.notas_confidenciales_llaves}
                         rows={3}
-                        placeholder="Solo las verás tú. Ej.: llaves con el conserje, torre B."
+                        placeholder="Solo las verás tú. Ej.: llaves con el conserje, torre B. (sin % = !)"
                     />
                 </Campo>
             </div>

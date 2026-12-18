@@ -47,8 +47,9 @@ class PropiedadService
         return [
             'tiposPropiedad' => TipoPropiedad::activos()->orderBy('nombre')
                 ->get(['id_tipo_propiedad as id', 'nombre']),
-            'regiones' => Region::activas()->orderBy('orden_geografico')
-                ->get(['id_region as id', 'numero', 'nombre']),
+            // Por nombre, como las comunas: es más fácil encontrar la región que por su número.
+            'regiones' => Region::activas()->orderBy('nombre')
+                ->get(['id_region as id', 'nombre']),
             'comunas' => Comuna::activas()->orderBy('nombre')
                 ->get(['id_comuna as id', 'id_region', 'nombre']),
             'caracteristicas' => self::catalogoCaracteristicas(),
@@ -145,7 +146,7 @@ class PropiedadService
 
     /**
      * Sección "Mandato": lo acordado con el dueño. El corredor del mandato es quien capta
-     * (el representante). Sin canje, split_canje_pct no llega y queda el valor por defecto de la tabla.
+     * (el representante). Sin canje, split_canje_pct queda en null.
      *
      * @param  array<string, mixed>  $datos
      */
@@ -155,9 +156,11 @@ class PropiedadService
             'id_corredor_persona_rol' => $idCorredor,
             'estado_mandato' => 'activo',
             ...Arr::only($datos, [
-                'tipo_mandato', 'comision_pactada_pct', 'permite_canje', 'split_canje_pct',
+                'tipo_mandato', 'comision_pactada_pct', 'permite_canje',
                 'fecha_inicio', 'fecha_termino', 'codigo_interno_corredor', 'notas_confidenciales_llaves',
             ]),
+            // Sin canje no hay reparto: null, para que la tabla no muestre un porcentaje que no aplica.
+            'split_canje_pct' => ! empty($datos['permite_canje']) ? $datos['split_canje_pct'] : null,
         ]);
     }
 

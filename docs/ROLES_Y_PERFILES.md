@@ -138,6 +138,9 @@ tener varios en el tiempo (`id_propiedad` se repite).
   `required_if:tipo_mandato,exclusivo`). No hay plazo máximo para no apurar a los corredores.
 - Atajos "3 meses / 6 meses / 1 año" desde la fecha de inicio y el plazo escrito ("6 meses y 3 días"):
   `resources/js/lib/propiedades/plazo.ts`.
+- Sin canje (`permite_canje = 0`), `split_canje_pct` queda en **null**: no hay reparto que guardar.
+  Lo hace `PropiedadService::guardarMandato`; la migración `2026_12_18_000001` dejó la columna
+  aceptando null y pasó a null los mandatos sin canje que ya existían.
 
 **Decidido, pendiente (al hacer "agregar mandato a una propiedad existente"):**
 

@@ -86,7 +86,7 @@ en `lib/personas/reglas-propietario.ts`). El filtro es comodidad; el backend vue
 
 El teléfono se guarda tal como se ve (`+56912345678`), con el código de país.
 
-### 3 c. Datos de la propiedad (rol, año, superficies)
+### 3 c. Datos de la propiedad y del mandato
 
 Mismo enfoque: un filtro impide escribir lo que nunca sirve (`lib/propiedades/filtros.ts`, lo aplica
 `campo()` del hook) y las reglas de `reglas.ts` ↔ `StorePropiedadRequest` revisan al enviar.
@@ -96,6 +96,9 @@ Mismo enfoque: un filtro impide escribir lo que nunca sirve (`lib/propiedades/fi
 | Rol de avalúo (SII)     | `123456-1234`: hasta 6 dígitos, guion, hasta 4 dígitos (máx. 11). **No se repite en la misma comuna** (solo backend; ignora ceros a la izquierda: `04182-003` = `4182-3`) | solo números y un guion; con más de 6 números seguidos el guion se pone solo                                      |
 | Año de construcción     | entre 1800 y el año actual + 5                                                                                                                                            | no se escribe: se elige en `components/selector-anio.tsx` (grilla de 12 años con flechas), así nunca es inválido  |
 | Superficie total / útil | número > 0, máx. 999.999,99 y 2 decimales; la útil no supera la total                                                                                                     | solo números y un separador; la coma se cambia por punto (`75,5` → `75.5`); la unidad `m²` se ve dentro del campo |
+| Comisión pactada        | número > 0, hasta 100 y 2 decimales                                                                                                                                       | selector de números (`type="number"`, flechas de 0,5); no deja escribir `e + -`                                   |
+| Código interno          | solo números, máx. 50 (es la numeración propia de cada corredor; opcional)                                                                                                | solo números                                                                                                      |
+| Notas confidenciales    | máx. 1.000; texto libre salvo `% = !`                                                                                                                                     | se quitan `% = !`                                                                                                 |
 
 ### 4. Datos con dígito verificador (RUT)
 

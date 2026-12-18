@@ -89,8 +89,8 @@ class StorePropiedadRequest extends FormRequest
             'fecha_inicio' => ['required', 'date_format:Y-m-d'],
             // La exclusividad siempre tiene plazo (sin máximo); un mandato abierto puede no tenerlo.
             'fecha_termino' => ['required_if:tipo_mandato,exclusivo', 'nullable', 'date_format:Y-m-d', 'after:fecha_inicio'],
-            'codigo_interno_corredor' => ['nullable', 'string', 'max:50', 'regex:/^[\pL\pN\s\/_.-]+$/u'],
-            'notas_confidenciales_llaves' => ['nullable', 'string', 'max:1000'],
+            'codigo_interno_corredor' => ['nullable', 'string', 'max:50', 'regex:/^\d+$/'],
+            'notas_confidenciales_llaves' => ['nullable', 'string', 'max:1000', 'not_regex:/[%=!]/'],
 
             // propiedad_caracteristicas: solo ids del catálogo, cada una según su tipo de dato
             'caracteristicas' => ['nullable', 'array:'.$this->catalogo()->pluck('id')->implode(',')],
@@ -197,8 +197,9 @@ class StorePropiedadRequest extends FormRequest
             'fecha_termino.date_format' => 'La fecha de término no es válida.',
             'fecha_termino.after' => 'La fecha de término debe ser posterior a la de inicio.',
             'codigo_interno_corredor.max' => 'El código interno no puede superar los 50 caracteres.',
-            'codigo_interno_corredor.regex' => 'El código interno solo puede tener letras, números, espacios y - _ . /',
+            'codigo_interno_corredor.regex' => 'El código interno solo puede tener números.',
             'notas_confidenciales_llaves.max' => 'Las notas no pueden superar los 1.000 caracteres.',
+            'notas_confidenciales_llaves.not_regex' => 'Las notas no pueden tener los caracteres % = !',
 
             'caracteristicas.array' => 'Hay características que no existen en el catálogo.',
             'caracteristicas.*.integer' => ':attribute debe ser un número entero.',

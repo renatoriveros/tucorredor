@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string $comision_pactada_pct
  * @property string|null $notas_confidenciales_llaves Solo para el corredor.
  * @property bool $permite_canje
- * @property string $split_canje_pct % de la comisión para el corredor que trae al cliente.
+ * @property string|null $split_canje_pct % de la comisión para el corredor que trae al cliente; null si no hay canje.
  * @property string $estado_mandato activo | revocado | finalizado_exito | vencido
  * @property Carbon $fecha_inicio
  * @property Carbon|null $fecha_termino

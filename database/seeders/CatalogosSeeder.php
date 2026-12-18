@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Idempotente: inserta o actualiza por su llave primaria (id_region, id_comuna…), así que se puede ejecutar
  * sobre una base nueva o sobre una que ya tiene datos.
+ * Las 16 regiones van aquí; las 56 provincias y 346 comunas las completa ComunasSeeder.
  */
 class CatalogosSeeder extends Seeder
 {
@@ -44,7 +45,7 @@ class CatalogosSeeder extends Seeder
             ['id_comuna' => 1, 'id_provincia' => 1, 'id_region' => 13, 'nombre' => 'Las Condes', 'codigo_postal_default' => null, 'activo' => 1],
             ['id_comuna' => 2, 'id_provincia' => 1, 'id_region' => 13, 'nombre' => 'Providencia', 'codigo_postal_default' => null, 'activo' => 1],
             ['id_comuna' => 3, 'id_provincia' => 1, 'id_region' => 13, 'nombre' => 'Ñuñoa', 'codigo_postal_default' => null, 'activo' => 1],
-            ['id_comuna' => 4, 'id_provincia' => 1, 'id_region' => 13, 'nombre' => 'Santiago Centro', 'codigo_postal_default' => null, 'activo' => 1],
+            ['id_comuna' => 4, 'id_provincia' => 1, 'id_region' => 13, 'nombre' => 'Santiago', 'codigo_postal_default' => null, 'activo' => 1],
             ['id_comuna' => 5, 'id_provincia' => 2, 'id_region' => 13, 'nombre' => 'Colina', 'codigo_postal_default' => null, 'activo' => 1],
             ['id_comuna' => 6, 'id_provincia' => 3, 'id_region' => 5, 'nombre' => 'Viña del Mar', 'codigo_postal_default' => null, 'activo' => 1],
         ]);
@@ -152,6 +153,10 @@ class CatalogosSeeder extends Seeder
             ['id_comuna' => 13, 'id_provincia' => 3, 'id_region' => 5, 'nombre' => 'Valparaíso', 'codigo_postal_default' => null, 'activo' => 1],
             ['id_comuna' => 14, 'id_provincia' => 5, 'id_region' => 8, 'nombre' => 'Concepción', 'codigo_postal_default' => null, 'activo' => 1],
         ]);
+
+        // Las 14 comunas de arriba tienen id fijo (las usan DemoSeeder y los tests); el resto de Chile
+        // se completa por nombre.
+        $this->call(ComunasSeeder::class);
     }
 
     /**

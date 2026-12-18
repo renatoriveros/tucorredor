@@ -72,7 +72,6 @@ export default function SeccionDireccion({
                         opciones={regiones}
                         placeholder="Selecciona una región"
                         sinOpciones="No hay regiones activas"
-                        etiqueta={(r) => `${r.numero} · ${r.nombre}`}
                     />
                 </Campo>
 

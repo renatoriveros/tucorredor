@@ -21,6 +21,16 @@ test('the create form lists property types and comunas', function () {
             ->has('limitesImagenes.maxTotalBytes'));
 });
 
+test('regions are listed alphabetically by name, without their number', function () {
+    $this->actingAs($this->user)
+        ->get($this->rutaCrear())
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('regiones', 16)
+            ->where('regiones.0.nombre', 'Antofagasta')
+            ->where('regiones.1.nombre', 'Arica y Parinacota')
+            ->missing('regiones.0.numero'));
+});
+
 test('required fields are validated and nothing is inserted', function () {
     $this->actingAs($this->user)
         ->post($this->rutaGuardar(), [])

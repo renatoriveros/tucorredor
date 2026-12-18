@@ -107,10 +107,10 @@ class DemoSeeder extends Seeder
         // ---------------------------------------------------------------
         // Mandatos y publicaciones
         // ---------------------------------------------------------------
-        $this->mandato($deptoNunoa, $rolCarla, 'MA-0101', 'exclusivo', 2.00, permiteCanje: true, mesesAtras: 2);
-        $this->mandato($casaProvidencia, $rolCarla, 'MA-0102', 'exclusivo', 2.00, permiteCanje: true, mesesAtras: 4);
-        $this->mandato($oficinaProvidencia, $rolCarla, 'MA-0103', 'abierto', 2.00, permiteCanje: false, mesesAtras: 1);
-        $this->mandato($deptoVina, $rolDiego, 'FC-0045', 'abierto', 2.50, permiteCanje: true, mesesAtras: 5);
+        $this->mandato($deptoNunoa, $rolCarla, '0101', 'exclusivo', 2.00, permiteCanje: true, mesesAtras: 2);
+        $this->mandato($casaProvidencia, $rolCarla, '0102', 'exclusivo', 2.00, permiteCanje: true, mesesAtras: 4);
+        $this->mandato($oficinaProvidencia, $rolCarla, '0103', 'abierto', 2.00, permiteCanje: false, mesesAtras: 1);
+        $this->mandato($deptoVina, $rolDiego, '0045', 'abierto', 2.50, permiteCanje: true, mesesAtras: 5);
 
         $pubNunoa = $this->publicacion($deptoNunoa, $rolCarla, $rolCarla, 'arriendo', 'Depto 2D2B con terraza a pasos de Metro Irarrázaval', 650000, 'CLP', 95000, destacada: true, estado: 'activa', diasAtras: 20);
         $pubCasa = $this->publicacion($casaProvidencia, $rolCarla, $rolCarla, 'venta', 'Casa familiar 4D3B con jardín en barrio Los Jesuitas', 14200, 'UF', 0, destacada: true, estado: 'cerrada_exito', diasAtras: 90);
@@ -361,7 +361,7 @@ class DemoSeeder extends Seeder
             'comision_pactada_pct' => $comision,
             'notas_confidenciales_llaves' => 'Llaves en conserjería (demo).',
             'permite_canje' => $permiteCanje,
-            'split_canje_pct' => 50,
+            'split_canje_pct' => $permiteCanje ? 50 : null,
             'estado_mandato' => 'activo',
             'fecha_inicio' => $this->hoy->copy()->subMonths($mesesAtras),
             'fecha_termino' => $this->hoy->copy()->subMonths($mesesAtras)->addYear(),

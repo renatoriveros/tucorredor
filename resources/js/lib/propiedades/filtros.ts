@@ -46,10 +46,20 @@ export function filtrarSuperficie(valor: string): string {
         : parteEntera;
 }
 
+/** Código interno del corredor: solo números (es la numeración que lleva cada corredor). */
+export const filtrarCodigoInterno = (valor: string): string =>
+    valor.replace(/\D/g, '');
+
+/** Notas confidenciales: texto libre, salvo los caracteres % = ! */
+export const filtrarNotas = (valor: string): string =>
+    valor.replace(/[%=!]/g, '');
+
 export const FILTROS: Partial<
     Record<CampoPropiedad, (valor: string) => string>
 > = {
     rol_avaluo: filtrarRolAvaluo,
     superficie_total_m2: filtrarSuperficie,
     superficie_util_m2: filtrarSuperficie,
+    codigo_interno_corredor: filtrarCodigoInterno,
+    notas_confidenciales_llaves: filtrarNotas,
 };

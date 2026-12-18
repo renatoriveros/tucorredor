@@ -10,7 +10,7 @@ test('the mandate is saved with the property, for the broker who captures it', f
     $this->actingAs($this->user)
         ->post($this->rutaGuardar(), $this->datosPropiedad([
             'fecha_termino' => '2027-06-01',
-            'codigo_interno_corredor' => 'CAP-2026/014',
+            'codigo_interno_corredor' => '2026014',
             'notas_confidenciales_llaves' => 'Llaves con el conserje #2, torre B.',
         ]))
         ->assertSessionHasNoErrors();
@@ -26,10 +26,10 @@ test('the mandate is saved with the property, for the broker who captures it', f
         ->and($mandato->estado_mandato)->toBe('activo')
         ->and(substr($mandato->fecha_inicio, 0, 10))->toBe('2026-12-01')
         ->and(substr($mandato->fecha_termino, 0, 10))->toBe('2027-06-01')
-        ->and($mandato->codigo_interno_corredor)->toBe('CAP-2026/014');
+        ->and($mandato->codigo_interno_corredor)->toBe('2026014');
 });
 
-test('without canje the split is not required and keeps the table default', function () {
+test('without canje the split is not required and is saved as null', function () {
     $this->actingAs($this->user)
         ->post($this->rutaGuardar(), $this->datosPropiedad(['permite_canje' => '0', 'split_canje_pct' => '']))
         ->assertSessionHasNoErrors();
@@ -37,7 +37,7 @@ test('without canje the split is not required and keeps the table default', func
     $mandato = DB::table('mandatos_propiedad')->first();
 
     expect((bool) $mandato->permite_canje)->toBeFalse()
-        ->and((float) $mandato->split_canje_pct)->toBe(50.0);
+        ->and($mandato->split_canje_pct)->toBeNull();
 });
 
 test('mandate data is validated like the frontend', function (array $cambios, string $campo, string $mensaje) {
@@ -60,7 +60,8 @@ test('mandate data is validated like the frontend', function (array $cambios, st
     'inicio mal escrito' => [['fecha_inicio' => '01-12-2026'], 'fecha_inicio', 'La fecha de inicio no es válida.'],
     'exclusivo sin término' => [['fecha_termino' => ''], 'fecha_termino', 'Un mandato exclusivo necesita fecha de término: indica hasta cuándo dura la exclusividad.'],
     'término antes del inicio' => [['fecha_termino' => '2026-11-30'], 'fecha_termino', 'La fecha de término debe ser posterior a la de inicio.'],
-    'código con símbolos' => [['codigo_interno_corredor' => 'CAP#1'], 'codigo_interno_corredor', 'El código interno solo puede tener letras, números, espacios y - _ . /'],
+    'código con letras' => [['codigo_interno_corredor' => 'CAP-1'], 'codigo_interno_corredor', 'El código interno solo puede tener números.'],
+    'notas con % = !' => [['notas_confidenciales_llaves' => 'Clave 50% = 1234!'], 'notas_confidenciales_llaves', 'Las notas no pueden tener los caracteres % = !'],
     'notas muy largas' => [['notas_confidenciales_llaves' => str_repeat('a', 1001)], 'notas_confidenciales_llaves', 'Las notas no pueden superar los 1.000 caracteres.'],
 ]);
 

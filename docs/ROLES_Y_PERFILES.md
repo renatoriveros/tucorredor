@@ -174,6 +174,14 @@ Ningún aviso sale en la vitrina sin que lo apruebe un **Administrador** (equipo
   título, la descripción o las fotos, vuelve a `en_revision` y sale de la vitrina hasta que lo aprueben.
 - Lógica: `RevisionPublicacionService`. Los avisos ya activos antes de este cambio se dieron por aprobados.
 
+## Vitrina pública (portada `/`, hecho, versión básica)
+
+Cualquiera la ve, sin iniciar sesión (`VitrinaController`, `VitrinaService`, `pages/vitrina/index.tsx`).
+Muestra solo avisos **aprobados** (`activa`) de propiedades **no dadas de baja**, del más reciente al
+más antiguo, 12 por página, con filtro por operación, tipo y comuna (en la URL: `?operacion=venta&comuna=13`).
+Nunca muestra el corredor, el dueño ni el número de la dirección; la calle solo si el corredor lo autorizó.
+Pendiente: ficha de cada aviso (`/propiedades/{slug}`), contacto al corredor y mapa.
+
 ## Mandatos: exclusivo y abierto
 
 Un mandato (`mandatos_propiedad`) es lo que el dueño acordó con un corredor. Una propiedad puede

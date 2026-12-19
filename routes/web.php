@@ -3,13 +3,12 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\Teams\TeamInvitationController;
+use App\Http\Controllers\VitrinaController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
-// La raíz no tiene página propia: invitados van al login y usuarios autenticados a su dashboard.
-Route::get('/', fn () => auth()->check()
-    ? redirect()->route('dashboard')
-    : redirect()->route('login'))->name('home');
+// La raíz es la vitrina pública: los avisos aprobados, sin iniciar sesión (VitrinaController).
+Route::get('/', VitrinaController::class)->middleware('throttle:120,1')->name('home');
 
 // "¿Con qué perfil quieres entrar?" y cambio de perfil desde el menú (ver docs/ROLES_Y_PERFILES.md).
 Route::middleware(['auth', 'verified'])->group(function () {

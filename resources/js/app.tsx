@@ -12,7 +12,7 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'welcome':
+            case name.startsWith('vitrina/'): // pública: trae su propia barra
                 return null;
             case name.startsWith('auth/'):
             case name === 'perfiles/elegir': // se ve igual que el login

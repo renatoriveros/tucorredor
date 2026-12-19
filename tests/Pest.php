@@ -20,7 +20,7 @@ pest()->extend(TestCase::class)
     ->in('Feature');
 
 // Tests del módulo de propiedades del corredor: catálogos, usuario, propietario y datos válidos listos.
-pest()->use(PreparaPropiedades::class)->in('Feature/Corredor/Propiedades', 'Feature/Admin');
+pest()->use(PreparaPropiedades::class)->in('Feature/Corredor/Propiedades', 'Feature/Admin', 'Feature/Vitrina');
 
 /*
 |--------------------------------------------------------------------------

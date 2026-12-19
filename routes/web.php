@@ -7,8 +7,14 @@ use App\Http\Controllers\VitrinaController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
-// La raíz es la vitrina pública: los avisos aprobados, sin iniciar sesión (VitrinaController).
-Route::get('/', VitrinaController::class)->middleware('throttle:120,1')->name('home');
+// Vitrina pública, sin iniciar sesión (VitrinaController): portada, ficha de cada aviso y contacto.
+Route::middleware('throttle:120,1')->group(function () {
+    Route::get('/', [VitrinaController::class, 'index'])->name('home');
+    Route::get('propiedades/{publicacion:slug}', [VitrinaController::class, 'show'])->name('vitrina.show');
+});
+// Pocos envíos por minuto: es un formulario público.
+Route::post('propiedades/{publicacion:slug}/consultas', [VitrinaController::class, 'consultar'])
+    ->middleware('throttle:5,1')->name('vitrina.consultar');
 
 // "¿Con qué perfil quieres entrar?" y cambio de perfil desde el menú (ver docs/ROLES_Y_PERFILES.md).
 Route::middleware(['auth', 'verified'])->group(function () {

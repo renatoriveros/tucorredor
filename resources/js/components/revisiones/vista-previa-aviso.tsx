@@ -2,12 +2,14 @@
  * El aviso como se verá en la vitrina, para que el Administrador lo revise: fotos, precio, datos,
  * características y descripción. Muestra además lo que el público no ve (dirección exacta si el
  * corredor no la autorizó, y quién es el corredor), marcado como tal.
+ * La galería y las características son las mismas de la ficha pública (components/vitrina/).
  * Datos: RevisionPublicacionService::detalle. Página: pages/admin/revisiones/show.tsx.
  */
 import { EyeOff, MapPin, Ruler, UserRound } from 'lucide-react';
-import { useState } from 'react';
 import { precioLegible, textoDe, TIPOS_OPERACION } from '@/lib/propiedades';
-import { cn } from '@/lib/utils';
+import CaracteristicasAviso from '@/components/vitrina/caracteristicas-aviso';
+import type { Caracteristica } from '@/components/vitrina/caracteristicas-aviso';
+import GaleriaFotos from '@/components/vitrina/galeria-fotos';
 
 export type DetalleAviso = {
     id: number;
@@ -27,12 +29,7 @@ export type DetalleAviso = {
     region: string;
     corredor: string | null;
     fotos: string[];
-    caracteristicas: {
-        categoria: string;
-        nombre: string;
-        valor: string;
-        unidad: string | null;
-    }[];
+    caracteristicas: Caracteristica[];
     historial: {
         resultado: string;
         motivo: string | null;
@@ -41,57 +38,12 @@ export type DetalleAviso = {
     }[];
 };
 
-/** "si"/"no" del catálogo se leen como Sí / No; el resto con su unidad. */
-const valorLegible = (c: DetalleAviso['caracteristicas'][number]) =>
-    c.valor === 'si'
-        ? 'Sí'
-        : c.valor === 'no'
-          ? 'No'
-          : `${c.valor}${c.unidad ? ` ${c.unidad}` : ''}`;
-
 export default function VistaPreviaAviso({ aviso }: { aviso: DetalleAviso }) {
-    const [foto, setFoto] = useState(0);
     const gastos = Number(aviso.gastos_comunes);
-    const porCategoria = Object.groupBy(
-        aviso.caracteristicas,
-        (c) => c.categoria,
-    );
 
     return (
         <article className="space-y-6">
-            <div className="space-y-2">
-                <div className="aspect-[16/9] overflow-hidden rounded-xl bg-muted">
-                    {aviso.fotos[foto] && (
-                        <img
-                            src={aviso.fotos[foto]}
-                            alt={`Foto ${foto + 1} de ${aviso.titulo}`}
-                            className="size-full object-cover"
-                        />
-                    )}
-                </div>
-                <div className="flex gap-2 overflow-x-auto">
-                    {aviso.fotos.map((url, i) => (
-                        <button
-                            key={url}
-                            type="button"
-                            onClick={() => setFoto(i)}
-                            aria-label={`Ver foto ${i + 1}`}
-                            className={cn(
-                                'size-16 shrink-0 overflow-hidden rounded-md border-2',
-                                i === foto
-                                    ? 'border-brand-amber'
-                                    : 'border-transparent',
-                            )}
-                        >
-                            <img
-                                src={url}
-                                alt=""
-                                className="size-full object-cover"
-                            />
-                        </button>
-                    ))}
-                </div>
-            </div>
+            <GaleriaFotos fotos={aviso.fotos} titulo={aviso.titulo} />
 
             <div className="space-y-2">
                 <p className="text-sm font-medium text-muted-foreground uppercase">
@@ -149,26 +101,7 @@ export default function VistaPreviaAviso({ aviso }: { aviso: DetalleAviso }) {
                 )}
             </div>
 
-            {aviso.caracteristicas.length > 0 && (
-                <section className="space-y-3">
-                    <h3 className="font-semibold">Características</h3>
-                    {Object.entries(porCategoria).map(([categoria, lista]) => (
-                        <div key={categoria}>
-                            <p className="mb-1 text-xs font-medium text-muted-foreground uppercase">
-                                {categoria}
-                            </p>
-                            <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                                {lista?.map((c) => (
-                                    <li key={c.nombre}>
-                                        {c.nombre}:{' '}
-                                        <strong>{valorLegible(c)}</strong>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
-                </section>
-            )}
+            <CaracteristicasAviso caracteristicas={aviso.caracteristicas} />
 
             <section className="space-y-2">
                 <h3 className="font-semibold">Descripción</h3>

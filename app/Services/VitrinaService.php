@@ -11,12 +11,12 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Vitrina pública (portada): los avisos aprobados por un Administrador, con un filtro simple
- * (operación, tipo y comuna). La ve cualquiera, sin iniciar sesión.
+ * Vitrina pública: la portada con los avisos aprobados por un Administrador y su filtro simple
+ * (operación, tipo y comuna), y la ficha de cada aviso. La ve cualquiera, sin iniciar sesión.
  *
  * Tablas: publicaciones_propiedad (estado activa) → propiedades (activa) → tipos_propiedad,
  * direcciones → comunas, propiedad_multimedia (portada).
- * Controlador: VitrinaController · Página: pages/vitrina/index.tsx.
+ * Controlador: VitrinaController · Páginas: pages/vitrina/index.tsx y show.tsx.
  * Privacidad: nunca sale el corredor, el dueño ni la calle si el corredor no autorizó mostrarla.
  */
 class VitrinaService
@@ -43,6 +43,54 @@ class VitrinaService
             ->through(fn (PublicacionPropiedad $a) => $this->tarjeta($a));
 
         return ['avisos' => $avisos, 'filtros' => $filtros, 'opciones' => $this->opciones()];
+    }
+
+    /**
+     * ¿El aviso se puede ver en público? Si no (dado de baja, de vuelta en revisión o cerrado), su
+     * ficha muestra "ya no está disponible" en vez de sus datos.
+     */
+    public function avisoPublico(PublicacionPropiedad $aviso): bool
+    {
+        return $this->publicados()->whereKey($aviso->id_publicacion)->exists();
+    }
+
+    /**
+     * La ficha pública: lo que cualquiera ve de un aviso. La vista previa del Administrador
+     * (RevisionPublicacionService::detalle) parte de aquí y le suma los datos privados.
+     *
+     * @return array<string, mixed>
+     */
+    public function ficha(PublicacionPropiedad $aviso): array
+    {
+        $aviso->loadMissing(['propiedad.tipo', 'propiedad.direccion.comuna.region', 'propiedad.multimedia', 'propiedad.caracteristicas.caracteristica']);
+        $p = $aviso->propiedad;
+        $d = $p->direccion;
+
+        return [
+            'slug' => $aviso->slug,
+            'titulo' => $aviso->titulo,
+            'descripcion' => $aviso->descripcion,
+            'operacion' => $aviso->operacion,
+            'precio' => $aviso->precio,
+            'moneda' => $aviso->tipo_moneda_precio,
+            'gastos_comunes' => $aviso->gastos_comunes_referenciales,
+            'tipo' => $p->tipo->nombre,
+            'superficie_total_m2' => $p->superficie_total_m2,
+            'superficie_util_m2' => $p->superficie_util_m2,
+            'calle' => $aviso->mostrar_direccion_exacta ? $d->calle : null,
+            'comuna' => $d->comuna->nombre,
+            'region' => $d->comuna->region->nombre,
+            'publicado' => $aviso->fecha_publicacion?->toIso8601String(),
+            'fotos' => $p->multimedia->where('tipo_media', 'imagen')->sortBy('orden')->pluck('url')->values()->all(),
+            'caracteristicas' => $p->caracteristicas
+                ->sortBy(fn ($c) => [$c->caracteristica->categoria, $c->caracteristica->nombre])
+                ->map(fn ($c) => [
+                    'categoria' => $c->caracteristica->categoria,
+                    'nombre' => $c->caracteristica->nombre,
+                    'valor' => $c->valor,
+                    'unidad' => $c->caracteristica->unidad_medida,
+                ])->values()->all(),
+        ];
     }
 
     /**

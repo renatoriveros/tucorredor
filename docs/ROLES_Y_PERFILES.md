@@ -180,7 +180,16 @@ Cualquiera la ve, sin iniciar sesión (`VitrinaController`, `VitrinaService`, `p
 Muestra solo avisos **aprobados** (`activa`) de propiedades **no dadas de baja**, del más reciente al
 más antiguo, 12 por página, con filtro por operación, tipo y comuna (en la URL: `?operacion=venta&comuna=13`).
 Nunca muestra el corredor, el dueño ni el número de la dirección; la calle solo si el corredor lo autorizó.
-Pendiente: ficha de cada aviso (`/propiedades/{slug}`), contacto al corredor y mapa.
+- **Ficha** (`/propiedades/{slug}`): galería, precio, datos, descripción y características. Si el aviso
+  ya no está publicado responde 404 con "Este aviso ya no está disponible". La galería y las
+  características son los mismos componentes que usa la vista previa del Administrador.
+- **Contactar al corredor**: formulario sin cuenta (nombre, correo, teléfono opcional, mensaje y
+  aceptar compartir los datos), máx. 5 envíos por minuto. Se guarda en `consultas_aviso`.
+- **Consultas** (menú del corredor, `/{equipo}/corredor/consultas`): las consultas de los avisos de sus
+  propiedades, con pestañas Todas / Sin leer, marcar leída y responder por correo o teléfono.
+  Todavía no se envía correo al corredor (llegará con el VPS).
+
+Pendiente: mapa, SEO y agenda de visitas.
 
 ## Mandatos: exclusivo y abierto
 

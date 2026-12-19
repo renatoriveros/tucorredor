@@ -7,6 +7,7 @@ import {
     Building2,
     CalendarDays,
     Handshake,
+    Inbox,
     List,
     Pencil,
     PlusCircle,
@@ -18,6 +19,7 @@ import {
     create as crearPropiedad,
     index as verPropiedades,
 } from '@/routes/corredor/propiedades';
+import { index as verConsultas } from '@/routes/corredor/consultas';
 import type { NavItem } from '@/types';
 
 export function menuCorredor(team: string): NavItem[] {
@@ -57,6 +59,12 @@ export function menuCorredor(team: string): NavItem[] {
                     disabled: true,
                 },
             ],
+        },
+        {
+            // Lo que preguntan las visitas desde la ficha pública de sus avisos.
+            title: 'Consultas',
+            href: verConsultas(team),
+            icon: Inbox,
         },
         {
             title: 'Mesa de Negociación (Deal Room)',

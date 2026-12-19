@@ -131,7 +131,7 @@ export default function Vitrina({
                 ) : (
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {avisos.data.map((a) => (
-                            <TarjetaAviso key={a.slug ?? a.titulo} aviso={a} />
+                            <TarjetaAviso key={a.slug} aviso={a} />
                         ))}
                     </div>
                 )}

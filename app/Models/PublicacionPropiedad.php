@@ -86,6 +86,12 @@ class PublicacionPropiedad extends Model
         return $this->belongsTo(Propiedad::class, 'id_propiedad', 'id_propiedad');
     }
 
+    /** @return HasMany<ConsultaAviso, $this> */
+    public function consultas(): HasMany
+    {
+        return $this->hasMany(ConsultaAviso::class, 'id_publicacion', 'id_publicacion');
+    }
+
     /** @return HasMany<RevisionPublicacion, $this> */
     public function revisiones(): HasMany
     {

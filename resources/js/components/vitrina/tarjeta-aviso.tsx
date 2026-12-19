@@ -1,13 +1,16 @@
 /**
  * Tarjeta de un aviso en la vitrina pública: foto de portada, tipo y operación, título, precio,
  * comuna (y la calle solo si el corredor lo autorizó) y superficie.
+ * Toda la tarjeta abre la ficha del aviso (/propiedades/{slug}).
  * Datos: VitrinaService::tarjeta. La usa pages/vitrina/index.tsx.
  */
+import { Link } from '@inertiajs/react';
 import { Building2, MapPin, Ruler } from 'lucide-react';
 import { precioLegible, textoDe, TIPOS_OPERACION } from '@/lib/propiedades';
+import { show } from '@/routes/vitrina';
 
 export type AvisoVitrina = {
-    slug: string | null;
+    slug: string;
     titulo: string;
     operacion: string;
     precio: string;
@@ -24,7 +27,10 @@ export default function TarjetaAviso({ aviso }: { aviso: AvisoVitrina }) {
     const gastos = Number(aviso.gastos_comunes);
 
     return (
-        <article className="overflow-hidden rounded-xl border bg-card transition hover:shadow-md">
+        <Link
+            href={show.url(aviso.slug)}
+            className="block overflow-hidden rounded-xl border bg-card transition hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
             <div className="flex aspect-[4/3] items-center justify-center bg-muted">
                 {aviso.portada ? (
                     <img
@@ -72,6 +78,6 @@ export default function TarjetaAviso({ aviso }: { aviso: AvisoVitrina }) {
                     </li>
                 </ul>
             </div>
-        </article>
+        </Link>
     );
 }

@@ -23,6 +23,8 @@ class RevisionPublicacionService
 {
     public const POR_PAGINA = 15;
 
+    public function __construct(private readonly VitrinaService $vitrina) {}
+
     /**
      * El corredor envía (o reenvía, tras un rechazo) el aviso más reciente de una propiedad.
      */
@@ -137,36 +139,17 @@ class RevisionPublicacionService
      */
     public function detalle(PublicacionPropiedad $aviso): array
     {
-        $aviso->load(['propiedad.tipo', 'propiedad.direccion.comuna.region', 'propiedad.multimedia', 'propiedad.caracteristicas.caracteristica', 'corredor.persona', 'revisiones.revisor.persona']);
-        $p = $aviso->propiedad;
-        $d = $p->direccion;
+        $aviso->load(['corredor.persona', 'revisiones.revisor.persona']);
+        $d = $aviso->propiedad->direccion;
 
         return [
+            ...$this->vitrina->ficha($aviso),
             'id' => $aviso->id_publicacion,
             'estado' => $aviso->estado_publicacion,
-            'titulo' => $aviso->titulo,
-            'descripcion' => $aviso->descripcion,
-            'operacion' => $aviso->operacion,
-            'precio' => $aviso->precio,
-            'moneda' => $aviso->tipo_moneda_precio,
-            'gastos_comunes' => $aviso->gastos_comunes_referenciales,
             'mostrar_direccion_exacta' => $aviso->mostrar_direccion_exacta,
-            'tipo' => $p->tipo->nombre,
-            'superficie_total_m2' => $p->superficie_total_m2,
-            'superficie_util_m2' => $p->superficie_util_m2,
+            // Lo privado: solo lo ve el revisor.
             'direccion' => trim("{$d->calle} {$d->numero}".($d->depto_casa_oficina ? ", {$d->depto_casa_oficina}" : '')),
-            'comuna' => $d->comuna->nombre,
-            'region' => $d->comuna->region->nombre,
             'corredor' => $aviso->corredor?->persona->nombre_completo,
-            'fotos' => $p->multimedia->where('tipo_media', 'imagen')->pluck('url')->values()->all(),
-            'caracteristicas' => $p->caracteristicas
-                ->sortBy(fn ($c) => [$c->caracteristica->categoria, $c->caracteristica->nombre])
-                ->map(fn ($c) => [
-                    'categoria' => $c->caracteristica->categoria,
-                    'nombre' => $c->caracteristica->nombre,
-                    'valor' => $c->valor,
-                    'unidad' => $c->caracteristica->unidad_medida,
-                ])->values()->all(),
             'historial' => $aviso->revisiones->sortByDesc('id_revision_publicacion')->map(fn (RevisionPublicacion $r) => [
                 'resultado' => $r->resultado,
                 'motivo' => $r->motivo,

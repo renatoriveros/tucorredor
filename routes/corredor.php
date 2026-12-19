@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Corredor\ConsultaController;
 use App\Http\Controllers\Corredor\PropiedadController;
 use App\Http\Controllers\Corredor\PropietarioController;
 use App\Http\Middleware\EnsureTeamMembership;
@@ -29,6 +30,11 @@ Route::prefix('{current_team}/corredor')
             ->middleware('throttle:20,1')->name('propiedades.destroy');
         Route::patch('propiedades/{propiedad}/reactivar', [PropiedadController::class, 'reactivar'])
             ->middleware('throttle:20,1')->name('propiedades.reactivar');
+        // Consultas que dejan las visitas en la ficha pública de sus avisos.
+        Route::get('consultas', [ConsultaController::class, 'index'])->name('consultas.index');
+        Route::patch('consultas/{consulta}', [ConsultaController::class, 'marcar'])
+            ->middleware('throttle:60,1')->name('consultas.marcar');
+
         // El aviso va a la fila del Administrador; sale en la vitrina cuando lo aprueba.
         Route::post('propiedades/{propiedad}/enviar-revision', [PropiedadController::class, 'enviarRevision'])
             ->middleware('throttle:20,1')->name('propiedades.enviar-revision');

@@ -14,7 +14,7 @@ import {
     TIPOS_SERVICIO,
 } from '@/lib/propiedades';
 import type { ServicioForm } from '@/lib/propiedades';
-import { Campo, ConUnidad, ELEGIDO, Seccion } from '../campos';
+import { Campo, ConUnidad, ELEGIDO, hayErrorEn, Seccion } from '../campos';
 import { BotonAgregar, FilaLegal, ListaOpciones } from './fila-legal';
 
 export default function SeccionServicios({
@@ -41,6 +41,9 @@ export default function SeccionServicios({
         <Seccion
             titulo="Servicios básicos"
             descripcion="Sirve para mostrarle al comprador o arrendatario que la propiedad no tiene deudas."
+            plegable
+            abierta={formulario.editando}
+            conError={hayErrorEn(formulario.errors, ['servicios'])}
         >
             {filas.map((s, i) => {
                 const conDeuda =

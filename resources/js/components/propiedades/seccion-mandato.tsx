@@ -14,7 +14,19 @@ import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-pro
 import { LIMITES } from '@/lib/propiedades';
 import { describirPlazo, sumarMeses } from '@/lib/propiedades/plazo';
 import { cn } from '@/lib/utils';
-import { Campo, Seccion, selectClass, soloNumeros } from './campos';
+import { Campo, hayErrorEn, Seccion, selectClass, soloNumeros } from './campos';
+
+/** Campos de esta tarjeta: si alguno tiene error, la tarjeta se abre. */
+const CAMPOS = [
+    'tipo_mandato',
+    'comision_pactada_pct',
+    'permite_canje',
+    'split_canje_pct',
+    'fecha_inicio',
+    'fecha_termino',
+    'codigo_interno_corredor',
+    'notas_confidenciales_llaves',
+];
 
 const TIPOS = {
     abierto: 'El dueño puede trabajar también con otros corredores.',
@@ -42,7 +54,10 @@ export default function SeccionMandato({
         <Seccion
             id="seccion-mandato"
             titulo="Mandato"
-            descripcion="Lo que acordaste con el dueño al captar la propiedad."
+            descripcion="Lo que acordaste con el dueño. Ya viene con valores por defecto: abierto, 2 % de comisión, canje al 50 % y desde hoy."
+            plegable
+            abierta={formulario.editando}
+            conError={hayErrorEn(errors, CAMPOS)}
         >
             <div className="grid gap-4 md:grid-cols-2">
                 <Campo

@@ -6,7 +6,7 @@
 import { Input } from '@/components/ui/input';
 import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
 import { montoChileno } from '@/lib/propiedades';
-import { Campo, ConUnidad, Seccion } from '../campos';
+import { Campo, ConUnidad, hayErrorEn, Seccion } from '../campos';
 
 export default function SeccionInscripcion({
     formulario,
@@ -19,6 +19,15 @@ export default function SeccionInscripcion({
         <Seccion
             titulo="Inscripción y avalúo"
             descripcion="Los datos del certificado de dominio vigente. Si completas uno de la inscripción, completa los cuatro."
+            plegable
+            abierta={formulario.editando}
+            conError={hayErrorEn(errors, [
+                'conservador',
+                'inscripcion_fojas',
+                'inscripcion_numero',
+                'inscripcion_anio',
+                'avaluo_fiscal',
+            ])}
         >
             <div className="grid gap-4 md:grid-cols-4">
                 <Campo

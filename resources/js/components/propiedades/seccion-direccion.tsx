@@ -1,36 +1,28 @@
 /**
- * Sección "Dirección": tabla direcciones.
- * La región no se guarda como columna: se elige para filtrar las comunas (comunas.id_region).
+ * Tarjeta plegable "Más datos de la dirección": tabla direcciones (depto, villa, código postal,
+ * referencia y coordenadas). Todo opcional: región, comuna, calle y número están en "Lo esencial".
  */
-import { useMemo } from 'react';
 import { Input } from '@/components/ui/input';
 import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
 import { LIMITES } from '@/lib/propiedades';
-import type { OpcionesPropiedad } from '@/lib/propiedades';
-import { Campo, Seccion, Selector } from './campos';
+import { Campo, hayErrorEn, Seccion } from './campos';
 
 type Props = {
     formulario: FormularioPropiedad;
-    regiones: OpcionesPropiedad['regiones'];
-    comunas: OpcionesPropiedad['comunas'];
 };
+
+/** Campos de esta tarjeta: si alguno tiene error, la tarjeta se abre. */
+const CAMPOS = [
+    'depto_casa_oficina',
+    'villa_condominio',
+    'codigo_postal',
+    'referencia',
+    'latitud',
+    'longitud',
+];
 
 /** Campos de texto libre de la dirección: nombre, etiqueta, ancho y ejemplo. */
 const TEXTOS = [
-    {
-        nombre: 'calle',
-        label: 'Calle',
-        ancho: 'md:col-span-4',
-        ejemplo: 'Av. Apoquindo',
-        requerido: true,
-    },
-    {
-        nombre: 'numero',
-        label: 'Número',
-        ancho: 'md:col-span-2',
-        ejemplo: '4700 o S/N',
-        requerido: true,
-    },
     {
         nombre: 'depto_casa_oficina',
         label: 'Depto / casa / oficina',
@@ -45,63 +37,25 @@ const TEXTOS = [
     },
 ] as const;
 
-export default function SeccionDireccion({
-    formulario,
-    regiones,
-    comunas,
-}: Props) {
+export default function SeccionDireccion({ formulario }: Props) {
     const { campo, errors, data } = formulario;
 
-    const comunasDeRegion = useMemo(
-        () => comunas.filter((c) => String(c.id_region) === data.id_region),
-        [comunas, data.id_region],
-    );
-
     return (
-        <Seccion titulo="Dirección">
+        <Seccion
+            titulo="Más datos de la dirección"
+            descripcion="Depto, villa o condominio, código postal, referencia y coordenadas."
+            plegable
+            abierta={formulario.editando}
+            conError={hayErrorEn(errors, CAMPOS)}
+        >
             <div className="grid gap-4 md:grid-cols-6">
-                <Campo
-                    id="id_region"
-                    label="Región"
-                    error={errors.id_region}
-                    className="md:col-span-3"
-                >
-                    <Selector
-                        {...campo('id_region')}
-                        aria-required
-                        opciones={regiones}
-                        placeholder="Selecciona una región"
-                        sinOpciones="No hay regiones activas"
-                    />
-                </Campo>
-
-                <Campo
-                    id="id_comuna"
-                    label="Comuna"
-                    error={errors.id_comuna}
-                    className="md:col-span-3"
-                >
-                    <Selector
-                        {...campo('id_comuna')}
-                        aria-required
-                        disabled={!data.id_region}
-                        opciones={comunasDeRegion}
-                        placeholder={
-                            data.id_region
-                                ? 'Selecciona una comuna'
-                                : 'Primero elige una región'
-                        }
-                        sinOpciones="No hay comunas registradas en esta región"
-                    />
-                </Campo>
-
                 {TEXTOS.map((t) => (
                     <Campo
                         key={t.nombre}
                         id={t.nombre}
                         label={t.label}
                         error={errors[t.nombre]}
-                        opcional={!('requerido' in t)}
+                        opcional
                         largo={data[t.nombre].length}
                         limite={LIMITES[t.nombre]}
                         className={t.ancho}
@@ -109,7 +63,6 @@ export default function SeccionDireccion({
                         <Input
                             {...campo(t.nombre)}
                             maxLength={LIMITES[t.nombre]}
-                            aria-required={'requerido' in t}
                             placeholder={t.ejemplo}
                         />
                     </Campo>

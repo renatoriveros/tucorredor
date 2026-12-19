@@ -61,7 +61,7 @@ class StorePropiedadRequest extends FormRequest
                 'required', 'integer',
                 Rule::exists('tipos_propiedad', 'id_tipo_propiedad')->where('activo', true),
             ],
-            'rol_avaluo' => ['nullable', 'string', 'max:11', 'regex:'.self::ROL_AVALUO, $this->rolNoRepetido(...)],
+            'rol_avaluo' => ['required', 'string', 'max:11', 'regex:'.self::ROL_AVALUO, $this->rolNoRepetido(...)],
             'superficie_total_m2' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999.99'],
             'superficie_util_m2' => ['nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999.99', 'lte:superficie_total_m2'],
             'anio_construccion' => ['nullable', 'integer', 'min:1800', 'max:'.$this->anioMaximo()],
@@ -137,6 +137,7 @@ class StorePropiedadRequest extends FormRequest
             'id_tipo_propiedad.integer' => 'Selecciona un tipo de propiedad válido.',
             'id_tipo_propiedad.exists' => 'El tipo de propiedad seleccionado no es válido.',
 
+            'rol_avaluo.required' => 'Ingresa el rol de avalúo (SII).',
             'rol_avaluo.max' => 'El rol de avalúo no puede superar los 11 caracteres.',
             'rol_avaluo.regex' => 'El rol de avalúo debe tener el formato 12345-678 (solo números y un guion).',
 

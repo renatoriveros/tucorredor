@@ -1,7 +1,8 @@
 /**
  * Formulario de inmueble en 3 pasos (lib/propiedades/pasos.ts), el mismo para crear y para editar:
  *
- *   1. La propiedad: datos, operación y precio, mandato, dirección y características.
+ *   1. La propiedad: "Lo esencial" (lo mínimo para crearla) y tarjetas plegables con lo demás
+ *      (aviso, más datos, dirección, mandato y características), que se completan después.
  *   2. Fotos.
  *   3. Antecedentes legales: inscripción y avalúo, seguros y servicios básicos (opcional).
  *
@@ -20,6 +21,7 @@ import PasosPropiedad from './pasos-propiedad';
 import SeccionCaracteristicas from './seccion-caracteristicas';
 import SeccionDatosPropiedad from './seccion-datos-propiedad';
 import SeccionDireccion from './seccion-direccion';
+import SeccionEsencial from './seccion-esencial';
 import SeccionImagenes from './seccion-imagenes';
 import SeccionMandato from './seccion-mandato';
 import SeccionPublicacion from './seccion-publicacion';
@@ -98,21 +100,20 @@ export default function FormularioInmueble({
                     className="space-y-6"
                 >
                     <Paso numero={1} actual={paso}>
-                        <SeccionDatosPropiedad
+                        <SeccionEsencial
                             formulario={formulario}
                             team={team}
                             tiposPropiedad={tiposPropiedad}
+                            regiones={regiones}
+                            comunas={comunas}
                         />
                         <SeccionPublicacion
                             formulario={formulario}
                             aviso={edicion?.aviso}
                         />
+                        <SeccionDatosPropiedad formulario={formulario} />
+                        <SeccionDireccion formulario={formulario} />
                         <SeccionMandato formulario={formulario} />
-                        <SeccionDireccion
-                            formulario={formulario}
-                            regiones={regiones}
-                            comunas={comunas}
-                        />
                         <SeccionCaracteristicas
                             formulario={formulario}
                             caracteristicas={caracteristicas}

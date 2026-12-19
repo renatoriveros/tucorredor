@@ -70,15 +70,22 @@ class UpdatePropiedadRequest extends StorePropiedadRequest
     public function after(): array
     {
         return [function (Validator $validator) {
-            /** @var Propiedad $propiedad */
-            $propiedad = $this->route('propiedad');
-            $publicada = $propiedad->publicacionActual?->estado_publicacion === PublicacionPropiedad::ACTIVA;
             $fotos = count($this->fotosConservadas()) + count((array) $this->file('imagenes', []));
 
-            if (($this->boolean('enviar_revision') || $publicada) && $fotos === 0) {
+            if ($this->avisoCompleto() && $fotos === 0) {
                 $validator->errors()->add('imagenes', self::FOTO_PARA_REVISION);
             }
         }];
+    }
+
+    /** Un aviso ya publicado sigue completo al editarlo, aunque no se marque "Enviar a revisión". */
+    protected function avisoCompleto(): bool
+    {
+        /** @var Propiedad $propiedad */
+        $propiedad = $this->route('propiedad');
+
+        return parent::avisoCompleto()
+            || $propiedad->publicacionActual?->estado_publicacion === PublicacionPropiedad::ACTIVA;
     }
 
     /**

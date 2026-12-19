@@ -57,6 +57,29 @@ test('an offer without photos cannot be sent to review', function () {
     expect(DB::table('propiedades')->count())->toBe(0);
 });
 
+test('a quick draft can be saved without title or description', function () {
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad(['titulo' => '', 'descripcion' => '', 'enviar_revision' => '0']))
+        ->assertSessionHasNoErrors();
+
+    $aviso = DB::table('publicaciones_propiedad')->first();
+
+    expect($aviso->estado_publicacion)->toBe('borrador')
+        ->and($aviso->titulo)->toBeNull()
+        ->and($aviso->descripcion)->toBeNull();
+});
+
+test('title and description are required to send the listing to review', function () {
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad(['titulo' => '', 'descripcion' => '', 'enviar_revision' => '1']))
+        ->assertSessionHasErrors([
+            'titulo' => 'Para enviar el aviso a revisión ingresa el título.',
+            'descripcion' => 'Para enviar el aviso a revisión ingresa la descripción.',
+        ]);
+
+    expect(DB::table('propiedades')->count())->toBe(0);
+});
+
 test('offer fields are validated with spanish messages and nothing is saved', function (array $datos, string $campo, string $mensaje) {
     $this->actingAs($this->user)
         ->post($this->rutaGuardar(), $this->datosPropiedad($datos))

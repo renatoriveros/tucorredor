@@ -40,6 +40,11 @@ class RevisionPublicacionService
             return 'Este aviso no se puede enviar a revisión en su estado actual.';
         }
 
+        // Un borrador rápido puede no tener título ni descripción: se completan antes de enviarlo.
+        if (blank($aviso->titulo) || blank($aviso->descripcion)) {
+            return 'Para enviar el aviso a revisión completa el título y la descripción (edita la propiedad).';
+        }
+
         if (! $propiedad->multimedia()->where('tipo_media', 'imagen')->exists()) {
             return 'Para enviar el aviso a revisión sube al menos una foto (edita la propiedad).';
         }

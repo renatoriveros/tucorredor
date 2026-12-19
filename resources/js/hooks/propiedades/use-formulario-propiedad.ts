@@ -43,14 +43,16 @@ type CambioControl = ChangeEvent<
 >;
 
 /** Campos que se revalidan cuando cambia otro del que dependen. */
-const DEPENDIENTES: Partial<Record<CampoPropiedad, CampoPropiedad>> = {
-    superficie_total_m2: 'superficie_util_m2',
-    latitud: 'longitud',
-    longitud: 'latitud',
-    permite_canje: 'split_canje_pct',
-    fecha_inicio: 'fecha_termino',
-    tipo_mandato: 'fecha_termino',
-    tipo_moneda_precio: 'precio',
+const DEPENDIENTES: Partial<Record<CampoPropiedad, CampoPropiedad[]>> = {
+    superficie_total_m2: ['superficie_util_m2'],
+    latitud: ['longitud'],
+    longitud: ['latitud'],
+    permite_canje: ['split_canje_pct'],
+    fecha_inicio: ['fecha_termino'],
+    tipo_mandato: ['fecha_termino'],
+    tipo_moneda_precio: ['precio'],
+    // Título y descripción se exigen solo si el aviso va a revisión.
+    enviar_revision: ['titulo', 'descripcion'],
 };
 
 const ULTIMO_PASO = PASOS[PASOS.length - 1].numero;
@@ -137,10 +139,10 @@ export function useFormularioPropiedad({
             ponerError(nombre, validarCampo(nombre, nuevos));
         }
 
-        const dependiente = DEPENDIENTES[nombre];
-
-        if (dependiente && errors[dependiente]) {
-            ponerError(dependiente, validarCampo(dependiente, nuevos));
+        for (const dependiente of DEPENDIENTES[nombre] ?? []) {
+            if (errors[dependiente]) {
+                ponerError(dependiente, validarCampo(dependiente, nuevos));
+            }
         }
     };
 
@@ -239,7 +241,10 @@ export function useFormularioPropiedad({
 
         if (Object.keys(errores).length > 0) {
             form.setError(errores as Record<CampoPropiedad, string>);
-            enfocarPrimerError(Object.keys(errores));
+            // Las tarjetas plegadas con errores se abren en el próximo render: recién ahí se enfoca.
+            requestAnimationFrame(() =>
+                enfocarPrimerError(Object.keys(errores)),
+            );
 
             return;
         }
@@ -318,6 +323,8 @@ export function useFormularioPropiedad({
         errors,
         errorGeneral,
         propietarioInicial: edicion?.propietario ?? null,
+        /** Al editar las tarjetas parten abiertas; al crear, solo "Lo esencial". */
+        editando: edicion !== undefined,
         processing: form.processing,
         progreso: form.progress?.percentage ?? null,
         hayErrores: Object.keys(errors).length > 0 || errorGeneral !== null,

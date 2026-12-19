@@ -6,8 +6,9 @@ use App\Models\PublicacionPropiedad;
 use Illuminate\Validation\Rule;
 
 /**
- * Reglas y mensajes de la sección "Operación y precio" (publicaciones_propiedad) del formulario
- * "Crear propiedad". Va aparte para que StorePropiedadRequest no pase de 300 líneas.
+ * Reglas y mensajes del aviso (publicaciones_propiedad) del formulario "Crear propiedad": operación y
+ * precio (tarjeta "Lo esencial") y título, descripción y envío a revisión (tarjeta "Aviso").
+ * Va aparte para que StorePropiedadRequest no pase de 300 líneas.
  *
  * Par en el front: resources/js/lib/propiedades/reglas-publicacion.ts (mismas reglas y mensajes).
  */
@@ -33,8 +34,9 @@ trait ReglasPublicacion
             // En pesos no hay decimales; en UF, hasta 2 (ej. 5.250,50 UF).
             'precio' => ['required', 'numeric', 'gt:0', 'max:'.self::PRECIO_MAXIMO, $this->enPesos() ? 'decimal:0' : 'decimal:0,2'],
             'gastos_comunes_referenciales' => ['nullable', 'integer', 'min:0', 'max:9999999'],
-            'titulo' => ['required', 'string', 'min:10', 'max:200', 'regex:'.self::TEXTO_LIBRE],
-            'descripcion' => ['required', 'string', 'min:30', 'max:3000', 'regex:'.self::DESCRIPCION],
+            // Un borrador se puede guardar sin título ni descripción: se piden al enviarlo a revisión.
+            'titulo' => [Rule::requiredIf($this->avisoCompleto(...)), 'nullable', 'string', 'min:10', 'max:200', 'regex:'.self::TEXTO_LIBRE],
+            'descripcion' => [Rule::requiredIf($this->avisoCompleto(...)), 'nullable', 'string', 'min:30', 'max:3000', 'regex:'.self::DESCRIPCION],
             'mostrar_direccion_exacta' => ['required', 'boolean'],
             'enviar_revision' => ['required', 'boolean'],
         ];
@@ -60,11 +62,11 @@ trait ReglasPublicacion
             'gastos_comunes_referenciales.integer' => 'Los gastos comunes van en pesos, sin decimales.',
             'gastos_comunes_referenciales.min' => 'Los gastos comunes no pueden ser negativos.',
             'gastos_comunes_referenciales.max' => 'Los gastos comunes no pueden superar $9.999.999.',
-            'titulo.required' => 'Ingresa el título del aviso.',
+            'titulo.required' => 'Para enviar el aviso a revisión ingresa el título.',
             'titulo.min' => 'El título debe tener al menos 10 caracteres.',
             'titulo.max' => 'El título no puede superar los 200 caracteres.',
             'titulo.regex' => "El título solo puede tener letras, números, espacios y . , ; : ' ( ) ° - /",
-            'descripcion.required' => 'Ingresa la descripción del aviso.',
+            'descripcion.required' => 'Para enviar el aviso a revisión ingresa la descripción.',
             'descripcion.min' => 'La descripción debe tener al menos 30 caracteres.',
             'descripcion.max' => 'La descripción no puede superar los 3.000 caracteres.',
             'descripcion.regex' => 'La descripción no puede tener < > { } [ ] # & * = | ~ ^ @ _ \\ ni `',
@@ -74,6 +76,15 @@ trait ReglasPublicacion
             'enviar_revision.boolean' => 'Indica si el aviso se envía a revisión o queda como borrador.',
             'imagenes.required_if_accepted' => self::FOTO_PARA_REVISION,
         ];
+    }
+
+    /**
+     * El aviso debe estar completo (título y descripción) si va a revisión.
+     * UpdatePropiedadRequest también lo exige si el aviso ya está publicado.
+     */
+    protected function avisoCompleto(): bool
+    {
+        return $this->boolean('enviar_revision');
     }
 
     private function enPesos(): bool

@@ -44,9 +44,10 @@ test('the same rol in another comuna is a different property', function () {
     expect(DB::table('propiedades')->count())->toBe(2);
 });
 
-test('properties without rol are not compared', function () {
-    $this->actingAs($this->user)->post($this->rutaGuardar(), $this->datosPropiedad(['rol_avaluo' => '']))->assertSessionHasNoErrors();
-    $this->actingAs($this->user)->post($this->rutaGuardar(), $this->datosPropiedad(['rol_avaluo' => '']))->assertSessionHasNoErrors();
+test('the rol is required', function () {
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad(['rol_avaluo' => '']))
+        ->assertSessionHasErrors(['rol_avaluo' => 'Ingresa el rol de avalúo (SII).']);
 
-    expect(DB::table('propiedades')->count())->toBe(2);
+    expect(DB::table('propiedades')->count())->toBe(0);
 });

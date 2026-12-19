@@ -99,6 +99,17 @@ test('a rejected listing can be sent again from the list', function () {
     expect(($this->aviso)($id)->estado_publicacion)->toBe('en_revision');
 });
 
+test('a draft without title cannot be sent from the list', function () {
+    ($this->comoCorredor)()->post($this->rutaGuardar(), $this->datosPropiedad([
+        'titulo' => '', 'descripcion' => '', 'imagenes' => [UploadedFile::fake()->image('a.jpg')],
+    ]))->assertSessionHasNoErrors();
+    $aviso = DB::table('publicaciones_propiedad')->first();
+
+    ($this->comoCorredor)()->post(route('corredor.propiedades.enviar-revision', ['current_team' => $this->team->slug, 'propiedad' => $aviso->id_propiedad]));
+
+    expect(($this->aviso)($aviso->id_publicacion)->estado_publicacion)->toBe('borrador');
+});
+
 test('a listing that is not under review cannot be approved', function () {
     ($this->comoCorredor)()->post($this->rutaGuardar(), $this->datosPropiedad());
     $borrador = (int) DB::table('publicaciones_propiedad')->max('id_publicacion');

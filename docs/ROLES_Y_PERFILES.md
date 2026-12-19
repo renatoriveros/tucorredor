@@ -128,6 +128,13 @@ mismo diseño del login y **una tarjeta por perfil activo**:
 - **Registrar al dueño** (`POST /{equipo}/corredor/propietarios`, máx. 10 por minuto): en una
   transacción crea `personas` + `contactos` (teléfono principal y correo) + perfil Ofertante en
   `persona_roles`. Si la persona ya existía, solo agrega el perfil y no cambia sus datos.
+- **Crear rápido**: el paso 1 parte con la tarjeta **"Lo esencial"** (propietario, tipo, rol de avalúo,
+  superficie total, operación, precio, región, comuna, calle y número). Con eso ya se guarda como
+  borrador. Las demás tarjetas (Aviso, Más datos de la propiedad, Más datos de la dirección, Mandato,
+  Características y las del paso 3) se pliegan y despliegan con **+ Más / − Menos** (`Seccion plegable`
+  en `components/propiedades/campos.tsx`): al crear parten cerradas, al editar abiertas, y si tienen un
+  error se abren solas. El mandato viene con valores por defecto. Para **enviar a revisión** se exigen
+  además título, descripción y al menos una foto (formulario y `RevisionPublicacionService::enviar`).
 - **Operación y precio**: la sección guarda la oferta en `publicaciones_propiedad` (operación, precio,
   moneda, gastos comunes, título y descripción), en la misma transacción que la propiedad, como
   **borrador** o **en revisión** si se marca "Enviar a revisión" (ver "Revisión de avisos"). El precio vive solo ahí, no en `propiedades`:
@@ -180,6 +187,7 @@ Cualquiera la ve, sin iniciar sesión (`VitrinaController`, `VitrinaService`, `p
 Muestra solo avisos **aprobados** (`activa`) de propiedades **no dadas de baja**, del más reciente al
 más antiguo, 12 por página, con filtro por operación, tipo y comuna (en la URL: `?operacion=venta&comuna=13`).
 Nunca muestra el corredor, el dueño ni el número de la dirección; la calle solo si el corredor lo autorizó.
+
 - **Ficha** (`/propiedades/{slug}`): galería, precio, datos, descripción y características. Si el aviso
   ya no está publicado responde 404 con "Este aviso ya no está disponible". La galería y las
   características son los mismos componentes que usa la vista previa del Administrador.

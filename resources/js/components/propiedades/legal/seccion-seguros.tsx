@@ -13,7 +13,7 @@ import {
     TIPOS_SEGURO,
 } from '@/lib/propiedades';
 import type { SeguroForm } from '@/lib/propiedades';
-import { Campo, ELEGIDO, Seccion } from '../campos';
+import { Campo, ELEGIDO, hayErrorEn, Seccion } from '../campos';
 import { BotonAgregar, FilaLegal, ListaOpciones } from './fila-legal';
 
 export default function SeccionSeguros({
@@ -41,6 +41,9 @@ export default function SeccionSeguros({
         <Seccion
             titulo="Seguros"
             descripcion="Incendio y sismo, arriendo garantizado o responsabilidad civil. El estado (vigente o vencido) se calcula con las fechas."
+            plegable
+            abierta={formulario.editando}
+            conError={hayErrorEn(formulario.errors, ['seguros'])}
         >
             {filas.map((s, i) => (
                 <FilaLegal

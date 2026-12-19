@@ -126,6 +126,7 @@ const REGLAS: Record<CampoPropiedad, Regla[]> = {
     ],
     id_tipo_propiedad: [requerido('Selecciona el tipo de propiedad.')],
     rol_avaluo: [
+        requerido('Ingresa el rol de avalúo (SII).'),
         maximo(
             LIMITES.rol_avaluo,
             'El rol de avalúo no puede superar los 11 caracteres.',

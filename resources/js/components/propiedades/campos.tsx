@@ -1,9 +1,13 @@
 /**
  * Piezas compartidas por todas las secciones del formulario "Crear propiedad":
- * la tarjeta de cada sección, el contenedor de cada campo y el selector de opciones de la base.
+ * la tarjeta de cada sección (plegable con + / −), el contenedor de cada campo y el selector de
+ * opciones de la base.
  */
+import { Minus, Plus } from 'lucide-react';
+import { useId, useState } from 'react';
 import type { ComponentProps, KeyboardEvent, ReactNode } from 'react';
 import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
@@ -30,39 +34,93 @@ export function soloNumeros(conDecimales: boolean) {
     };
 }
 
-/** Tarjeta blanca con título: una por categoría del formulario. */
+/** ¿Hay algún error en estos campos? "caracteristicas" cubre "caracteristicas.3", "seguros.0.monto"… */
+export function hayErrorEn(
+    errors: Record<string, string | undefined>,
+    campos: readonly string[],
+): boolean {
+    return Object.entries(errors).some(
+        ([clave, error]) =>
+            !!error &&
+            campos.some((c) => clave === c || clave.startsWith(`${c}.`)),
+    );
+}
+
+/**
+ * Tarjeta blanca con título: una por categoría del formulario.
+ *
+ * Con `plegable` tiene un botón + / − para expandirla o contraerla. El contenido se oculta pero
+ * sigue montado (no se pierde lo escrito). Si un campo de adentro tiene error (`conError`),
+ * la tarjeta se muestra abierta para que se vea y se pueda enfocar.
+ */
 export function Seccion({
     id,
     titulo,
     descripcion,
+    plegable = false,
+    abierta: abiertaAlInicio = true,
+    conError = false,
     children,
 }: {
     id?: string;
     titulo: string;
     descripcion?: string;
+    plegable?: boolean;
+    /** Solo con `plegable`: si parte abierta. */
+    abierta?: boolean;
+    conError?: boolean;
     children: ReactNode;
 }) {
+    const [abierta, setAbierta] = useState(abiertaAlInicio);
+    const visible = !plegable || abierta || conError;
+    const idTitulo = id ? `${id}-titulo` : undefined;
+    const idContenido = useId();
+
+    const encabezado = (
+        <div className="min-w-0">
+            <h3 id={idTitulo} className="font-semibold">
+                {titulo}
+            </h3>
+            {descripcion && (
+                <p className="text-sm text-muted-foreground">{descripcion}</p>
+            )}
+        </div>
+    );
+
     return (
         <section
             id={id}
             tabIndex={id ? -1 : undefined}
-            aria-labelledby={id ? `${id}-titulo` : undefined}
-            className="space-y-4 rounded-xl border bg-card p-6 shadow-xs outline-none"
+            aria-labelledby={idTitulo}
+            className="flex flex-col gap-4 rounded-xl border bg-card p-6 shadow-xs outline-none"
         >
-            <div>
-                <h3
-                    id={id ? `${id}-titulo` : undefined}
-                    className="font-semibold"
-                >
-                    {titulo}
-                </h3>
-                {descripcion && (
-                    <p className="text-sm text-muted-foreground">
-                        {descripcion}
-                    </p>
-                )}
+            {plegable ? (
+                <div className="flex items-start justify-between gap-4">
+                    {encabezado}
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAbierta(!visible)}
+                        disabled={conError}
+                        aria-expanded={visible}
+                        aria-controls={idContenido}
+                        className="shrink-0"
+                    >
+                        {visible ? (
+                            <Minus className="size-4" />
+                        ) : (
+                            <Plus className="size-4" />
+                        )}
+                        {visible ? 'Menos' : 'Más'}
+                    </Button>
+                </div>
+            ) : (
+                encabezado
+            )}
+            <div id={idContenido} hidden={!visible} className="space-y-4">
+                {children}
             </div>
-            {children}
         </section>
     );
 }

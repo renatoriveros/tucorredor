@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label';
 import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
 import type { Caracteristica } from '@/lib/propiedades';
 import { cn } from '@/lib/utils';
-import { Seccion } from './campos';
+import { hayErrorEn, Seccion } from './campos';
 import ControlCaracteristica, { formaDe } from './control-caracteristica';
 
 type Props = {
@@ -154,6 +154,9 @@ export default function SeccionCaracteristicas({
         <Seccion
             titulo="Características"
             descripcion="Completa solo las que apliquen: las vacías no se guardan. Para quitar una respuesta, vuelve a tocarla."
+            plegable
+            abierta={formulario.editando}
+            conError={hayErrorEn(formulario.errors, ['caracteristicas'])}
         >
             {porCategoria.length === 0 && (
                 <p className="text-sm text-muted-foreground">

@@ -1,5 +1,6 @@
 /**
- * Reglas de la sección "Operación y precio" (publicaciones_propiedad) de "Crear propiedad".
+ * Reglas del aviso (publicaciones_propiedad) de "Crear propiedad": operación y precio (tarjeta
+ * "Lo esencial") y título, descripción y envío a revisión (tarjeta "Aviso").
  *
  * Par en el backend: app/Http/Requests/Concerns/ReglasPublicacion.php (mismas reglas y mensajes;
  * el backend es la validación definitiva).
@@ -55,6 +56,15 @@ const decimalesPrecio: Regla = (v, d) => {
         : undefined;
 };
 
+/**
+ * Obligatorio solo si el aviso va a revisión. Al editar un aviso publicado, enviar_revision ya
+ * viene en '1' (PropiedadEdicionService), igual que lo exige UpdatePropiedadRequest.
+ */
+const paraRevision =
+    (mensaje: string): Regla =>
+    (v, d) =>
+        d.enviar_revision === '1' && vacio(v) ? mensaje : undefined;
+
 export const REGLAS_PUBLICACION: Record<CampoPublicacion, Regla[]> = {
     operacion: [requerido('Elige la operación: venta o arriendo.')],
     tipo_moneda_precio: [requerido('Elige la moneda del precio.')],
@@ -78,8 +88,9 @@ export const REGLAS_PUBLICACION: Record<CampoPublicacion, Regla[]> = {
                 ? 'Los gastos comunes no pueden superar $9.999.999.'
                 : undefined,
     ],
+    // Un borrador se guarda sin título ni descripción: se piden al enviarlo a revisión.
     titulo: [
-        requerido('Ingresa el título del aviso.'),
+        paraRevision('Para enviar el aviso a revisión ingresa el título.'),
         minimo(10, 'El título debe tener al menos 10 caracteres.'),
         maximo(
             LIMITES_PUBLICACION.titulo,
@@ -88,7 +99,7 @@ export const REGLAS_PUBLICACION: Record<CampoPublicacion, Regla[]> = {
         patron(TEXTO_LIBRE, `El título ${MENSAJE_TEXTO_LIBRE}`),
     ],
     descripcion: [
-        requerido('Ingresa la descripción del aviso.'),
+        paraRevision('Para enviar el aviso a revisión ingresa la descripción.'),
         minimo(30, 'La descripción debe tener al menos 30 caracteres.'),
         maximo(
             LIMITES_PUBLICACION.descripcion,

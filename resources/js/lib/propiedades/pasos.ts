@@ -9,7 +9,7 @@ export const PASOS = [
     {
         numero: 1,
         titulo: 'La propiedad',
-        descripcion: 'Datos, precio, mandato, dirección y características',
+        descripcion: 'Lo esencial y, si quieres, más detalles',
     },
     {
         numero: 2,

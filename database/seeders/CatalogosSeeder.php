@@ -63,6 +63,7 @@ class CatalogosSeeder extends Seeder
             ['id_entidad_rol' => 3, 'nombre_rol' => 'Demandante', 'descripcion' => 'Cliente final que busca comprar o arrendar'],
             ['id_entidad_rol' => 4, 'nombre_rol' => 'ProveedorServicio', 'descripcion' => 'Tasador, abogado, notario, fotógrafo o gasfíter'],
             ['id_entidad_rol' => 5, 'nombre_rol' => 'CorredorDependiente', 'descripcion' => 'Corredor que trabaja para una agencia o empresa corredora'],
+            ['id_entidad_rol' => 6, 'nombre_rol' => 'Administrador', 'descripcion' => 'Equipo TuCorredor: revisa y aprueba los avisos antes de la vitrina'],
         ]);
 
         $this->upsert('bancos', [

@@ -24,6 +24,14 @@ Route::prefix('{current_team}/corredor')
         // PUT con fotos: el formulario lo envía como POST con _method=PUT (multipart no admite PUT).
         Route::put('propiedades/{propiedad}', [PropiedadController::class, 'update'])
             ->middleware('throttle:20,1')->name('propiedades.update');
+        // "Eliminar inmueble" la da de baja (no la borra); se puede reactivar.
+        Route::delete('propiedades/{propiedad}', [PropiedadController::class, 'destroy'])
+            ->middleware('throttle:20,1')->name('propiedades.destroy');
+        Route::patch('propiedades/{propiedad}/reactivar', [PropiedadController::class, 'reactivar'])
+            ->middleware('throttle:20,1')->name('propiedades.reactivar');
+        // El aviso va a la fila del Administrador; sale en la vitrina cuando lo aprueba.
+        Route::post('propiedades/{propiedad}/enviar-revision', [PropiedadController::class, 'enviarRevision'])
+            ->middleware('throttle:20,1')->name('propiedades.enviar-revision');
 
         // Dueños: buscar por RUT o pasaporte y registrar. Límites por minuto para que nadie
         // pueda recorrer la base probando documentos.

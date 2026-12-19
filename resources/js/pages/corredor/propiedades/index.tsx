@@ -1,11 +1,16 @@
 /**
  * Página "Ver inmuebles" del corredor (Controllers/Corredor/PropiedadController@index): sus propiedades
  * en tarjetas, con filtros y paginación de 12 en 12. Datos: PropiedadListadoService.
+ * Pestañas Activas / Dadas de baja; "Dar de baja" abre DialogoBaja y "Reactivar" envía PATCH
+ * (PropiedadController@destroy y @reactivar, PropiedadBajaService), y enviar el aviso a revisión
+ * (PropiedadController@enviarRevision).
  */
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import { Building2, PlusCircle } from 'lucide-react';
 import Heading from '@/components/heading';
 import Paginacion, { type Paginado } from '@/components/paginacion';
+import DialogoBaja from '@/components/propiedades/listado/dialogo-baja';
 import FiltrosPropiedades, {
     type Filtros,
 } from '@/components/propiedades/listado/filtros-propiedades';
@@ -13,21 +18,36 @@ import TarjetaPropiedad, {
     type FilaPropiedad,
 } from '@/components/propiedades/listado/tarjeta-propiedad';
 import { Button } from '@/components/ui/button';
-import { create, edit, index } from '@/routes/corredor/propiedades';
+import {
+    create,
+    edit,
+    enviarRevision,
+    index,
+    reactivar,
+} from '@/routes/corredor/propiedades';
 
 type Props = {
     propiedades: Paginado<FilaPropiedad>;
     filtros: Filtros;
     opciones: { tipos: { id: number; nombre: string }[] };
+    totales: { activas: number; bajas: number };
 };
 
 export default function VerPropiedades({
     propiedades,
     filtros,
     opciones,
+    totales,
 }: Props) {
     const team = usePage().props.currentTeam?.slug ?? '';
-    const filtrando = Object.values(filtros).some((v) => v !== '');
+    const { vista, ...resto } = filtros;
+    const filtrando = Object.values(resto).some((v) => v !== '');
+    const enBajas = vista === 'bajas';
+    // Propiedad que se está por dar de baja (abre el diálogo).
+    const [aDarDeBaja, setADarDeBaja] = useState<{
+        id: number;
+        nombre: string;
+    } | null>(null);
 
     return (
         <>
@@ -51,6 +71,7 @@ export default function VerPropiedades({
                     url={index(team).url}
                     filtros={filtros}
                     tipos={opciones.tipos}
+                    totales={totales}
                 />
 
                 {propiedades.data.length === 0 ? (
@@ -59,12 +80,16 @@ export default function VerPropiedades({
                         <p className="font-medium">
                             {filtrando
                                 ? 'Ninguna propiedad coincide con los filtros.'
-                                : 'Todavía no tienes propiedades.'}
+                                : enBajas
+                                  ? 'No tienes propiedades dadas de baja.'
+                                  : 'Todavía no tienes propiedades.'}
                         </p>
                         <p className="text-sm text-muted-foreground">
                             {filtrando
                                 ? 'Prueba con otra búsqueda o limpia los filtros.'
-                                : 'Capta la primera con "Crear inmueble".'}
+                                : enBajas
+                                  ? 'Las que des de baja aparecerán aquí y podrás reactivarlas.'
+                                  : 'Capta la primera con "Crear inmueble".'}
                         </p>
                     </div>
                 ) : (
@@ -79,6 +104,34 @@ export default function VerPropiedades({
                                         propiedad: p.id,
                                     }).url
                                 }
+                                onDarDeBaja={() =>
+                                    setADarDeBaja({
+                                        id: p.id,
+                                        nombre:
+                                            p.titulo ??
+                                            `${p.tipo} en ${p.comuna}`,
+                                    })
+                                }
+                                onEnviarRevision={() =>
+                                    router.post(
+                                        enviarRevision.url({
+                                            current_team: team,
+                                            propiedad: p.id,
+                                        }),
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                                onReactivar={() =>
+                                    router.patch(
+                                        reactivar.url({
+                                            current_team: team,
+                                            propiedad: p.id,
+                                        }),
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
                             />
                         ))}
                     </div>
@@ -86,6 +139,12 @@ export default function VerPropiedades({
 
                 <Paginacion pagina={propiedades} nombre="propiedades" />
             </div>
+
+            <DialogoBaja
+                team={team}
+                propiedad={aDarDeBaja}
+                onCerrar={() => setADarDeBaja(null)}
+            />
         </>
     );
 }

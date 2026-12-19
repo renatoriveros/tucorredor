@@ -3,10 +3,12 @@
 namespace App\Http\Requests;
 
 use App\Models\Propiedad;
+use App\Models\PublicacionPropiedad;
 use App\Services\PerfilService;
 use App\Services\PropiedadEdicionService;
 use App\Support\LimitesSubida;
 use Closure;
+use Illuminate\Validation\Validator;
 
 /**
  * Editar una propiedad: las mismas reglas y mensajes que crearla (StorePropiedadRequest), más el
@@ -31,7 +33,8 @@ class UpdatePropiedadRequest extends StorePropiedadRequest
 
         abort_unless(app(PropiedadEdicionService::class)->esDelCorredor($propiedad, $perfil), 404);
 
-        return true;
+        // Una propiedad dada de baja no se edita: primero se reactiva.
+        return $propiedad->activa;
     }
 
     /**
@@ -56,6 +59,26 @@ class UpdatePropiedadRequest extends StorePropiedadRequest
             ...parent::messages(),
             'orden_fotos.*' => 'Las fotos no se enviaron correctamente. Recarga la página e inténtalo de nuevo.',
         ];
+    }
+
+    /**
+     * Si el aviso va a revisión o ya está publicado, debe quedar con al menos una foto
+     * (sumando las guardadas que se conservan y las nuevas).
+     *
+     * @return array<int, Closure>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            /** @var Propiedad $propiedad */
+            $propiedad = $this->route('propiedad');
+            $publicada = $propiedad->publicacionActual?->estado_publicacion === PublicacionPropiedad::ACTIVA;
+            $fotos = count($this->fotosConservadas()) + count((array) $this->file('imagenes', []));
+
+            if (($this->boolean('enviar_revision') || $publicada) && $fotos === 0) {
+                $validator->errors()->add('imagenes', self::FOTO_PARA_REVISION);
+            }
+        }];
     }
 
     /**

@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Corredor;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BajaPropiedadRequest;
+use App\Http\Requests\EnviarRevisionRequest;
 use App\Http\Requests\StorePropiedadRequest;
 use App\Http\Requests\UpdatePropiedadRequest;
 use App\Models\Propiedad;
 use App\Services\PerfilService;
+use App\Services\PropiedadBajaService;
 use App\Services\PropiedadEdicionService;
 use App\Services\PropiedadListadoService;
 use App\Services\PropiedadService;
+use App\Services\RevisionPublicacionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -29,6 +33,8 @@ class PropiedadController extends Controller
         private readonly PerfilService $perfiles,
         private readonly PropiedadListadoService $listado,
         private readonly PropiedadEdicionService $edicion,
+        private readonly PropiedadBajaService $baja,
+        private readonly RevisionPublicacionService $revision,
     ) {}
 
     /**
@@ -38,7 +44,7 @@ class PropiedadController extends Controller
     {
         return Inertia::render('corredor/propiedades/index', $this->listado->listar(
             $this->perfiles->activo($request)->id_persona_rol ?? 0,
-            $request->only(['buscar', 'tipo', 'operacion', 'estado']),
+            $request->only(['buscar', 'tipo', 'operacion', 'estado', 'vista']),
         ));
     }
 
@@ -86,10 +92,16 @@ class PropiedadController extends Controller
      * "Editar inmueble": el mismo formulario de crear, con los datos de la propiedad.
      * $equipo es el {current_team} de la URL: Laravel pasa los parámetros de la ruta en orden.
      */
-    public function edit(Request $request, string $equipo, Propiedad $propiedad): Response
+    public function edit(Request $request, string $equipo, Propiedad $propiedad): Response|RedirectResponse
     {
         // Si no es suya responde 404, para no revelar que existe.
         abort_unless($this->edicion->esDelCorredor($propiedad, $this->perfiles->activo($request)->id_persona_rol ?? 0), 404);
+
+        if (! $propiedad->activa) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Esta propiedad está dada de baja. Reactívala para editarla.']);
+
+            return to_route('corredor.propiedades.index', ['vista' => 'bajas']);
+        }
 
         return Inertia::render('corredor/propiedades/edit', [
             ...$this->propiedades->opcionesFormulario(),
@@ -120,5 +132,45 @@ class PropiedadController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Propiedad actualizada correctamente.']);
 
         return to_route('corredor.propiedades.index');
+    }
+
+    /**
+     * "Eliminar inmueble": la da de baja (no la borra). Si tiene un contrato vigente o una mesa
+     * abierta, no se puede y se explica por qué.
+     */
+    public function destroy(BajaPropiedadRequest $request, string $equipo, Propiedad $propiedad): RedirectResponse
+    {
+        $impedimento = $this->baja->impedimento($propiedad);
+
+        if ($impedimento !== null) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $impedimento]);
+
+            return back();
+        }
+
+        $this->baja->darDeBaja($propiedad, $request->validated('motivo_baja'));
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Propiedad dada de baja. Puedes reactivarla desde «Dadas de baja».']);
+
+        return back();
+    }
+
+    public function reactivar(BajaPropiedadRequest $request, string $equipo, Propiedad $propiedad): RedirectResponse
+    {
+        $this->baja->reactivar($propiedad);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Propiedad reactivada. Su aviso quedó en borrador.']);
+
+        return back();
+    }
+
+    /** "Enviar a revisión" desde la tarjeta: el aviso va a la fila del Administrador. */
+    public function enviarRevision(EnviarRevisionRequest $request, string $equipo, Propiedad $propiedad): RedirectResponse
+    {
+        $error = $this->revision->enviar($propiedad);
+
+        Inertia::flash('toast', $error
+            ? ['type' => 'error', 'message' => $error]
+            : ['type' => 'success', 'message' => 'Aviso enviado a revisión. Saldrá en la vitrina cuando un administrador lo apruebe.']);
+
+        return back();
     }
 }

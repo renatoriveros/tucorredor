@@ -35,11 +35,11 @@ class PropiedadEdicionService extends PropiedadService
      * Los datos de la propiedad con la misma forma que el formulario (todo como texto), el dueño
      * para mostrarlo ya elegido y las fotos guardadas.
      *
-     * @return array{propiedad: array<string, mixed>, propietario: array<string, mixed>|null, fotos: array<int, array{id: int, url: string}>}
+     * @return array{propiedad: array<string, mixed>, aviso: array{estado: string|null, motivo_rechazo: string|null}, propietario: array<string, mixed>|null, fotos: array<int, array{id: int, url: string}>}
      */
     public function datosEdicion(Propiedad $p): array
     {
-        $p->load(['direccion.comuna', 'mandatoActual', 'publicacionActual', 'caracteristicas', 'seguros', 'servicios', 'multimedia', 'propietario.persona']);
+        $p->load(['direccion.comuna', 'mandatoActual', 'publicacionActual.ultimaRevision', 'caracteristicas', 'seguros', 'servicios', 'multimedia', 'propietario.persona']);
         $d = $p->direccion;
         $m = $p->mandatoActual;
         $pub = $p->publicacionActual;
@@ -75,7 +75,8 @@ class PropiedadEdicionService extends PropiedadService
             'titulo' => $pub->titulo ?? '',
             'descripcion' => $pub->descripcion ?? '',
             'mostrar_direccion_exacta' => $pub?->mostrar_direccion_exacta ? '1' : '0',
-            'publicar_ahora' => $pub?->estado_publicacion === PublicacionPropiedad::ACTIVA ? '1' : '0',
+            // Marcado si ya va a revisión o está publicado (un publicado también necesita fotos).
+            'enviar_revision' => in_array($pub?->estado_publicacion, [PublicacionPropiedad::EN_REVISION, PublicacionPropiedad::ACTIVA], true) ? '1' : '0',
 
             'caracteristicas' => $p->caracteristicas->mapWithKeys(fn ($c) => [$c->id_caracteristica => $c->valor])->all() ?: new \stdClass,
             'seguros' => $p->seguros->map(fn ($s) => [
@@ -97,6 +98,11 @@ class PropiedadEdicionService extends PropiedadService
 
         return [
             'propiedad' => $propiedad,
+            // Estado del aviso: la sección "Operación y precio" explica qué pasará al guardar.
+            'aviso' => [
+                'estado' => $pub?->estado_publicacion,
+                'motivo_rechazo' => $pub?->estado_publicacion === PublicacionPropiedad::RECHAZADA ? $pub->ultimaRevision?->motivo : null,
+            ],
             'propietario' => $persona ? [
                 'id' => $p->id_propietario,
                 'nombre' => $persona->nombre_completo,
@@ -132,7 +138,6 @@ class PropiedadEdicionService extends PropiedadService
                 ]) + array_fill_keys(['rol_avaluo', 'superficie_util_m2', 'anio_construccion', 'estado_conservacion', 'estado_ocupacion', 'conservador', 'inscripcion_fojas', 'inscripcion_numero', 'inscripcion_anio', 'avaluo_fiscal'], null));
 
                 $this->actualizarMandato($propiedad, $datos);
-                $this->actualizarPublicacion($propiedad, $datos);
 
                 // Listas: se reemplazan completas (es lo que el corredor ve en el formulario).
                 $propiedad->caracteristicas()->delete();
@@ -141,7 +146,11 @@ class PropiedadEdicionService extends PropiedadService
                 $propiedad->servicios()->delete();
                 $this->guardarLegal($propiedad, $datos);
 
-                return $this->ordenarFotos($propiedad, $fotosNuevas, $ordenFotos);
+                // Las fotos van antes del aviso: si cambiaron, un aviso publicado vuelve a revisión.
+                $rutasQuitadas = $this->ordenarFotos($propiedad, $fotosNuevas, $ordenFotos);
+                $this->actualizarPublicacion($propiedad, $datos, $fotosNuevas !== [] || $rutasQuitadas !== []);
+
+                return $rutasQuitadas;
             });
         } catch (Throwable $e) {
             Storage::disk('public')->delete($this->fotosSubidas);
@@ -166,12 +175,15 @@ class PropiedadEdicionService extends PropiedadService
     }
 
     /**
-     * "Publicar ahora" marcado deja el aviso activo; desmarcado, un aviso activo vuelve a borrador.
-     * Los demás estados (pausada, cerrada, cancelada) no se tocan desde aquí.
+     * Estado del aviso al guardar:
+     *   - borrador, rechazado o en revisión: "Enviar a revisión" marcado → en revisión; si no → borrador.
+     *   - publicado: precio y gastos comunes se actualizan al tiro; si cambió el título, la
+     *     descripción o las fotos, vuelve a revisión y sale de la vitrina hasta que lo aprueben.
+     *   - pausado, cerrado o cancelado: no se tocan desde aquí.
      *
      * @param  array<string, mixed>  $datos
      */
-    private function actualizarPublicacion(Propiedad $propiedad, array $datos): void
+    private function actualizarPublicacion(Propiedad $propiedad, array $datos, bool $cambiaronFotos): void
     {
         $publicacion = $propiedad->publicacionActual;
 
@@ -182,15 +194,29 @@ class PropiedadEdicionService extends PropiedadService
         }
 
         $estado = $publicacion->estado_publicacion;
+        $cambios = [];
 
-        if (in_array($estado, [PublicacionPropiedad::BORRADOR, PublicacionPropiedad::ACTIVA], true)) {
-            $estado = ! empty($datos['publicar_ahora']) ? PublicacionPropiedad::ACTIVA : PublicacionPropiedad::BORRADOR;
+        if (in_array($estado, [...PublicacionPropiedad::ENVIABLES, PublicacionPropiedad::EN_REVISION], true)) {
+            $cambios = $this->estadoSegunEnvio($datos);
+
+            // Si ya estaba en revisión, conserva su lugar en la fila del revisor.
+            if ($estado === PublicacionPropiedad::EN_REVISION && $cambios['estado_publicacion'] === PublicacionPropiedad::EN_REVISION) {
+                $cambios['fecha_envio_revision'] = $publicacion->fecha_envio_revision;
+            }
+        } elseif ($estado === PublicacionPropiedad::ACTIVA) {
+            $cambioContenido = $cambiaronFotos
+                || $publicacion->titulo !== $datos['titulo']
+                || $publicacion->descripcion !== $datos['descripcion'];
+
+            if ($cambioContenido) {
+                $cambios = ['estado_publicacion' => PublicacionPropiedad::EN_REVISION, 'fecha_envio_revision' => now()];
+            }
         }
 
         $publicacion->update([
             ...Arr::only($datos, self::CAMPOS_PUBLICACION),
             'gastos_comunes_referenciales' => $datos['gastos_comunes_referenciales'] ?? 0,
-            'estado_publicacion' => $estado,
+            ...$cambios,
         ]);
     }
 

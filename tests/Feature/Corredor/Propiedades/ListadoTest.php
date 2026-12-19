@@ -51,7 +51,8 @@ test('the list does not expose confidential data', function () {
 
 test('filters narrow the list and unknown values are ignored', function () {
     ($this->crear)(['titulo' => 'Casa con jardín en Ñuñoa', 'operacion' => 'arriendo', 'tipo_moneda_precio' => 'CLP', 'precio' => '900000']);
-    ($this->crear)(['titulo' => 'Oficina en Providencia', 'rol_avaluo' => '400-1', 'publicar_ahora' => '1']);
+    $publicada = ($this->crear)(['titulo' => 'Oficina en Providencia', 'rol_avaluo' => '400-1']);
+    DB::table('publicaciones_propiedad')->where('id_propiedad', $publicada)->update(['estado_publicacion' => 'activa']);
 
     $total = fn (array $filtros) => $this->actingAs($this->user)->get(($this->listado)($filtros))
         ->assertOk()->inertiaProps('propiedades.total');

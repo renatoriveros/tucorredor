@@ -5,6 +5,7 @@
  * PropiedadEdicionService::datosEdicion. Se puede saltar a cualquier paso: ya están completos.
  */
 import FormularioInmueble from '@/components/propiedades/formulario-inmueble';
+import type { EstadoAviso } from '@/hooks/propiedades/use-formulario-propiedad';
 import type { PerfilDueno } from '@/lib/personas/documento';
 import { FORMULARIO_VACIO } from '@/lib/propiedades';
 import type {
@@ -19,6 +20,7 @@ type Props = OpcionesPropiedad & {
     propiedad: Omit<PropiedadForm, 'imagenes'>;
     propietario: PerfilDueno | null;
     fotos: FotoGuardada[];
+    aviso: EstadoAviso;
 };
 
 export default function EditarPropiedad({
@@ -26,6 +28,7 @@ export default function EditarPropiedad({
     propiedad,
     propietario,
     fotos,
+    aviso,
     ...opciones
 }: Props) {
     return (
@@ -39,6 +42,7 @@ export default function EditarPropiedad({
                 // Lo que falte (por ejemplo, de una propiedad antigua) queda con el valor vacío.
                 datos: { ...FORMULARIO_VACIO, ...propiedad, imagenes: fotos },
                 propietario,
+                aviso,
             }}
         />
     );

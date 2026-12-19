@@ -32,6 +32,7 @@ class PerfilService
         EntidadRol::OFERTANTE => ['nombre' => 'Propietario', 'vista' => 'propietario', 'descripcion' => 'Ofrece sus propiedades en venta o arriendo.'],
         EntidadRol::DEMANDANTE => ['nombre' => 'Comprador o arrendatario', 'vista' => 'demandante', 'descripcion' => 'Busca una propiedad para comprar o arrendar.'],
         EntidadRol::PROVEEDOR_SERVICIO => ['nombre' => 'Proveedor de servicios', 'vista' => 'proveedor', 'descripcion' => 'Tasaciones, trámites, reparaciones y más.'],
+        EntidadRol::ADMINISTRADOR => ['nombre' => 'Administrador', 'vista' => 'admin', 'descripcion' => 'Revisa y aprueba los avisos antes de la vitrina.'],
     ];
 
     /**

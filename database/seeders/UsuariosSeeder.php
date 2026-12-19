@@ -14,7 +14,7 @@ use Illuminate\Database\Seeder;
  * Usuarios del equipo para desarrollo local (inician sesión con RUT y contraseña).
  * Idempotente: si ya existen, actualiza sus datos sin duplicarlos.
  *
- *   Renato Riveros   RUT 21.763.279-K   contraseña: Tucorredor   perfiles: Corredor y Propietario
+ *   Renato Riveros   RUT 21.763.279-K   contraseña: Tucorredor   perfiles: Corredor, Propietario y Administrador
  *   (con dos perfiles, al entrar aparece "¿Con qué perfil quieres entrar?").
  */
 class UsuariosSeeder extends Seeder
@@ -27,7 +27,7 @@ class UsuariosSeeder extends Seeder
             apellidos: 'Riveros',
             email: 'renato@tucorredor.test',
             password: 'Tucorredor',
-            roles: [EntidadRol::CORREDOR, EntidadRol::OFERTANTE],
+            roles: [EntidadRol::CORREDOR, EntidadRol::OFERTANTE, EntidadRol::ADMINISTRADOR],
         );
     }
 

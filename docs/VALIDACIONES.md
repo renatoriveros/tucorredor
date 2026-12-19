@@ -112,15 +112,15 @@ Mismo enfoque: un filtro impide escribir lo que nunca sirve (`lib/propiedades/fi
 Reglas en `lib/propiedades/reglas-publicacion.ts` ↔ `Requests/Concerns/ReglasPublicacion.php` (un trait
 que usa `StorePropiedadRequest`, para que no pase de 300 líneas).
 
-| Campo                             | Regla                                                                        | Mientras se escribe                                                                                              |
-| --------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Operación                         | venta, arriendo o arriendo con opción de compra (sin valor por defecto)      | botones                                                                                                          |
-| Moneda                            | CLP o UF (la columna admite USD, pero no se ofrece)                          | botones `UF` / `$`; se sugiere UF en venta y $ en arriendo mientras el precio está vacío                         |
-| Precio                            | > 0, máx. 99.999.999.999; en CLP sin decimales, en UF hasta 2                | se escribe a la chilena (`650.000`, `5.250,50`): punto de miles y coma decimal; muestra "Se verá como $ 650.000" |
-| Gastos comunes                    | opcional, pesos enteros, de 0 a 9.999.999 (vacío se guarda 0)                | solo números                                                                                                     |
-| Título                            | 10 a 200, letras, números y `. , ; : ' ( ) ° - /`                            | quita lo demás; contador                                                                                         |
-| Descripción                       | 30 a 3.000; admite `¡! ¿? " % $ +`, no `< > { } [ ] # & * = \| ~ ^ @ _ \ \`` | quita lo no permitido; contador                                                                                  |
-| Dirección exacta / Publicar ahora | Sí o No                                                                      | casillas                                                                                                         |
+| Campo                                | Regla                                                                        | Mientras se escribe                                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Operación                            | venta, arriendo o arriendo con opción de compra (sin valor por defecto)      | botones                                                                                                          |
+| Moneda                               | CLP o UF (la columna admite USD, pero no se ofrece)                          | botones `UF` / `$`; se sugiere UF en venta y $ en arriendo mientras el precio está vacío                         |
+| Precio                               | > 0, máx. 99.999.999.999; en CLP sin decimales, en UF hasta 2                | se escribe a la chilena (`650.000`, `5.250,50`): punto de miles y coma decimal; muestra "Se verá como $ 650.000" |
+| Gastos comunes                       | opcional, pesos enteros, de 0 a 9.999.999 (vacío se guarda 0)                | solo números                                                                                                     |
+| Título                               | 10 a 200, letras, números y `. , ; : ' ( ) ° - /`                            | quita lo demás; contador                                                                                         |
+| Descripción                          | 30 a 3.000; admite `¡! ¿? " % $ +`, no `< > { } [ ] # & * = \| ~ ^ @ _ \ \`` | quita lo no permitido; contador                                                                                  |
+| Dirección exacta / Enviar a revisión | Sí o No                                                                      | casillas                                                                                                         |
 
 ### 3 e. Características (catalogo_caracteristicas)
 

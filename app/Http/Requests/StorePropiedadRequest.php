@@ -111,7 +111,8 @@ class StorePropiedadRequest extends FormRequest
             ...$this->reglasCaracteristicas(),
 
             // propiedad_multimedia: la primera imagen es la portada
-            'imagenes' => ['nullable', 'array', 'max:'.LimitesSubida::MAX_IMAGENES],
+            // Para ir a revisión el aviso necesita al menos una foto.
+            'imagenes' => ['required_if_accepted:enviar_revision', 'nullable', 'array', 'max:'.LimitesSubida::MAX_IMAGENES],
             'imagenes.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:'.LimitesSubida::maxImagenKb()],
         ];
     }

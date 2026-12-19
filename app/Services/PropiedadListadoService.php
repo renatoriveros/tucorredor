@@ -14,8 +14,9 @@ use Illuminate\Database\Eloquent\Builder;
  * Tablas (solo lectura): propiedades, direcciones, comunas, tipos_propiedad, publicaciones_propiedad,
  * mandatos_propiedad, propiedad_multimedia. Página: pages/corredor/propiedades/index.tsx.
  *
- * Los filtros vienen en la URL (?buscar=&tipo=&operacion=&estado=). No se validan con un Request
+ * Los filtros vienen en la URL (?buscar=&tipo=&operacion=&estado=&vista=). No se validan con un Request
  * porque un filtro inválido no es un error del usuario: simplemente no se aplica.
+ * Por defecto muestra las activas; con vista=bajas, las dadas de baja (PropiedadBajaService).
  */
 class PropiedadListadoService
 {
@@ -23,7 +24,7 @@ class PropiedadListadoService
 
     /**
      * @param  array<string, mixed>  $filtros
-     * @return array{propiedades: LengthAwarePaginator<int, array<string, mixed>>, filtros: array<string, string>, opciones: array<string, mixed>}
+     * @return array{propiedades: LengthAwarePaginator<int, array<string, mixed>>, filtros: array<string, string>, opciones: array<string, mixed>, totales: array{activas: int, bajas: int}}
      */
     public function listar(int $idPerfil, array $filtros): array
     {
@@ -31,7 +32,8 @@ class PropiedadListadoService
 
         $propiedades = Propiedad::query()
             ->delCorredor($idPerfil)
-            ->with(['tipo:id_tipo_propiedad,nombre', 'direccion.comuna:id_comuna,nombre', 'publicacionActual', 'mandatoActual', 'portada'])
+            ->where('activa', $filtros['vista'] !== 'bajas')
+            ->with(['tipo:id_tipo_propiedad,nombre', 'direccion.comuna:id_comuna,nombre', 'publicacionActual.ultimaRevision', 'mandatoActual', 'portada'])
             ->when($filtros['buscar'] !== '', fn (Builder $q) => $this->buscar($q, $filtros['buscar']))
             ->when($filtros['tipo'] !== '', fn (Builder $q) => $q->where('id_tipo_propiedad', (int) $filtros['tipo']))
             ->when($filtros['operacion'] !== '', fn (Builder $q) => $q->whereHas('publicacionActual', fn (Builder $p) => $p->where('operacion', $filtros['operacion'])))
@@ -46,6 +48,11 @@ class PropiedadListadoService
             'filtros' => $filtros,
             'opciones' => [
                 'tipos' => TipoPropiedad::activos()->orderBy('nombre')->get(['id_tipo_propiedad as id', 'nombre']),
+            ],
+            // Para las pestañas "Activas (n)" y "Dadas de baja (n)".
+            'totales' => [
+                'activas' => Propiedad::delCorredor($idPerfil)->where('activa', true)->count(),
+                'bajas' => Propiedad::delCorredor($idPerfil)->where('activa', false)->count(),
             ],
         ];
     }
@@ -72,10 +79,15 @@ class PropiedadListadoService
             'precio' => $publicacion?->precio,
             'moneda' => $publicacion?->tipo_moneda_precio,
             'estado_publicacion' => $publicacion?->estado_publicacion,
+            // El corredor necesita saber qué corregir; solo se muestra mientras siga rechazado.
+            'motivo_rechazo' => $publicacion?->estado_publicacion === PublicacionPropiedad::RECHAZADA ? $publicacion->ultimaRevision?->motivo : null,
             'tipo_mandato' => $mandato?->tipo_mandato,
             'mandato_vence' => $mandato?->fecha_termino?->toDateString(),
             'portada' => $p->portada?->url,
             'creada' => $p->created_at->toDateString(),
+            'activa' => $p->activa,
+            'fecha_baja' => $p->fecha_baja?->toDateString(),
+            'motivo_baja' => $p->motivo_baja,
         ];
     }
 
@@ -99,7 +111,7 @@ class PropiedadListadoService
      * Deja solo filtros con valores conocidos; lo demás queda vacío ("todos").
      *
      * @param  array<string, mixed>  $filtros
-     * @return array{buscar: string, tipo: string, operacion: string, estado: string}
+     * @return array{buscar: string, tipo: string, operacion: string, estado: string, vista: string}
      */
     private function limpiar(array $filtros): array
     {
@@ -111,6 +123,7 @@ class PropiedadListadoService
             'tipo' => ctype_digit($texto('tipo')) ? $texto('tipo') : '',
             'operacion' => $unoDe('operacion', PublicacionPropiedad::OPERACIONES),
             'estado' => $unoDe('estado', PublicacionPropiedad::ESTADOS),
+            'vista' => $unoDe('vista', ['bajas']),
         ];
     }
 }

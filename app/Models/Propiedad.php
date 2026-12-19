@@ -31,12 +31,16 @@ use Illuminate\Support\Carbon;
  * @property int|null $inscripcion_anio
  * @property int|null $avaluo_fiscal en pesos (SII)
  * @property string|null $estado_ocupacion habitada_dueno | arrendada | desocupada (null = sin informar)
+ * @property bool $activa false = dada de baja (no se borra: ver PropiedadBajaService)
+ * @property Carbon|null $fecha_baja
+ * @property string|null $motivo_baja
  */
 #[Table(name: 'propiedades', key: 'id_propiedad', timestamps: false)]
 #[Fillable([
     'id_propietario', 'id_representante', 'id_tipo_propiedad', 'id_direccion', 'rol_avaluo',
     'superficie_util_m2', 'superficie_total_m2', 'anio_construccion', 'estado_conservacion', 'estado_ocupacion',
     'conservador', 'inscripcion_fojas', 'inscripcion_numero', 'inscripcion_anio', 'avaluo_fiscal',
+    'activa', 'fecha_baja', 'motivo_baja',
 ])]
 class Propiedad extends Model
 {
@@ -58,6 +62,8 @@ class Propiedad extends Model
             'created_at' => 'datetime',
             'inscripcion_anio' => 'integer',
             'avaluo_fiscal' => 'integer',
+            'activa' => 'boolean',
+            'fecha_baja' => 'datetime',
         ];
     }
 

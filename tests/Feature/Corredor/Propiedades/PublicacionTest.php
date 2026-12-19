@@ -1,6 +1,8 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Sección "Operación y precio" de "Crear propiedad" → publicaciones_propiedad (misma transacción).
@@ -24,10 +26,13 @@ test('the offer is saved as a draft for the broker who captures it', function ()
         ->and($publicacion->estado_publicacion)->toBe('borrador');
 });
 
-test('publishing now leaves the offer active, and common expenses default to 0', function () {
+test('sending to review leaves the offer waiting for approval, and common expenses default to 0', function () {
+    Storage::fake('public');
+
     $this->actingAs($this->user)
         ->post($this->rutaGuardar(), $this->datosPropiedad([
-            'publicar_ahora' => '1',
+            'enviar_revision' => '1',
+            'imagenes' => [UploadedFile::fake()->image('living.jpg')],
             'operacion' => 'arriendo',
             'tipo_moneda_precio' => 'CLP',
             'precio' => '650000',
@@ -37,8 +42,19 @@ test('publishing now leaves the offer active, and common expenses default to 0',
 
     $publicacion = DB::table('publicaciones_propiedad')->first();
 
-    expect($publicacion->estado_publicacion)->toBe('activa')
+    // Nunca se publica directo: queda en revisión hasta que la apruebe un Administrador.
+    expect($publicacion->estado_publicacion)->toBe('en_revision')
+        ->and($publicacion->fecha_envio_revision)->not->toBeNull()
+        ->and($publicacion->fecha_publicacion)->toBeNull()
         ->and((float) $publicacion->gastos_comunes_referenciales)->toBe(0.0);
+});
+
+test('an offer without photos cannot be sent to review', function () {
+    $this->actingAs($this->user)
+        ->post($this->rutaGuardar(), $this->datosPropiedad(['enviar_revision' => '1']))
+        ->assertSessionHasErrors(['imagenes' => 'Para enviar el aviso a revisión sube al menos una foto.']);
+
+    expect(DB::table('propiedades')->count())->toBe(0);
 });
 
 test('offer fields are validated with spanish messages and nothing is saved', function (array $datos, string $campo, string $mensaje) {

@@ -103,7 +103,10 @@ export default function FormularioInmueble({
                             team={team}
                             tiposPropiedad={tiposPropiedad}
                         />
-                        <SeccionPublicacion formulario={formulario} />
+                        <SeccionPublicacion
+                            formulario={formulario}
+                            aviso={edicion?.aviso}
+                        />
                         <SeccionMandato formulario={formulario} />
                         <SeccionDireccion
                             formulario={formulario}

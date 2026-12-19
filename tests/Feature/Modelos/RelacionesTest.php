@@ -68,8 +68,12 @@ test('a property created by the service reaches all its related tables', functio
         'titulo' => 'Depto en Los Leones',
         'descripcion' => 'Departamento de 80 m² en Providencia, cerca del metro.',
         'mostrar_direccion_exacta' => false,
-        'publicar_ahora' => true,
+        'enviar_revision' => true,
     ], [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')], $corredor->id_persona_rol);
+
+    // Enviado a revisión: todavía no está publicado. Se aprueba a mano para revisar las relaciones.
+    expect($propiedad->estaPublicada())->toBeFalse();
+    $propiedad->publicaciones()->update(['estado_publicacion' => 'activa']);
 
     $propiedad = Propiedad::with(['propietario.persona', 'representante.persona', 'tipo', 'direccion.comuna.region', 'caracteristicas.caracteristica', 'multimedia', 'mandatos.corredor', 'publicaciones.corredor'])
         ->find($propiedad->id_propiedad);

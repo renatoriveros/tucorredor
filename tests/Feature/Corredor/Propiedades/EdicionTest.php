@@ -50,7 +50,6 @@ test('changes are saved and the property keeps its own tax roll number', functio
         ->put(($this->rutas)($id)[1], $this->datosPropiedad([
             'titulo' => 'Oficina remodelada en Apoquindo',
             'precio' => '5900',
-            'publicar_ahora' => '1',
             'caracteristicas' => [2 => '2'],
             'servicios' => [['tipo_servicio' => 'luz', 'proveedor_nombre' => 'Enel', 'identificador_cliente' => 'NIS 1',
                 'estado_deuda' => 'al_dia', 'monto_deuda' => '', 'fecha_vencimiento' => '']],
@@ -62,7 +61,7 @@ test('changes are saved and the property keeps its own tax roll number', functio
     expect(DB::table('propiedades')->count())->toBe(1)
         ->and($publicacion->titulo)->toBe('Oficina remodelada en Apoquindo')
         ->and((float) $publicacion->precio)->toBe(5900.0)
-        ->and($publicacion->estado_publicacion)->toBe('activa')
+        ->and($publicacion->estado_publicacion)->toBe('borrador')
         // Las listas se reemplazan por lo que trae el formulario.
         ->and(DB::table('propiedad_caracteristicas')->where('id_propiedad', $id)->pluck('id_caracteristica')->all())->toBe([2])
         ->and(DB::table('servicios_basicos_propiedad')->where('id_propiedad', $id)->count())->toBe(1);

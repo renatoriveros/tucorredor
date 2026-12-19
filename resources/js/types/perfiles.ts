@@ -8,7 +8,8 @@ export type VistaPerfil =
     | 'corredor'
     | 'propietario'
     | 'demandante'
-    | 'proveedor';
+    | 'proveedor'
+    | 'admin';
 
 export type Perfil = {
     /** id_persona_rol */

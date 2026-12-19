@@ -13,6 +13,10 @@ import { validarLegal } from './reglas-legal';
 import { validarCaracteristica } from './validar-caracteristica';
 import { validarImagenes } from './validar-imagenes';
 
+/** Mismo texto que ReglasPublicacion::FOTO_PARA_REVISION. */
+const FOTO_PARA_REVISION =
+    'Para enviar el aviso a revisión sube al menos una foto.';
+
 export * from './tipos';
 export {
     ANIO_MINIMO,
@@ -80,9 +84,19 @@ export function validarPropiedad(
         }
     }
 
+    // Igual que StorePropiedadRequest / UpdatePropiedadRequest: un aviso a revisión necesita fotos.
+    if (datos.enviar_revision === '1' && datos.imagenes.length === 0) {
+        errores.imagenes = FOTO_PARA_REVISION;
+    }
+
     return {
         ...errores,
         ...validarImagenes(datos.imagenes, limites),
         ...validarLegal(datos.seguros, datos.servicios),
     };
 }
+export {
+    MAX_MOTIVO_BAJA,
+    MOTIVOS_BAJA,
+    validarMotivoBaja,
+} from './reglas-baja';

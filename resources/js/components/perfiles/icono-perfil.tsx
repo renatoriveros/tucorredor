@@ -2,7 +2,7 @@
  * Ícono de cada tipo de perfil, en un cuadro ámbar como la marca TuCorredor.
  * Se usa en las tarjetas de "¿Con qué perfil quieres entrar?" y en el selector del menú.
  */
-import { Briefcase, Home, Search, Wrench } from 'lucide-react';
+import { Briefcase, Home, Search, ShieldCheck, Wrench } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { VistaPerfil } from '@/types';
 
@@ -11,6 +11,7 @@ const ICONOS = {
     propietario: Home,
     demandante: Search,
     proveedor: Wrench,
+    admin: ShieldCheck,
 } satisfies Record<VistaPerfil, unknown>;
 
 export default function IconoPerfil({

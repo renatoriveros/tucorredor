@@ -13,11 +13,11 @@ personas ──< persona_roles >── entidades_roles
  (quién)       (el perfil)        (qué rol)
 ```
 
-| Tabla             | Qué guarda                                                                                                          | Ejemplo                                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `personas`        | Una fila por persona natural **o empresa**: documento, nombre, dirección. Si tiene `user_id`, puede iniciar sesión. | Renato Riveros, RUT 21.763.279-K                                                                                                   |
-| `entidades_roles` | Catálogo de roles.                                                                                                  | 1 Corredor · 2 Ofertante (propietario) · 3 Demandante (comprador/arrendatario) · 4 Proveedor de servicios · 5 Corredor dependiente |
-| `persona_roles`   | El **perfil**: una persona cumpliendo un rol. Una persona puede tener varios.                                       | Renato como Corredor; Renato como Ofertante                                                                                        |
+| Tabla             | Qué guarda                                                                                                          | Ejemplo                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `personas`        | Una fila por persona natural **o empresa**: documento, nombre, dirección. Si tiene `user_id`, puede iniciar sesión. | Renato Riveros, RUT 21.763.279-K                                                                                                                     |
+| `entidades_roles` | Catálogo de roles.                                                                                                  | 1 Corredor · 2 Ofertante (propietario) · 3 Demandante (comprador/arrendatario) · 4 Proveedor de servicios · 5 Corredor dependiente · 6 Administrador |
+| `persona_roles`   | El **perfil**: una persona cumpliendo un rol. Una persona puede tener varios.                                       | Renato como Corredor; Renato como Ofertante                                                                                                          |
 
 En el código: `Persona`, `EntidadRol` (con constantes `EntidadRol::CORREDOR`, `EntidadRol::OFERTANTE`…)
 y `PersonaRol`. Relaciones: `$user->persona`, `$persona->roles`, `$personaRol->entidadRol`.
@@ -130,7 +130,7 @@ mismo diseño del login y **una tarjeta por perfil activo**:
   `persona_roles`. Si la persona ya existía, solo agrega el perfil y no cambia sus datos.
 - **Operación y precio**: la sección guarda la oferta en `publicaciones_propiedad` (operación, precio,
   moneda, gastos comunes, título y descripción), en la misma transacción que la propiedad, como
-  **borrador** o **activa** si se marca "Publicar ahora". El precio vive solo ahí, no en `propiedades`:
+  **borrador** o **en revisión** si se marca "Enviar a revisión" (ver "Revisión de avisos"). El precio vive solo ahí, no en `propiedades`:
   una propiedad puede tener varias ofertas (venta y arriendo, o una nueva tras cerrar otra).
   "Está publicada" se calcula (`Propiedad::estaPublicada()`, scope `publicadas()`), no se guarda.
 - **Mandato**: la sección "Mandato" guarda en `mandatos_propiedad`, en la misma transacción que la
@@ -145,8 +145,34 @@ mismo diseño del login y **una tarjeta por perfil activo**:
   (`orden_fotos`: `g:<id>` guardada, `n:<i>` nueva); las quitadas se borran del disco al confirmar.
   Solo edita el corredor de la propiedad (si no es suya responde 404, antes de validar). Una propiedad
   sin aviso pide completar "Operación y precio" y se le crea uno.
+- **Eliminar = dar de baja** (botón "Dar de baja" en la tarjeta, `DELETE /{equipo}/corredor/propiedades/{id}`):
+  no se borra nada, porque borrar arrastraría en cascada contratos y mesas de negociación. En una
+  transacción (`PropiedadBajaService`) la propiedad queda con `activa = 0`, `fecha_baja` y un motivo
+  opcional, y sus avisos en borrador, activos o pausados pasan a `cancelada`. El mandato no se toca.
+  No se puede si tiene un contrato de arriendo vigente (activo, en mora o en negociación) o una mesa
+  abierta. "Ver inmuebles" muestra las activas; la pestaña "Dadas de baja" muestra las otras con
+  **Reactivar** (`PATCH .../reactivar`), que la vuelve a activar y deja su último aviso en borrador.
+  Una propiedad dada de baja no se puede editar hasta reactivarla.
 - Pendiente (vistas del propietario): el dueño publica sin corredor (representante vacío) y, cuando
   acepta a un corredor en una mesa de **captación**, ese corredor queda como representante y se crea el mandato.
+
+## Revisión de avisos (Administrador, rol 6, hecho)
+
+Ningún aviso sale en la vitrina sin que lo apruebe un **Administrador** (equipo TuCorredor, vista
+`admin`, rutas en `routes/admin.php` con `perfil:admin`).
+
+    borrador ─[enviar]─► en_revision ─[aprobar]─► activa (vitrina)
+                              └─[rechazar + motivo]─► rechazada ─[corregir y reenviar]─► en_revision
+
+- **Enviar**: casilla "Enviar a revisión al guardar" en el formulario, o el botón de la tarjeta en
+  "Ver inmuebles" (`POST /{equipo}/corredor/propiedades/{id}/enviar-revision`). Necesita al menos una foto.
+- **Revisar** (`/{equipo}/admin/revisiones`): fila de avisos, el más antiguo primero. El detalle muestra
+  el aviso como se verá en la vitrina, más la dirección y el corredor. **Aprobar** lo deja `activa`,
+  con `fecha_publicacion` y `slug` (su URL pública). **Rechazar** pide un motivo (10 a 500 caracteres)
+  que el corredor ve en su tarjeta y en el formulario. Cada decisión queda en `revisiones_publicacion`.
+- **Editar un aviso publicado**: el precio y los gastos comunes se actualizan al tiro; si cambia el
+  título, la descripción o las fotos, vuelve a `en_revision` y sale de la vitrina hasta que lo aprueben.
+- Lógica: `RevisionPublicacionService`. Los avisos ya activos antes de este cambio se dieron por aprobados.
 
 ## Mandatos: exclusivo y abierto
 

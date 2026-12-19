@@ -35,7 +35,7 @@ type CampoPublicacion = Extract<
     | 'titulo'
     | 'descripcion'
     | 'mostrar_direccion_exacta'
-    | 'publicar_ahora'
+    | 'enviar_revision'
 >;
 
 /** En pesos no hay decimales; en UF, hasta 2 (ej. 5.250,50 UF). */
@@ -100,5 +100,5 @@ export const REGLAS_PUBLICACION: Record<CampoPublicacion, Regla[]> = {
         ),
     ],
     mostrar_direccion_exacta: [],
-    publicar_ahora: [],
+    enviar_revision: [],
 };

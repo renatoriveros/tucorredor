@@ -82,7 +82,7 @@ trait PreparaPropiedades
             'titulo' => 'Oficina en Av. Apoquindo, piso alto',
             'descripcion' => 'Oficina luminosa de 75 m², a pasos del metro Escuela Militar. ¡Lista para usar!',
             'mostrar_direccion_exacta' => '0',
-            'publicar_ahora' => '0',
+            'enviar_revision' => '0',
         ], $overrides);
     }
 

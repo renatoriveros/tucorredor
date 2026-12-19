@@ -29,6 +29,9 @@ class EntidadRol extends Model
     /** Corredor que trabaja para una agencia o empresa corredora. */
     public const CORREDOR_DEPENDIENTE = 5;
 
+    /** Equipo TuCorredor: revisa y aprueba los avisos antes de que salgan en la vitrina. */
+    public const ADMINISTRADOR = 6;
+
     /**
      * Roles que pueden ser dueño o representante de una propiedad.
      * Un corredor también puede tener propiedades propias.

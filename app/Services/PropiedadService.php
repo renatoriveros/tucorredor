@@ -10,6 +10,7 @@ use App\Models\PublicacionPropiedad;
 use App\Models\Region;
 use App\Models\TipoPropiedad;
 use App\Support\LimitesSubida;
+use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -175,7 +176,8 @@ class PropiedadService
     }
 
     /**
-     * Sección "Operación y precio": la oferta queda en borrador, salvo que se pida publicar ahora.
+     * Sección "Operación y precio": la oferta queda en borrador o, si se pidió, en revisión. Nunca se
+     * publica directo: la aprueba un Administrador (RevisionPublicacionService).
      * El corredor que capta es a la vez el corredor del aviso y quien lo creó.
      *
      * @param  array<string, mixed>  $datos
@@ -187,10 +189,24 @@ class PropiedadService
             'id_publicador_persona_rol' => $idCorredor,
             ...Arr::only($datos, ['operacion', 'titulo', 'descripcion', 'precio', 'tipo_moneda_precio', 'mostrar_direccion_exacta']),
             'gastos_comunes_referenciales' => $datos['gastos_comunes_referenciales'] ?? 0,
-            'estado_publicacion' => ! empty($datos['publicar_ahora'])
-                ? PublicacionPropiedad::ACTIVA
-                : PublicacionPropiedad::BORRADOR,
+            ...$this->estadoSegunEnvio($datos),
         ]);
+    }
+
+    /**
+     * Borrador, o en revisión (con la fecha de envío) si el corredor marcó "Enviar a revisión".
+     *
+     * @param  array<string, mixed>  $datos
+     * @return array{estado_publicacion: string, fecha_envio_revision: CarbonInterface|null}
+     */
+    protected function estadoSegunEnvio(array $datos): array
+    {
+        $enviar = ! empty($datos['enviar_revision']);
+
+        return [
+            'estado_publicacion' => $enviar ? PublicacionPropiedad::EN_REVISION : PublicacionPropiedad::BORRADOR,
+            'fecha_envio_revision' => $enviar ? now() : null,
+        ];
     }
 
     /**

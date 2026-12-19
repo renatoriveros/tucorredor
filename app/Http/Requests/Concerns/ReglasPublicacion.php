@@ -16,6 +16,9 @@ trait ReglasPublicacion
     /** Descripción: texto libre con puntuación de un aviso (¡! ¿? " % $ +), sin < > { } # & * = … */
     private const DESCRIPCION = '/^[\pL\pN\s.,;:\'"()°\/%$+¡!¿?-]+$/u';
 
+    /** Un aviso sin fotos no se revisa ni se publica en la vitrina. */
+    public const FOTO_PARA_REVISION = 'Para enviar el aviso a revisión sube al menos una foto.';
+
     /** Hasta 99.999.999.999 (11 enteros): cabe en decimal(14,2) y en cualquier precio real. */
     private const PRECIO_MAXIMO = 99999999999;
 
@@ -33,7 +36,7 @@ trait ReglasPublicacion
             'titulo' => ['required', 'string', 'min:10', 'max:200', 'regex:'.self::TEXTO_LIBRE],
             'descripcion' => ['required', 'string', 'min:30', 'max:3000', 'regex:'.self::DESCRIPCION],
             'mostrar_direccion_exacta' => ['required', 'boolean'],
-            'publicar_ahora' => ['required', 'boolean'],
+            'enviar_revision' => ['required', 'boolean'],
         ];
     }
 
@@ -67,8 +70,9 @@ trait ReglasPublicacion
             'descripcion.regex' => 'La descripción no puede tener < > { } [ ] # & * = | ~ ^ @ _ \\ ni `',
             'mostrar_direccion_exacta.required' => 'Indica si se muestra la dirección exacta.',
             'mostrar_direccion_exacta.boolean' => 'Indica si se muestra la dirección exacta.',
-            'publicar_ahora.required' => 'Indica si se publica ahora o queda como borrador.',
-            'publicar_ahora.boolean' => 'Indica si se publica ahora o queda como borrador.',
+            'enviar_revision.required' => 'Indica si el aviso se envía a revisión o queda como borrador.',
+            'enviar_revision.boolean' => 'Indica si el aviso se envía a revisión o queda como borrador.',
+            'imagenes.required_if_accepted' => self::FOTO_PARA_REVISION,
         ];
     }
 

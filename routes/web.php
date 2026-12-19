@@ -26,6 +26,7 @@ Route::prefix('{current_team}')
 
 // Módulos de cada rol: un archivo de rutas por rol (ver docs/ESTRUCTURA.md).
 require __DIR__.'/corredor.php';
+require __DIR__.'/admin.php';
 
 Route::middleware(['auth'])->group(function () {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');

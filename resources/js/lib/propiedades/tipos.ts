@@ -42,8 +42,8 @@ export type CamposTexto = {
     descripcion: string;
     /** '1' sí, '0' no. Si no, el aviso muestra solo la comuna. */
     mostrar_direccion_exacta: '1' | '0';
-    /** '1' queda activa; '0' queda como borrador para publicarla después. */
-    publicar_ahora: '1' | '0';
+    /** '1' va a revisión del Administrador (necesita fotos); '0' queda como borrador. */
+    enviar_revision: '1' | '0';
     // Paso 3: inscripción en el Conservador y avalúo fiscal (propiedades)
     conservador: string;
     inscripcion_fojas: string;
@@ -168,7 +168,7 @@ export const FORMULARIO_VACIO: PropiedadForm = {
     titulo: '',
     descripcion: '',
     mostrar_direccion_exacta: '0',
-    publicar_ahora: '0',
+    enviar_revision: '0',
     conservador: '',
     inscripcion_fojas: '',
     inscripcion_numero: '',

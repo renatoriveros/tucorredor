@@ -60,6 +60,13 @@ export type EdicionPropiedad = {
     idPropiedad: number;
     datos: PropiedadForm;
     propietario: PerfilDueno | null;
+    aviso: EstadoAviso;
+};
+
+/** Estado del aviso al abrir "Editar" (y el motivo, si lo rechazaron). */
+export type EstadoAviso = {
+    estado: string | null;
+    motivo_rechazo: string | null;
 };
 
 export function useFormularioPropiedad({

@@ -1,14 +1,19 @@
 /**
  * Sección "Operación y precio" de "Crear propiedad": la oferta (venta o arriendo, precio y aviso).
  * Se guarda en publicaciones_propiedad, en la misma transacción que la propiedad, como borrador
- * o activa si se marca "Publicar ahora" (PropiedadService::guardarPublicacion).
+ * o en revisión si se marca "Enviar a revisión" (PropiedadService / PropiedadEdicionService).
+ * Nunca se publica directo: sale en la vitrina cuando un Administrador lo aprueba. Al editar
+ * explica qué pasará según el estado del aviso (aviso.estado).
  * Reglas: lib/propiedades/reglas-publicacion.ts ↔ Requests/Concerns/ReglasPublicacion.php.
  */
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import type { FormularioPropiedad } from '@/hooks/propiedades/use-formulario-propiedad';
+import type {
+    EstadoAviso,
+    FormularioPropiedad,
+} from '@/hooks/propiedades/use-formulario-propiedad';
 import {
     LIMITES_PUBLICACION,
     montoChileno,
@@ -38,12 +43,18 @@ function precioLegible(precio: string, moneda: 'CLP' | 'UF'): string | null {
 
 export default function SeccionPublicacion({
     formulario,
+    aviso,
 }: {
     formulario: FormularioPropiedad;
+    /** Solo al editar. */
+    aviso?: EstadoAviso;
 }) {
     const { campo, cambiar, data, errors } = formulario;
     const legible = precioLegible(data.precio, data.tipo_moneda_precio);
-    const publicar = data.publicar_ahora === '1';
+    const enviar = data.enviar_revision === '1';
+    const estado = aviso?.estado ?? 'borrador';
+    // Desde estos estados el corredor decide si lo envía; los demás se explican con un texto.
+    const decide = ['borrador', 'rechazada', 'en_revision'].includes(estado);
 
     /** Casilla Sí/No guardada como '1' / '0'. */
     const casilla = (nombre: CampoPropiedad, texto: string, ayuda: string) => (
@@ -66,7 +77,7 @@ export default function SeccionPublicacion({
         <Seccion
             id="seccion-publicacion"
             titulo="Operación y precio"
-            descripcion="La oferta de la propiedad. Puedes dejarla como borrador y publicarla después."
+            descripcion="La oferta de la propiedad. Puedes dejarla como borrador y enviarla a revisión después."
         >
             <div className="grid gap-4 md:grid-cols-2">
                 <Campo
@@ -194,20 +205,35 @@ export default function SeccionPublicacion({
                     'Si no la marcas, el aviso muestra solo la comuna.',
                 )}
 
-                <div
-                    className={cn(
-                        'rounded-lg border p-3 transition-colors',
-                        publicar && 'border-brand-amber bg-brand-amber/10',
-                    )}
-                >
-                    {casilla(
-                        'publicar_ahora',
-                        'Publicar ahora',
-                        publicar
-                            ? 'Quedará publicada al guardar.'
-                            : 'Quedará como borrador: podrás publicarla después.',
-                    )}
-                </div>
+                {aviso?.motivo_rechazo && (
+                    <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                        <strong>El administrador rechazó el aviso:</strong>{' '}
+                        {aviso.motivo_rechazo}
+                    </p>
+                )}
+
+                {decide ? (
+                    <div
+                        className={cn(
+                            'rounded-lg border p-3 transition-colors',
+                            enviar && 'border-brand-amber bg-brand-amber/10',
+                        )}
+                    >
+                        {casilla(
+                            'enviar_revision',
+                            'Enviar a revisión al guardar',
+                            enviar
+                                ? 'Un administrador lo revisará y, si lo aprueba, saldrá en la vitrina. Necesita al menos una foto.'
+                                : 'Quedará como borrador: podrás enviarlo a revisión después.',
+                        )}
+                    </div>
+                ) : (
+                    <p className="rounded-lg border p-3 text-sm text-muted-foreground">
+                        {estado === 'activa'
+                            ? 'El aviso está publicado. El precio y los gastos comunes se actualizan al guardar; si cambias el título, la descripción o las fotos, vuelve a revisión y sale de la vitrina hasta que lo aprueben.'
+                            : 'El aviso está cerrado o pausado: estos cambios no lo vuelven a publicar.'}
+                    </p>
+                )}
             </div>
         </Seccion>
     );

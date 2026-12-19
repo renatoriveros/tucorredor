@@ -16,6 +16,8 @@ export const TIPOS_OPERACION = [
 
 export const ESTADOS_PUBLICACION = [
     { valor: 'borrador', texto: 'Borrador' },
+    { valor: 'en_revision', texto: 'En revisión' },
+    { valor: 'rechazada', texto: 'Rechazada' },
     { valor: 'activa', texto: 'Publicada' },
     { valor: 'pausada', texto: 'Pausada' },
     { valor: 'cerrada_exito', texto: 'Cerrada con éxito' },
